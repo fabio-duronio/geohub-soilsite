@@ -1,0 +1,96 @@
+// Modello dati della prova DP. Il file JSON contiene SOLO dati di input (grezzi e dichiarati).
+// Le colonne derivate (N60, (N1)60, Nr, R_pd, parametri) esistono nella riga calcolata,
+// vuote (null) finché la voce non è calcolabile, e non vengono mai salvate.
+export const VERSIONE_SCHEMA = 1;
+export const STATI_LETTURA = ["valida", "preforo", "rifiuto", "mancante"];
+// Soglie sul numero di letture per strato (scelte di progetto, modificabili e salvate come dato dichiarato).
+export const SOGLIE_PREDEFINITE = Object.freeze({ soglia_poco_rappresentative: 5, soglia_limitato: 10 });
+
+export function nuovaProva() {
+  return {
+    versione_schema: VERSIONE_SCHEMA,
+    id: "", cantiere: "", data_prova: "", note: "",
+    strumento: {
+      classe: null, preset: null, m_maglio_kg: null, h_caduta_m: null, A_punta_m2: null,
+      angolo_punta_deg: null, passo_m: null, m_aste_per_m_kg_m: null, lunghezza_aste_m: null,
+      m_incudine_guida_kg: null,
+      rivestimento_usato: false, H_rivestimento_m: null, // H': caduta sul rivestimento
+      note: "",
+    },
+    letture: [],            // { z_m, N (=Np, colpi punta), Nr (colpi rivestimento, 0 se non usato), stato, assegnazione? (null | id strato | "esclusa") }
+    strati: [],             // { id, z_da_m, z_a_m, natura, gamma_kN_m3, gamma_sat_kN_m3, note }
+    falda: { quota_m: null, note: "" },
+    parametri_scelti: {},   // scelte motivate dell'utente per voce abilitata; vuoto in v0.1
+    impostazioni_statistiche: { ...SOGLIE_PREDEFINITE }, // facoltativo nei file: se assente valgono le predefinite
+  };
+}
+
+const num = (x) => typeof x === "number" && Number.isFinite(x);
+
+export function valida(p) {
+  const err = [];
+  if (p.versione_schema !== VERSIONE_SCHEMA) err.push("versione_schema non supportata");
+  for (const [k, v] of Object.entries(p.strumento ?? {})) {
+    if (["classe", "preset", "note"].includes(k)) continue;
+    if (k === "rivestimento_usato") { if (typeof v !== "boolean") err.push("strumento.rivestimento_usato: deve essere vero/falso"); continue; }
+    if (v !== null && !(num(v) && v > 0)) err.push(`strumento.${k}: valore non valido`);
+  }
+  let zPrec = -Infinity;
+  (p.letture ?? []).forEach((r, i) => {
+    if (!num(r.z_m) || r.z_m < 0) err.push(`letture[${i}]: profondità non valida`);
+    else if (r.z_m <= zPrec) err.push(`letture[${i}]: profondità non crescente`);
+    else zPrec = r.z_m;
+    if (!STATI_LETTURA.includes(r.stato)) err.push(`letture[${i}]: stato non valido`);
+    else if (r.stato === "valida" && !(Number.isInteger(r.N) && r.N >= 0)) err.push(`letture[${i}]: N non valido`);
+    else if (r.stato !== "valida" && r.N !== null) err.push(`letture[${i}]: N deve essere null se lo stato non è valida`);
+    const riv = p.strumento?.rivestimento_usato === true;
+    if (r.stato === "valida") {
+      if (!(Number.isInteger(r.Nr) && r.Nr >= 0)) err.push(`letture[${i}]: Nr non valido`);
+      else if (!riv && r.Nr !== 0) err.push(`letture[${i}]: Nr deve essere 0 se non è usato il rivestimento`);
+    } else if (r.Nr !== null && r.Nr !== undefined && r.Nr !== 0) err.push(`letture[${i}]: Nr deve essere nullo se lo stato non è valida`);
+    // assegnazione (facoltativa): scelta del geologo per le letture a cavallo di un limite di strato
+    const ass = r.assegnazione ?? null;
+    if (ass !== null) {
+      if (r.stato !== "valida") err.push(`letture[${i}]: assegnazione ammessa solo per le letture valide`);
+      else if (ass !== "esclusa" && !(p.strati ?? []).some((s) => s.id === ass)) err.push(`letture[${i}]: assegnazione a uno strato inesistente`);
+    }
+  });
+  const ids = (p.strati ?? []).map((s) => s.id);
+  if (new Set(ids).size !== ids.length) err.push("strati: id duplicato");
+  const st = [...(p.strati ?? [])].sort((a, b) => a.z_da_m - b.z_da_m);
+  st.forEach((s, i) => {
+    if (!(num(s.z_da_m) && num(s.z_a_m) && s.z_da_m >= 0 && s.z_a_m > s.z_da_m)) err.push(`strati[${i}]: intervallo non valido`);
+    if (i > 0 && s.z_da_m < st[i - 1].z_a_m) err.push(`strati[${i}]: sovrapposto al precedente`);
+    for (const g of ["gamma_kN_m3", "gamma_sat_kN_m3"]) if (s[g] !== null && !(num(s[g]) && s[g] > 0)) err.push(`strati[${i}].${g}: non valido`);
+  });
+  const q = p.falda?.quota_m;
+  if (q !== null && !(num(q) && q >= 0)) err.push("falda.quota_m non valida");
+  const is = p.impostazioni_statistiche;
+  if (is !== undefined) {
+    const a = is?.soglia_poco_rappresentative, b = is?.soglia_limitato;
+    if (!(Number.isInteger(a) && a >= 1 && Number.isInteger(b) && b >= 1)) err.push("statistiche: soglia non valida (intero ≥ 1)");
+    else if (a > b) err.push("statistiche: la soglia «poco rappresentative» non può superare la soglia «limitato»");
+  }
+  return err;
+}
+
+// Riga calcolata: misure + colonne derivate vuote. Le derivate si riempiono solo se calcolabili.
+// R_pd (voce bozza, calcolabile): q_d in MPa calcolata a ogni chiamata, mai salvata.
+import { rpdLetture } from "../moduli/rpd.js";
+import { calcolabile } from "../catalogo/catalogo.js";
+export function righeCalcolate(p) {
+  const rpd = calcolabile("R_pd") ? rpdLetture(p).righe : [];
+  return p.letture.map((r, i) => ({
+    z: r.z_m, N: r.N, Nr: r.Nr ?? null, stato: r.stato,
+    N60: null, N1_60: null, R_pd: rpd[i]?.qd != null ? rpd[i].qd / 1e6 : null, N_SPT_eq: null,
+    I_D: null, phi: null, S_u: null, moduli: null,
+  }));
+}
+
+export const serializza = (p) => JSON.stringify(p, null, 2);
+export function deserializza(testo) {
+  const p = JSON.parse(testo);
+  const e = valida(p);
+  if (e.length) throw new Error("File non valido: " + e.join("; "));
+  return p;
+}
