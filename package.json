@@ -1,0 +1,14 @@
+{
+  "name": "geohub-soilsite",
+  "private": true,
+  "description": "Prova penetrometrica dinamica: script di verifica (l'app non richiede compilazione né dipendenze)",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "test": "node test/esegui.mjs",
+    "test:senza-browser": "node test/esegui.mjs --senza-browser"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.2"
+  }
+}

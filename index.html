@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>GeoHub-SoilSite – Prova penetrometrica dinamica</title>
+<link rel="stylesheet" href="app/stile.css">
+</head>
+<body>
+<header>
+  <h1>GeoHub-SoilSite</h1>
+  <p class="sotto">Prova penetrometrica dinamica · inserimento dati · versione di sviluppo</p>
+  <div class="azioni">
+    <button id="apri" type="button">Apri file…</button>
+    <button id="salva" type="button">Salva file</button>
+    <input id="file" type="file" accept=".json,application/json" hidden>
+    <label class="allegato">N. allegato <input id="stampa-allegato" type="text" size="4" placeholder="facoltativo"></label>
+    <button id="stampa-avvia" type="button">Stampa A4…</button>
+  </div>
+  <p id="stampa-messaggio" class="avviso" hidden></p>
+</header>
+<main>
+  <section id="s-prova"><h2>1. Prova</h2><div id="prova" class="griglia"></div></section>
+  <section id="s-strumento"><h2>2. Strumento</h2><div id="strumento" class="griglia"></div><p id="avviso-preset" class="avviso" hidden></p></section>
+  <section id="s-letture"><h2>3. Letture</h2><div id="letture"></div>
+    <div class="azioni"><button id="agg-lettura" type="button">Aggiungi lettura</button>
+      <button id="apri-import" type="button">Importa da Excel/CSV…</button></div>
+    <div id="import" class="riquadro" hidden>
+      <p class="guida" id="import-guida"></p>
+      <textarea id="import-testo" rows="8" spellcheck="false" placeholder="Incolla qui le righe copiate da Excel"></textarea>
+      <div class="azioni"><button id="import-scegli" type="button">Scegli file CSV…</button>
+        <input id="import-file" type="file" accept=".csv,.txt,text/csv,text/plain" hidden></div>
+      <ul id="import-errori"></ul>
+      <div id="import-anteprima"></div>
+      <p id="import-conferma" class="avviso" hidden></p>
+      <div class="azioni"><button id="import-esegui" type="button" disabled>Importa</button>
+        <button id="import-annulla" type="button">Annulla</button></div>
+    </div></section>
+  <section id="s-strati"><h2>4. Strati e falda</h2><div id="strati"></div>
+    <div class="azioni"><button id="agg-strato" type="button">Aggiungi strato</button></div>
+    <div id="falda" class="griglia"></div></section>
+  <section id="s-statistiche"><h2>5. Statistiche per strato (N grezzo)</h2>
+    <div id="soglie" class="griglia"></div>
+    <div id="stat-tabella"></div>
+    <p id="stat-esclusioni" class="guida"></p>
+    <div id="stat-istogrammi"></div>
+    <p class="guida">Entrano solo le letture valide assegnate a uno strato (automaticamente o per scelta). Media aritmetica; mediana (con n pari, media dei due valori centrali); s = deviazione standard campionaria (divisore n − 1). Valori mostrati con una cifra decimale. Nessun valore caratteristico.</p></section>
+  <section id="s-profilo"><h2>6. Profilo N/profondità</h2>
+    <p id="profilo-messaggio" class="avv" hidden>Profilo disponibile quando i dati non hanno errori (vedi Controlli).</p>
+    <div id="profilo-contenitore"><canvas id="profilo-grafico" aria-label="Profilo di N con la profondità"></canvas></div>
+    <ul id="profilo-legenda"></ul>
+    <ul id="colonna-legenda" aria-label="Legenda dei retini della colonna stratigrafica"></ul>
+    <p id="colonna-dichiarazione" class="guida"></p>
+    <p id="profilo-nota" class="guida" hidden></p>
+    <p class="guida">Ogni lettura valida è un gradino: N costante lungo il proprio tratto, dalla profondità della riga precedente (o dal fondo del preforo) alla profondità z. N è il numero di colpi contato nel tratto, senza normalizzazione a 10 o 20 cm. Dopo un rifiuto o una lettura mancante il profilo resta vuoto nell'intervallo non misurato. Dopo un rifiuto, il conteggio successivo riparte dalla profondità registrata del rifiuto. Lo stile della linea indica se la lettura entra nelle statistiche per strato.</p></section>
+  <section id="s-rpd"><h2>7. R_pd per strato (bozza)</h2>
+    <div id="rpd-dichiarazioni" class="riquadro dichiarazioni"></div>
+    <div id="rpd-tabella"></div>
+    <p id="rpd-esclusioni" class="guida"></p>
+    <p class="guida">R_pd = q_d (MPa) calcolata lettura per lettura, poi aggregata per strato: entrano solo le letture assegnate a uno strato (automaticamente o per scelta) con R_pd calcolata. Media aritmetica ± s (deviazione standard campionaria, divisore n − 1), mediana, minimo e massimo; stesse soglie di avviso di N. Nessun valore caratteristico. R_pd non entra in stampa, rapporto o quadro.</p></section>
+  <section id="s-controlli"><h2>Controlli</h2><ul id="errori"></ul>
+    <h3 id="titolo-avvisi" hidden>Avvisi (non bloccanti)</h3><ul id="avvisi"></ul>
+    <p class="guida">Tratto: dalla profondità della riga precedente, di qualunque stato (o, per la prima riga, dal fondo del preforo o dal piano campagna), alla profondità z della lettura. Dopo un rifiuto, il conteggio successivo riparte dalla profondità registrata del rifiuto. Il passo dichiarato serve solo come controllo. Falda e pesi di volume non entrano in calcoli in questa versione.</p></section>
+</main>
+<footer>Dati sul dispositivo dell'utente: nessun server. Il file salvato contiene solo i dati inseriti.</footer>
+<div id="stampa" aria-hidden="true"></div>
+<script src="vendor/chart.js/chart.umd.js?v=4.4.4"></script>
+<script type="module" src="app/app.js"></script>
+</body>
+</html>
