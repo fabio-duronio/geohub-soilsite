@@ -28,6 +28,15 @@ page.on("response", (r) => r.status() >= 400 && !r.url().endsWith("/favicon.ico"
 page.on("console", (m) => m.type() === "error" && !m.text().startsWith("Failed to load resource") && errori.push(m.text()));
 await page.goto(`${origine}/index.html`);
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
+// pixel del fondo della campitura (#e4e7e5) nello screenshot di un campione della legenda
+const fondoCampione = async (loc) => page.evaluate(async (s) => {
+  const im = new Image(); im.src = "data:image/png;base64," + s; await im.decode();
+  const c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
+  const g = c.getContext("2d"); g.drawImage(im, 0, 0);
+  const d = g.getImageData(0, 0, c.width, c.height).data; let k = 0;
+  for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - 0xe4) < 10 && Math.abs(d[i + 1] - 0xe7) < 10 && Math.abs(d[i + 2] - 0xe5) < 10) k++;
+  return k;
+}, (await loc.screenshot()).toString("base64"));
 const VIETATE = ["R_pd", "q_d", "bozza"];
 
 // esempio: strumento completo per R_pd (che non deve comparire), angolo della punta non fornito, testi ostili
@@ -73,6 +82,8 @@ ok(await page.evaluate(() => window.__xss) === undefined, "nessuno script esegui
 const img = await page.$eval("#stampa img.profilo", (i) => ({ src: i.src.slice(0, 22), w: i.naturalWidth, h: i.naturalHeight }));
 ok(img.src === "data:image/png;base64," && img.w > 600 && img.h > img.w, "profilo come immagine PNG: " + JSON.stringify(img));
 ok((await page.$$("#stampa .legenda:not(.legenda-retini) li")).length === 9, "legenda completa sotto il profilo");
+const duplicati = await page.evaluate(() => { const c = {}; document.querySelectorAll("[id]").forEach((e) => { c[e.id] = (c[e.id] ?? 0) + 1; }); return Object.entries(c).filter(([, k]) => k > 1).map(([id, k]) => `${id} ×${k}`); });
+ok(duplicati.length === 0, "nessun id duplicato nella pagina: " + duplicati.join(", "));
 ok(await page.evaluate(() => Object.keys(Chart.instances).length) === 1, "grafico temporaneo distrutto dopo l'immagine");
 // tabella delle letture senza colonne derivate
 const intest = await page.$$eval("#stampa .letture thead th", (th) => th.map((x) => x.textContent));
@@ -82,6 +93,8 @@ ok((await page.$$("#stampa .letture tbody tr")).length === 48, "tutte le letture
 // in stampa: solo il documento
 await page.emulateMedia({ media: "print" });
 ok(await page.isHidden("main") && await page.isHidden("body > header") && await page.isVisible("#stampa"), "a stampa solo il documento");
+const fondoStampa = await fondoCampione(page.locator("#stampa .legenda:not(.legenda-retini) li").filter({ hasText: /^preforo$/ }).locator("svg"));
+ok(fondoStampa > 20, "campione «preforo» campito nella legenda in stampa: " + fondoStampa + " pixel");
 const pdfPath = process.env.PDF ?? join(mkdtempSync(join(tmpdir(), "soilsite-")), "stampa.pdf");
 await page.pdf({ path: pdfPath, preferCSSPageSize: true, printBackground: true });
 const pagine = execFileSync("pdftotext", ["-layout", pdfPath, "-"]).toString().split("\f").filter((t) => t.trim());

@@ -190,9 +190,15 @@ function campione(voce) {
   else if (voce.forma === "circle") s.append(svg("circle", { cx: 15, cy: 7, r: 5, fill: "#fff", stroke: C.ink, "stroke-width": 1.5 }));
   else if (voce.forma === "rectRot") s.append(svg("polygon", { points: "15,2 20,7 15,12 10,7", fill: C.grigio }));
   else if (voce.forma === "preforo") {
-    const pat = svg("pattern", { id: "campitura-legenda", width: 4, height: 4, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" });
-    pat.append(svg("rect", { width: 4, height: 4, fill: "#e4e7e5" }), svg("line", { x1: 0, y1: 0, x2: 0, y2: 4, stroke: "#8f9993", "stroke-width": 1.2 }));
-    const defs = svg("defs", {}); defs.append(pat); s.append(defs, svg("rect", { x: 8, y: 1, width: 14, height: 12, fill: "url(#campitura-legenda)", stroke: "#8f9993" }));
+    // Campitura disegnata direttamente (fondo e diagonali «/» ritagliate sul rettangolo 14 × 12), senza <pattern> né id:
+    // la legenda esiste in due copie (schermo e stampa) e un riferimento url(#…) si risolverebbe sulla copia nascosta.
+    const X0 = 8, Y0 = 1, X1 = 22, Y1 = 13, PASSO = 4 * Math.SQRT2; // stessa spaziatura della campitura precedente
+    s.append(svg("rect", { x: X0, y: Y0, width: X1 - X0, height: Y1 - Y0, fill: "#e4e7e5" }));
+    for (let c = X0 + Y0 + PASSO / 2; c < X1 + Y1; c += PASSO) { // retta x + y = c
+      const xa = Math.max(X0, c - Y1), xb = Math.min(X1, c - Y0);
+      s.append(svg("line", { x1: xa, y1: c - xa, x2: xb, y2: c - xb, stroke: "#8f9993", "stroke-width": 1.2 }));
+    }
+    s.append(svg("rect", { x: X0, y: Y0, width: X1 - X0, height: Y1 - Y0, fill: "none", stroke: "#8f9993" }));
   }
   return s;
 }
