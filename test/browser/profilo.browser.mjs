@@ -26,6 +26,15 @@ page.on("response", (r) => r.status() >= 400 && !r.url().endsWith("/favicon.ico"
 page.on("console", (m) => m.type() === "error" && !m.text().startsWith("Failed to load resource") && errori.push(m.text()));
 await page.goto(`${origine}/index.html`);
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
+// pixel del fondo della campitura (#e4e7e5) nello screenshot di un campione della legenda
+const fondoCampione = async (loc) => page.evaluate(async (s) => {
+  const im = new Image(); im.src = "data:image/png;base64," + s; await im.decode();
+  const c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
+  const g = c.getContext("2d"); g.drawImage(im, 0, 0);
+  const d = g.getImageData(0, 0, c.width, c.height).data; let k = 0;
+  for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - 0xe4) < 10 && Math.abs(d[i + 1] - 0xe7) < 10 && Math.abs(d[i + 2] - 0xe5) < 10) k++;
+  return k;
+}, (await loc.screenshot()).toString("base64"));
 
 ok(await page.evaluate(() => typeof Chart === "function" && Chart.version === "4.4.4"), "Chart.js 4.4.4 caricato");
 ok(await page.evaluate(() => !!window.__soilsite.grafico), "grafico creato all'avvio");
@@ -66,6 +75,8 @@ ok(JSON.stringify(assi) === JSON.stringify({ x: [0, 15, "top", "N (colpi per tra
 const legenda = await page.$$eval("#profilo-legenda li", (li) => li.map((x) => x.textContent));
 ok(JSON.stringify(legenda) === JSON.stringify(["letture nelle statistiche", "a cavallo, senza scelta", "esclusa", "non assegnata", "tratto nullo o non definito", "preforo", "rifiuto (R)", "mancante", "falda"]), "legenda: " + legenda);
 ok((await page.$$("#profilo-legenda li svg")).length === 9, "campione grafico per ogni voce della legenda");
+const fondoSchermo = await fondoCampione(page.locator("#profilo-legenda li").filter({ hasText: /^preforo$/ }).locator("svg"));
+ok(fondoSchermo > 20, "campione «preforo» campito nella legenda a schermo: " + fondoSchermo + " pixel");
 // fascia del preforo e linea di falda disegnate sul grafico (campionamento dei pixel)
 const pixel = await page.evaluate(() => {
   const c = window.__soilsite.grafico, ctx = c.ctx, r = window.devicePixelRatio;
