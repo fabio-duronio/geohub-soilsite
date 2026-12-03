@@ -1,0 +1,82 @@
+SoilSite (GeoHub-SoilSite) — Prova penetrometrica dinamica: dati, strati, statistiche e profilo
+Copyright (C) 2026 Fabio Duronio
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published
+by the Free Software Foundation, version 3 of the License, with the
+additional terms below (Section 7).
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Affero General Public License for more details.
+
+The full license text is in the LICENSE file. The additional terms below
+apply together with it and must accompany every copy of the program.
+
+Source code: https://github.com/fabio-duronio/geohub-soilsite
+
+-------------------------------------------------------------------------
+TERMINI AGGIUNTIVI ai sensi della Sezione 7 della GNU AGPL v3
+ADDITIONAL TERMS pursuant to Section 7 of the GNU AGPL v3
+-------------------------------------------------------------------------
+
+1. Attribuzione (Sez. 7(b)). Ogni copia, versione modificata o servizio
+   basato su questo programma deve conservare, nell'interfaccia utente e
+   nella documentazione, la dicitura "Basato su SoilSite di Fabio Duronio,
+   geologo" con il collegamento al repository originale.
+   Attribution (Sec. 7(b)). Any copy, modified version or service based on
+   this program must preserve, in its user interface and documentation, the
+   notice "Based on SoilSite by Fabio Duronio, geologist" with a link to the
+   original repository.
+
+2. Versioni modificate (Sez. 7(c)). Le versioni modificate devono essere
+   contrassegnate in modo ragionevole come diverse dall'originale.
+   Modified versions (Sec. 7(c)). Modified versions must be marked in
+   reasonable ways as different from the original version.
+
+3. Nomi (Sez. 7(e)). Questa licenza non concede alcun diritto sull'uso dei
+   nomi "SoilSite" e "GeoHub" né di eventuali loghi associati. Le versioni
+   modificate devono usare un nome diverso.
+   Names (Sec. 7(e)). This license grants no rights to use the names
+   "SoilSite" and "GeoHub" or any associated logos. Modified versions must
+   use a different name.
+
+Licenze commerciali diverse dalla AGPL sono disponibili su richiesta
+all'autore. / Commercial licenses other than the AGPL are available from the
+author on request.
+
+-------------------------------------------------------------------------
+FONTI
+-------------------------------------------------------------------------
+- EN ISO 22476-2:2005. Geotechnical investigation and testing — Field
+  testing — Part 2: Dynamic probing. Allegato E (informativo), eq. E.1 ed
+  E.3, p. 29; definizione 3.11, p. 5. Usato per R_pd (resistenza dinamica
+  alla punta), voce in stato «bozza»: calcolata solo nell'interfaccia,
+  esclusa dai documenti stampati; il test numerico è interno e non
+  convalida la formula.
+- Associazione Geotecnica Italiana (1977). Raccomandazioni sulla
+  programmazione ed esecuzione delle indagini geotecniche. Giugno 1977.
+  Usato per il preset storico «Dinamico pesante italiano (AGI 1977)» e per
+  il relativo avviso (§8.2).
+
+Retini tessiturali della colonna stratigrafica (modello/retini.js, app/retini-svg.js):
+- Simbologia / Dati cartografici: ISPRA – Servizio Geologico d'Italia,
+  Progetto CARG. Libreria dei simboli CARG (file «Simboli CARG.xml»),
+  Quaderni del Servizio Geologico d'Italia, serie III, n. 15 (2022),
+  simboli dello Strato 18 – Caratteri tessiturali. Licenza CC BY 4.0
+  (note legali ISPRA: https://www.isprambiente.gov.it/it/copyright).
+  Pagina originale:
+  https://www.isprambiente.gov.it/it/pubblicazioni/periodici-tecnici/i-quaderni-serie-iii-del-sgi/carta-geologica-ditalia-alla-scala-1-50-000-aggiornamento-ed-integrazioni-delle-linee-guida-della-carta-geologica-ditalia-alla-scala-1-50-000-versione-1-0-2022
+  Modifiche di SoilSite: geometria trascritta in JavaScript; colore
+  originale sostituito dal nero; riconoscimento automatico del retino dalla
+  natura dello strato (convenzione di visualizzazione, non classificazione
+  geologica).
+
+Riferimenti normativi (dicitura sui valori caratteristici): D.M. 17/01/2018
+(NTC 2018), §6.2.2; Circolare 21/01/2019 n. 7 C.S.LL.PP., C6.2.2.3 e
+C6.2.2.4.
+
+Componenti di terze parti inclusi in vendor/ (con le rispettive licenze):
+- Chart.js 4.4.4, (c) Chart.js Contributors, licenza MIT
+  (vendor/chart.js/LICENSE.md). https://www.chartjs.org
