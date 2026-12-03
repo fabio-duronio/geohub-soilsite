@@ -1,0 +1,75 @@
+# Pubblicazione dell'app su GitHub Pages solo al push di un tag v* (specifica approvata il 03/12/2026).
+# Prima la suite completa e il controllo tag–versione; poi si pubblicano solo i file dell'app (niente test).
+# Azioni fissate per SHA del commit del tag indicato nel commento (verificate il 03/12/2026).
+name: Pubblicazione
+on:
+  push:
+    tags:
+      - "v*"
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  verifiche:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Tag e versione coincidenti
+        run: |
+          node --input-type=module -e '
+          import { readFileSync, existsSync } from "node:fs";
+          import { pathToFileURL } from "node:url";
+          const tag = process.env.GITHUB_REF_NAME ?? "";
+          const { VERSIONE_APP } = await import(pathToFileURL("modello/stampa.js").href);
+          if (tag !== "v" + VERSIONE_APP) { console.error(`tag ${tag} diverso da v${VERSIONE_APP} (VERSIONE_APP)`); process.exit(1); }
+          const ch = existsSync("CHANGELOG.md") ? readFileSync("CHANGELOG.md", "utf8") : "";
+          if (!ch.split("\n").some((r) => r.startsWith("## ") && r.split(/\s+/).includes(VERSIONE_APP))) { console.error(`nessuna sezione ${VERSIONE_APP} nel CHANGELOG.md`); process.exit(1); }
+          console.log(`ok tag ${tag} = versione ${VERSIONE_APP}, sezione presente nel CHANGELOG`);
+          '
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Strumenti PDF per i controlli della stampa
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - name: Playwright (solo libreria, usa il Chrome del runner)
+        run: npm install --no-audit --no-fund
+      - name: Suite completa (Node.js, Python, browser)
+        run: npm test
+  sito:
+    needs: verifiche
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    env:
+      FILE_APP: index.html app modello moduli importa catalogo vendor LICENSE NOTICE README.md
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Solo i file dell'app
+        run: mkdir _site && cp -r $FILE_APP _site/ && find _site -type f | sort
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+  pubblicazione:
+    needs: sito
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pubblica.outputs.page_url }}
+    steps:
+      - id: pubblica
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
