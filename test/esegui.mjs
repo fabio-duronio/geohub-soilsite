@@ -7,9 +7,9 @@ import { dirname, resolve } from "node:path";
 const radice = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2), senzaBrowser = args.includes("--senza-browser");
 const chrome = args.find((a) => !a.startsWith("--"));
-const NODE = ["modello", "rpd", "rpd-letture", "incolla", "strati", "statistiche", "profilo", "vendor", "stampa", "colonna", "tratto", "pubblicazione", "letture", "bozza", "rilascio", "tensioni"];
-const PYTHON = ["verifica_statistiche.py", "verifica_rpd.py", "verifica_tensioni.py"];
-const BROWSER = ["importa", "strati", "statistiche", "profilo", "rpd", "stampa", "colonna", "letture", "bozza", "tensioni"];
+const NODE = ["modello", "rpd", "rpd-letture", "incolla", "strati", "statistiche", "profilo", "vendor", "stampa", "colonna", "tratto", "pubblicazione", "letture", "bozza", "rilascio", "tensioni", "beta"];
+const PYTHON = ["verifica_statistiche.py", "verifica_rpd.py", "verifica_tensioni.py", "verifica_beta.py"];
+const BROWSER = ["importa", "strati", "statistiche", "profilo", "rpd", "stampa", "colonna", "letture", "bozza", "tensioni", "beta"];
 
 const passi = [
   ...NODE.map((t) => ["node", [`test/${t}.test.mjs`]]),
