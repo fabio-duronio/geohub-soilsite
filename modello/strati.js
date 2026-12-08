@@ -9,7 +9,7 @@
 // (tratto non definito, lettura non assegnata).
 // Il passo dichiarato è solo un controllo di coerenza. L'assegnazione si ricalcola e non si salva;
 // si salva solo la scelta del geologo per le letture a cavallo (campo `assegnazione`).
-// Falda e pesi di volume non entrano in calcoli nella v0.1 (nessuna tensione calcolata).
+// Falda e pesi di volume entrano solo nelle tensioni verticali (moduli/tensioni.js, v0.2), non nell'assegnazione.
 const EPS = 1e-9;
 const num = (x) => typeof x === "number" && Number.isFinite(x);
 export const DICHIARAZIONE_RIFIUTO = "Dopo un rifiuto, il conteggio successivo riparte dalla profondità registrata del rifiuto.";
