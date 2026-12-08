@@ -2,7 +2,7 @@
 
 Prova penetrometrica dinamica (DP): inserimento e importazione delle letture, strati e falda, assegnazione delle letture agli strati, statistiche descrittive per strato, profilo N/profondità e stampa A4 del rapporto di prova.
 
-**Stato: versione di sviluppo 0.1.0, non rilasciata.** I risultati vanno verificati dal professionista che usa l'app.
+**Stato: versione 0.1.0** (archivio della prova). Le modifiche sono descritte in CHANGELOG.md. I risultati vanno verificati dal professionista che usa l'app.
 
 ## Cosa fa la v0.1
 - Archivia il numero di colpi N così come registrato in campo, senza correzioni; preforo, rifiuto e letture mancanti sono segnalati ed esclusi dalle statistiche.
@@ -15,7 +15,7 @@ Prova penetrometrica dinamica (DP): inserimento e importazione delle letture, st
 Non propone valori caratteristici né di progetto (NTC 2018, §6.2.2; Circolare 7/2019, C6.2.2.3 e C6.2.2.4). Non calcola correlazioni geotecniche, N60, (N1)60 o N_SPT equivalente. Non tratta prove CPT.
 
 ## Dati
-L'app funziona nel browser, senza server: i dati restano sul dispositivo. Il file salvato (JSON) contiene solo i dati inseriti; i risultati si ricalcolano all'apertura.
+L'app funziona nel browser, senza server: i dati restano sul dispositivo. Il file salvato (JSON) contiene solo i dati inseriti; i risultati si ricalcolano all'apertura. Il lavoro in corso è conservato anche nella memoria del browser e ripristinato alla riapertura della pagina, con un avviso; questa copia non sostituisce il file JSON, che resta il documento della prova. Chiudendo la pagina con modifiche non salvate su file, il browser chiede conferma.
 
 ## Verifiche
 Dalla cartella del repository:
