@@ -56,22 +56,23 @@ assert.equal(DICITURA_BETA,
 assert.ok(RIFERIMENTI_BETA.some((r) => r.includes("EN ISO 22476-2") && r.includes("E.3")));
 assert.ok(RIFERIMENTI_BETA.some((r) => r.includes("AGI 1977") && r.includes("§8.1")));
 
-// 6. catalogo: bozza, calcolabile, fuori dai documenti ufficiali; N_SPT,eq e le correlazioni restano disabilitate
+// 6. catalogo: bozza, calcolabile, fuori dai documenti ufficiali; le correlazioni restano disabilitate
+// (N_SPT,eq è abilitato in bozza dalla specifica del 08/12/2026: test/nspteq.test.mjs)
 assert.equal(CATALOGO.beta.stato_fonte, "bozza");
 assert.ok(calcolabile("beta"));
 assert.equal(CATALOGO.beta.inclusione_documenti_ufficiali, "no");
 assert.equal(CATALOGO.beta.derivazioni_automatiche, "nessuna");
 assert.equal(CATALOGO.beta.visibilita, "interfaccia_e_test_interni");
-for (const id of ["N60", "N1_60", "N_SPT_eq", "I_D", "phi", "S_u", "moduli"]) assert.ok(!calcolabile(id), id);
+for (const id of ["N60", "N1_60", "I_D", "phi", "S_u", "moduli"]) assert.ok(!calcolabile(id), id);
 // β è un valore per prova, non una colonna delle letture
 const p = nuovaProva(); Object.assign(p.strumento, strumento());
-assert.ok(!colonneVisibili(p).some((c) => c.id === "beta" || c.id === "N_SPT_eq"));
+assert.ok(!colonneVisibili(p).some((c) => c.id === "beta"));
 
 // 7. non salvata nel JSON, assente dalla stampa
 assert.ok(!serializza(p).includes("beta"));
 p.cantiere = "Esempio"; p.id = "DP1";
 p.letture = [{ z_m: 0.2, N: 5, Nr: 0, stato: "valida" }, { z_m: 0.4, N: 6, Nr: 0, stato: "valida" }];
 const t = JSON.stringify(datiStampa(p, { dataStampa: "08/12/2026" }));
-for (const parola of ["β", "beta", "normalizzazione energetica", "N_SPT", "SPT di riferimento"]) assert.ok(!t.includes(parola), `«${parola}» nella stampa`);
+for (const parola of ["β", "beta", "normalizzazione energetica", "N_SPT", "SPT di riferimento", "energia teorica"]) assert.ok(!t.includes(parola), `«${parola}» nella stampa`);
 
 console.log("ok beta");
