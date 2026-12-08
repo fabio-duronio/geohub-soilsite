@@ -117,7 +117,7 @@ assert.ok(ag.sezioni[6].avvisi.includes("Preset storico AGI 1977 (§8.2): testo"
 // 9. R_pd esclusa: nessuna traccia in tutto il documento, anche con lo strumento completo e passo non dichiarato
 for (const q of [esempio(), riv, (() => { const x = esempio(); x.strumento.passo_m = null; return x; })()]) {
   const t = testo(datiStampa(q, OPZ));
-  for (const parola of ["R_pd", "q_d", "bozza", "r_d", "m′", "Allegato E"]) assert.ok(!t.includes(parola), `«${parola}» nella stampa`);
+  for (const parola of ["R_pd", "q_d", "bozza", "r_d", "m′", "Allegato E", "β", "normalizzazione energetica"]) assert.ok(!t.includes(parola), `«${parola}» nella stampa`);
 }
 
 // 10. stampa bloccata: errori nei dati o nessuna lettura
