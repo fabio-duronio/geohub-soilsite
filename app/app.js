@@ -7,6 +7,7 @@ import { datiProfilo } from "../modello/profilo.js";
 import { creaGrafico, aggiornaGrafico, disegnaLegenda, disegnaLegendaRetini } from "./grafico.js";
 import { datiColonna, DICHIARAZIONE_RETINI } from "../modello/colonna.js";
 import { rpdLetture, AVVERTENZA, DICHIARAZIONI } from "../moduli/rpd.js";
+import { tensioniLetture } from "../moduli/tensioni.js";
 import { statisticheRpdStrati } from "../modello/statistiche.js";
 import { datiStampa } from "../modello/stampa.js";
 import { costruisciStampa } from "./stampa.js";
@@ -98,7 +99,9 @@ function disegnaLetture() {
   const cols = colonneVisibili(p).filter((c) => ["z", "N", "Nr"].includes(c.id));
   const intest = { z: "Profondità z (m)", N: p.strumento.rivestimento_usato ? "Np (colpi punta)" : "N (colpi)", Nr: "Nr (colpi rivestimento)" };
   const conRpd = colonneVisibili(p).some((c) => c.id === "R_pd");
+  const colTens = colonneVisibili(p).filter((c) => COLONNE_TENSIONI.includes(c.id));
   const t = el("table", {}, el("thead", {}, el("tr", {}, ...cols.map((c) => el("th", {}, intest[c.id])), el("th", {}, "Stato"), el("th", {}, "Strato"),
+    ...colTens.map((c) => el("th", { class: "num" }, c.etichetta)),
     ...(conRpd ? [el("th", { class: "num" }, "R_pd (MPa) – bozza")] : []), el("th", {}, ""))));
   const tb = el("tbody");
   const ass = assegnaLetture(p).righe;
@@ -118,6 +121,7 @@ function disegnaLetture() {
     const del = el("button", { type: "button", class: "x", title: "Elimina riga" }, "×");
     del.addEventListener("click", () => { p.letture.splice(i, 1); disegnaLetture(); controlla(); });
     tb.append(el("tr", {}, ...cols.map((c) => cella(c.id === "z" ? "z_m" : c.id, c.id !== "z")), el("td", {}, st), cellaStrato(r, ass[i]),
+      ...colTens.map((c) => el("td", { class: "tens num", "data-k": c.id })), // riempite da controlla()
       ...(conRpd ? [el("td", { class: "rpd" })] : []), el("td", {}, del))); // R_pd riempita da controlla()
   });
   t.append(tb); $("letture").replaceChildren(t);
@@ -138,7 +142,13 @@ function disegnaStrati() {
     tb.append(el("tr", {}, el("td", { class: "id" }, s.id), n("z_da_m"), n("z_a_m"), el("td", {}, nat), n("gamma_kN_m3"), n("gamma_sat_kN_m3"), el("td", {}, del)));
   });
   t.append(tb); $("strati").replaceChildren(t);
-  $("falda").replaceChildren(numCampo("Quota della falda dal piano campagna", p.falda, "quota_m", "m"));
+  // «Falda non rilevata» (v0.2, 08/12/2026): u0 = 0 su tutta la verticale; esclude la quota.
+  const quota = numCampo("Quota della falda dal piano campagna", p.falda, "quota_m", "m");
+  const nr = el("input", { type: "checkbox", id: "falda-non-rilevata" });
+  nr.checked = p.falda.non_rilevata === true;
+  quota.querySelector("input").disabled = nr.checked;
+  nr.addEventListener("change", () => { p.falda.non_rilevata = nr.checked; if (nr.checked) p.falda.quota_m = null; disegnaStrati(); controlla(); });
+  $("falda").replaceChildren(quota, el("label", { class: "chk" }, nr, " Falda non rilevata entro la profondità della prova"));
 }
 
 // Statistiche per strato (specifica approvata il 02/12/2026): solo visualizzazione, nulla si salva.
@@ -193,14 +203,28 @@ function controlla() {
   ul.replaceChildren(...(e.length ? e.map((m) => el("li", {}, m)) : [el("li", { class: "ok" }, "Nessun errore nei dati inseriti.")]));
   // avvisi su strati e assegnazione: non bloccanti, mostrati quando i dati sono senza errori
   const rpd = e.length ? null : rpdLetture(p);
-  const a = notifiche.concat(e.length ? [] : assegnaLetture(p).avvisi, e.length ? [] : datiColonna(p).avvisi, rpd && colonneVisibili(p).some((c) => c.id === "R_pd") ? rpd.avvisi : []);
+  const ten = e.length ? null : tensioniLetture(p);
+  const a = notifiche.concat(e.length ? [] : assegnaLetture(p).avvisi, e.length ? [] : datiColonna(p).avvisi, ten ? ten.avvisi : [], rpd && colonneVisibili(p).some((c) => c.id === "R_pd") ? rpd.avvisi : []);
   $("avvisi").replaceChildren(...a.map((m) => el("li", {}, m)));
   $("titolo-avvisi").hidden = !a.length;
   if (!e.length && p.letture.length) $("stampa-messaggio").hidden = true;
   disegnaStatistiche(e);
   disegnaProfilo(e);
   aggiornaColonnaRpd(rpd);
+  aggiornaColonneTensioni(ten);
   disegnaRpd(e);
+}
+
+// Tensioni verticali per lettura (specifica approvata il 08/12/2026): kPa, un decimale; nulla si salva.
+const COLONNE_TENSIONI = ["sigma_v0", "u0", "sigma_v0_eff"];
+function aggiornaColonneTensioni(ten) {
+  document.querySelectorAll("#letture tbody tr").forEach((tr, i) => tr.querySelectorAll("td.tens").forEach((td) => {
+    const x = ten?.righe[i], v = x ? x[td.dataset.k] : null;
+    td.textContent = v === null || v === undefined ? "—" : v.toFixed(1).replace(".", ",");
+    td.title = !x ? "dati con errori" : v === null ? (x.motivo ?? (td.dataset.k === "sigma_v0" ? "" : "falda non dichiarata")) : "";
+    td.classList.toggle("non-calcolata", v === null || v === undefined);
+  }));
+  $("tensioni-dichiarazione").textContent = ten ? ten.dichiarazioni.join(" ") : "";
 }
 
 // R_pd per lettura e per strato (specifica approvata il 02/12/2026): voce bozza, solo interfaccia; nulla si salva.
