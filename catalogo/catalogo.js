@@ -24,7 +24,12 @@ export const CATALOGO = Object.freeze({
     inclusione_documenti_ufficiali: "no", derivazioni_automatiche: "nessuna",
     avvertenza_obbligatoria: "si", visibilita: "interfaccia_e_test_interni",
   }),
-  N_SPT_eq: voce("N_SPT_eq", "N_SPT,eq", "in_verifica", "disabilitata"),
+  // N_SPT,eq (v0.2, specifica approvata il 08/12/2026): β · N, energia teorica, non N60. Limite d'uso AGI 1977, §8.2.1.
+  N_SPT_eq: voce("N_SPT_eq", "N_SPT,eq dichiarato da β (energia teorica)", "bozza", "calcolabile", {
+    fonte: "EN ISO 22476-2, Allegato E, eq. E.3 (m′ = 0); AGI 1977, §8.1 e §8.2.1", unita: "colpi/0,30 m",
+    inclusione_documenti_ufficiali: "no", derivazioni_automatiche: "nessuna",
+    avvertenza_obbligatoria: "si", visibilita: "interfaccia_e_test_interni",
+  }),
   I_D: voce("I_D", "Densità relativa I_D", "in_verifica", "disabilitata"),
   phi: voce("phi", "Angolo di attrito φ′", "in_verifica", "disabilitata"),
   S_u: voce("S_u", "Resistenza non drenata S_u", "in_verifica", "disabilitata"),
