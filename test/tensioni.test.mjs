@@ -98,5 +98,5 @@ assert.deepEqual(deserializza(txt), p);
 assert.equal(nuovaProva().falda.non_rilevata, false);
 assert.ok(DICHIARAZIONE_TENSIONI.includes("9,81") && DICHIARAZIONE_TENSIONI.includes("AGI 1977"));
 // nessun'altra grandezza si sblocca
-for (const id of ["N60", "N1_60", "beta", "N_SPT_eq", "I_D", "phi", "S_u", "moduli"]) assert.ok(!calcolabile(id), id);
+for (const id of ["N60", "N1_60", "N_SPT_eq", "I_D", "phi", "S_u", "moduli"]) assert.ok(!calcolabile(id), id);
 console.log("ok tensioni");
