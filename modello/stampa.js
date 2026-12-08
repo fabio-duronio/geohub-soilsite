@@ -10,8 +10,8 @@ import { datiColonna, DICHIARAZIONE_RETINI } from "./colonna.js";
 
 export const TITOLO = "GeoHub-SoilSite – Prova penetrometrica dinamica";
 // Versioni provvisorie fino al primo rilascio.
-export const VERSIONE_APP = "0.1.0 (sviluppo)";
-export const VERSIONE_CATALOGO = "0.1 (sviluppo)";
+export const VERSIONE_APP = "0.1.0";
+export const VERSIONE_CATALOGO = "0.1";
 // NTC 2018 §6.2.2 (S.O. n. 8 alla G.U. n. 42/2018, p. 185); Circolare n. 7/2019, C6.2.2.3 e C6.2.2.4 (S.O. n. 5 alla G.U. n. 35/2019, p. 177).
 export const DICITURA = "Il presente documento non attribuisce valori caratteristici né di progetto ai parametri geotecnici. " +
   "La caratterizzazione e la modellazione geotecnica sono responsabilità del progettista (NTC 2018, §6.2.2). " +
