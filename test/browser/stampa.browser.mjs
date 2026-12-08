@@ -72,7 +72,7 @@ ok(doc.includes("C6.2.2.3 e C6.2.2.4") && doc.includes("(NTC 2018, §6.2.2)"), "
 ok(doc.includes("Dopo un rifiuto, il conteggio successivo riparte dalla profondità registrata del rifiuto."), "dichiarazione sul rifiuto nel documento");
 // tratto dopo il rifiuto e dopo il mancante nella tabella delle letture
 const righeL = await page.$$eval("#stampa .letture tbody tr", (tr) => tr.map((r) => [...r.children].map((td) => td.textContent)));
-ok(JSON.stringify(righeL[5]) === JSON.stringify(["1,4", "9", "valida", "2 – sabbia limosa", "1,0–1,4"]) && righeL[7][4] === "1,6–1,8", "tratti in stampa: " + righeL[5] + " / " + righeL[7]);
+ok(JSON.stringify(righeL[5]) === JSON.stringify(["1,4", "9", "valida", "2 – sabbia limosa", "1,0–1,4", "—", "—", "—"]) && righeL[7][4] === "1,6–1,8", "tratti in stampa: " + righeL[5] + " / " + righeL[7]);
 // testi ostili: solo testo
 ok(await page.$$eval("#stampa img", (i) => i.filter((x) => !x.classList.contains("profilo") && !x.classList.contains("campione")).length) === 0, "nessuna immagine dai testi inseriti (esclusi profilo e campioni dei retini)");
 ok(await page.$$eval("#stampa b", (b) => b.length) === 0, "nessun elemento HTML dai testi inseriti");
@@ -87,7 +87,7 @@ ok(duplicati.length === 0, "nessun id duplicato nella pagina: " + duplicati.join
 ok(await page.evaluate(() => Object.keys(Chart.instances).length) === 1, "grafico temporaneo distrutto dopo l'immagine");
 // tabella delle letture senza colonne derivate
 const intest = await page.$$eval("#stampa .letture thead th", (th) => th.map((x) => x.textContent));
-ok(JSON.stringify(intest) === JSON.stringify(["z (m)", "N (colpi)", "Stato", "Strato", "Tratto (m)"]), "colonne delle letture: " + intest);
+ok(JSON.stringify(intest) === JSON.stringify(["z (m)", "N (colpi)", "Stato", "Strato", "Tratto (m)", "σv0 (kPa)", "u0 (kPa)", "σ′v0 (kPa)"]), "colonne delle letture: " + intest);
 ok((await page.$$("#stampa .letture tbody tr")).length === 48, "tutte le letture in tabella");
 
 // in stampa: solo il documento

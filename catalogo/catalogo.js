@@ -8,6 +8,13 @@ export const CATALOGO = Object.freeze({
     inclusione_documenti_ufficiali: "no", derivazioni_automatiche: "nessuna",
     avvertenza_obbligatoria: "si", visibilita: "interfaccia_e_test_interni",
   }),
+  // Tensioni verticali (v0.2, specifica approvata il 08/12/2026): definizioni AGI 1977, pp. 93 e 95.
+  sigma_v0: voce("sigma_v0", "Tensione verticale totale σv0", "documentata", "calcolabile", {
+    fonte: "AGI 1977, Simboli e definizioni, p. 93", unita: "kPa", inclusione_documenti_ufficiali: "si" }),
+  u0: voce("u0", "Pressione neutra idrostatica u0", "documentata", "calcolabile", {
+    fonte: "AGI 1977, Simboli e definizioni, p. 95 (h = u/γw + z)", unita: "kPa", inclusione_documenti_ufficiali: "si" }),
+  sigma_v0_eff: voce("sigma_v0_eff", "Tensione verticale efficace σ′v0", "documentata", "calcolabile", {
+    fonte: "AGI 1977, Simboli e definizioni, p. 93 (σ′ = σ − u)", unita: "kPa", inclusione_documenti_ufficiali: "si" }),
   N60: voce("N60", "N60", "in_verifica", "disabilitata"),
   N1_60: voce("N1_60", "(N1)60", "in_verifica", "disabilitata"),
   Nr: voce("Nr", "Nr: colpi del rivestimento (dato grezzo, nessun calcolo)", "in_verifica", "disabilitata"),

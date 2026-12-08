@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { datiStampa, DICITURA, TITOLO } from "../modello/stampa.js";
 import { nuovaProva, serializza } from "../modello/prova.js";
+import { DICHIARAZIONE_TENSIONI } from "../moduli/tensioni.js";
 
 const S = (id, da, a, natura = "", g = null, gs = null) => ({ id, z_da_m: da, z_a_m: a, natura, gamma_kN_m3: g, gamma_sat_kN_m3: gs, note: "" });
 const L = (z, N) => (N === "P" ? { z_m: z, N: null, Nr: null, stato: "preforo" }
@@ -74,22 +75,29 @@ assert.ok(sez(5).esclusioni.includes("a cavallo 0") && sez(5).esclusioni.include
 assert.ok(sez(5).soglie.includes("5") && sez(5).soglie.includes("10"));
 assert.equal(sez(5).istogrammi.length, 2); assert.ok(sez(5).istogrammi[0].titolo.includes("classi di ampiezza 1 colpo"));
 
-// 7. letture: z, N, stato, strato, tratto; Nr solo con rivestimento; nessuna colonna derivata
-assert.deepEqual(sez(6).tabella.intestazione, ["z (m)", "N (colpi)", "Stato", "Strato", "Tratto (m)"]);
+// 7. letture: z, N, stato, strato, tratto, tensioni verticali (08/12/2026); Nr solo con rivestimento
+const T = ["σv0 (kPa)", "u0 (kPa)", "σ′v0 (kPa)"];
+assert.deepEqual(sez(6).tabella.intestazione, ["z (m)", "N (colpi)", "Stato", "Strato", "Tratto (m)", ...T]);
 const R = sez(6).tabella.righe;
-assert.deepEqual(R[0], ["0,2", "—", "preforo", "—", "—"]);
-assert.deepEqual(R[1], ["0,4", "3", "valida", "1 – limo argilloso", "0,2–0,4"]);
-assert.deepEqual(R[4], ["1,0", "—", "rifiuto", "—", "—"]);
-assert.deepEqual(R[5], ["1,4", "9", "valida", "2 – sabbia limosa", "1,0–1,4"]);   // dopo il rifiuto
-assert.deepEqual(R[6], ["1,6", "—", "mancante", "—", "—"]);
-assert.deepEqual(R[7], ["1,8", "11", "valida", "2 – sabbia limosa", "1,6–1,8"]);  // dopo il mancante
-assert.deepEqual(R[8], ["2,0", "0", "valida", "2 – sabbia limosa", "1,8–2,0"]);
+assert.deepEqual(R[0], ["0,2", "—", "preforo", "—", "—", "3,7", "0,0", "3,7"]);
+assert.deepEqual(R[1], ["0,4", "3", "valida", "1 – limo argilloso", "0,2–0,4", "7,4", "0,0", "7,4"]);
+assert.deepEqual(R[4], ["1,0", "—", "rifiuto", "—", "—", "18,5", "0,0", "18,5"]);
+assert.deepEqual(R[5], ["1,4", "9", "valida", "2 – sabbia limosa", "1,0–1,4", "—", "—", "—"]);   // dopo il rifiuto
+assert.deepEqual(R[6], ["1,6", "—", "mancante", "—", "—", "—", "—", "—"]);
+assert.deepEqual(R[7], ["1,8", "11", "valida", "2 – sabbia limosa", "1,6–1,8", "—", "—", "—"]);  // dopo il mancante
+assert.deepEqual(R[8], ["2,0", "0", "valida", "2 – sabbia limosa", "1,8–2,0", "—", "—", "—"]);
 const sc = esempio(); sc.strati[0].z_a_m = 1.2; sc.strati[1].z_da_m = 1.2; sc.letture[5].assegnazione = "2"; // 1,0–1,4 a cavallo
 assert.equal(datiStampa(sc, OPZ).sezioni[5].tabella.righe[5][3], "2 – sabbia limosa (scelta)");
 sc.letture[5].assegnazione = "esclusa"; assert.equal(datiStampa(sc, OPZ).sezioni[5].tabella.righe[5][3], "esclusa");
 const dR = datiStampa(riv, OPZ).sezioni[5].tabella;
-assert.deepEqual(dR.intestazione, ["z (m)", "Np (colpi punta)", "Nr (colpi rivestimento)", "Stato", "Strato", "Tratto (m)"]);
+assert.deepEqual(dR.intestazione, ["z (m)", "Np (colpi punta)", "Nr (colpi rivestimento)", "Stato", "Strato", "Tratto (m)", ...T]);
 assert.deepEqual(dR.righe[1].slice(0, 3), ["0,4", "3", "4"]); assert.equal(dR.righe[0][2], "—");
+
+// tensioni: dichiarazione della convenzione, falda non rilevata, avviso per γ mancante (08/12/2026)
+assert.ok(sez(6).descrizione.includes(DICHIARAZIONE_TENSIONI));
+assert.ok(sez(7).avvisi.some((x) => x.includes("γ dello strato 2")), sez(7).avvisi.join(" | "));
+const fr = esempio(); fr.falda.quota_m = null; fr.falda.non_rilevata = true;
+assert.equal(datiStampa(fr, OPZ).sezioni[2].falda, "non rilevata entro la profondità della prova");
 
 // 8. avvisi, note e dicitura
 const a = sez(7).avvisi;

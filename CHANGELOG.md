@@ -1,5 +1,11 @@
 # Changelog
 
+## Non rilasciato (verso la 0.2)
+
+- **Tensioni verticali per lettura**: σv0, u0 e σ′v0 (kPa) alla profondità z registrata, per tutte le righe; σv0 = Σ γ·Δz con γ sopra la falda e γsat sotto, u0 idrostatica con γw = 9,81 kN/m³, σ′v0 = σv0 − u0 (AGI 1977, Simboli e definizioni, pp. 93 e 95). Nella tabella delle letture e in stampa, con la convenzione dichiarata; mai salvate nel file.
+- **Falda non rilevata**: nuova spunta facoltativa (u0 = 0 su tutta la verticale); i file della 0.1 restano validi. Con la falda non dichiarata si calcola solo σv0.
+- **Controlli**: γsat ≤ γw o γsat < γ bloccano il calcolo delle tensioni; lacune negli strati, pesi di volume mancanti e profondità oltre l'ultimo strato lasciano vuote le righe interessate, con avviso; avviso di unità per γ fuori da 11–27 kN/m³ (soglia operativa, non normativa).
+
 ## App 0.1.0 — 2026-12-08
 
 Prima versione: archivio della prova penetrometrica dinamica (DP). Catalogo dei metodi 0.1. Nessun valore caratteristico né di progetto (NTC 2018 §6.2.2; Circolare 7/2019, C6.2.2.3–C6.2.2.4).

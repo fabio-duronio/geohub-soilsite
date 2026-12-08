@@ -7,6 +7,7 @@ import { assegnaLetture, fmt, DICHIARAZIONE_RIFIUTO } from "./strati.js";
 import { statisticheStrati } from "./statistiche.js";
 import { datiProfilo } from "./profilo.js";
 import { datiColonna, DICHIARAZIONE_RETINI } from "./colonna.js";
+import { tensioniLetture, DICHIARAZIONE_TENSIONI } from "../moduli/tensioni.js";
 
 export const TITOLO = "GeoHub-SoilSite – Prova penetrometrica dinamica";
 // Versioni provvisorie fino al primo rilascio.
@@ -44,7 +45,7 @@ export function datiStampa(p, opz = {}) {
   if (!(p.letture ?? []).length) return esito("Stampa non disponibile: nessuna lettura inserita.");
 
   const s = p.strumento, riv = s.rivestimento_usato === true;
-  const ass = assegnaLetture(p), st = statisticheStrati(p), prof = datiProfilo(p), colonna = datiColonna(p);
+  const ass = assegnaLetture(p), st = statisticheStrati(p), prof = datiProfilo(p), colonna = datiColonna(p), ten = tensioniLetture(p);
 
   // 1. Identificazione
   const id = [["Cantiere", testo(p.cantiere)], ["Identificativo prova", testo(p.id)], ["Data della prova", testo(p.data_prova)],
@@ -83,30 +84,31 @@ export function datiStampa(p, opz = {}) {
       classi: x.istogramma.classi.map((k) => ({ etichetta: x.istogramma.ampiezza === 1 ? String(k.da) : `${k.da}–${k.a}`, conteggio: k.conteggio })) })),
   };
 
-  // 6. Letture: dati grezzi, strato e tratto; nessuna colonna derivata
+  // 6. Letture: dati grezzi, strato, tratto e tensioni verticali (v0.2, 08/12/2026); R_pd esclusa
   const nomeStrato = (sid) => { const x = (p.strati ?? []).find((y) => y.id === sid); return x ? `${sid}${x.natura ? " – " + x.natura : ""}` : sid; };
   const cellaStrato = (a) => ({ assegnata: nomeStrato(a.strato), scelta: `${nomeStrato(a.strato)} (scelta)`, a_cavallo: "a cavallo, senza scelta",
     esclusa: "esclusa", non_assegnata: "non assegnata" })[a.stato_assegnazione] ?? "—";
   const cellaTratto = (a) => a.stato_assegnazione === "non_applicabile" || a.z_inizio === null ? "—"
     : Math.abs(a.z_fine - a.z_inizio) <= 1e-9 ? "0,0" : `${fmt(a.z_inizio)}–${fmt(a.z_fine)}`;
   const letture = {
-    intestazione: ["z (m)", riv ? "Np (colpi punta)" : "N (colpi)", ...(riv ? ["Nr (colpi rivestimento)"] : []), "Stato", "Strato", "Tratto (m)"],
+    intestazione: ["z (m)", riv ? "Np (colpi punta)" : "N (colpi)", ...(riv ? ["Nr (colpi rivestimento)"] : []), "Stato", "Strato", "Tratto (m)", "σv0 (kPa)", "u0 (kPa)", "σ′v0 (kPa)"],
     righe: p.letture.map((r, i) => [fmt(r.z_m), r.stato === "valida" ? String(r.N) : "—", ...(riv ? [r.stato === "valida" ? String(r.Nr) : "—"] : []),
-      r.stato, cellaStrato(ass.righe[i]), cellaTratto(ass.righe[i])]),
+      r.stato, cellaStrato(ass.righe[i]), cellaTratto(ass.righe[i]),
+      f1(ten.righe[i].sigma_v0), f1(ten.righe[i].u0), f1(ten.righe[i].sigma_v0_eff)]),
   };
 
   // 7. Avvisi (assegnazione e strumento; nessun avviso di R_pd), note e dicitura
   const mancanti = [...(s.classe ? [] : ["classe"]), ...STRUMENTO.filter(([k]) => !num(s[k])).map(([, , nome]) => nome),
     ...(riv && !num(s.H_rivestimento_m) ? ["caduta sul rivestimento H′"] : [])];
   const avvisi = [...(opz.avvisoPreset ? [opz.avvisoPreset] : []),
-    ...(mancanti.length ? [`Strumento: campi non forniti: ${mancanti.join(", ")}.`] : []), ...ass.avvisi, ...colonna.avvisi];
+    ...(mancanti.length ? [`Strumento: campi non forniti: ${mancanti.join(", ")}.`] : []), ...ass.avvisi, ...colonna.avvisi, ...ten.avvisi];
   const note = [...(p.note?.trim() ? [`Prova: ${p.note.trim()}`] : []), ...(s.note?.trim() ? [`Strumento: ${s.note.trim()}`] : [])];
 
   return esito(null, [
     { titolo: "1. Identificazione", righe: id },
     { titolo: "2. Strumento", righe: strumento },
     { titolo: "3. Strati e falda", tabella: { intestazione: ["Strato", "Da (m)", "A (m)", "Natura", "γ (kN/m³)", "γsat (kN/m³)"], righe: strati },
-      falda: num(q) ? `${fmt(q)} m dal piano campagna` : "non dichiarata" },
+      falda: num(q) ? `${fmt(q)} m dal piano campagna` : p.falda?.non_rilevata === true ? "non rilevata entro la profondità della prova" : "non dichiarata" },
     { titolo: "4. Profilo N/profondità", profilo: prof, colonna, dichiarazioneRetini: DICHIARAZIONE_RETINI, nota: notaProfilo,
       descrizione: "Ogni lettura valida è un gradino: N costante lungo il proprio tratto, dalla profondità della riga precedente (o dal fondo del preforo) " +
         "alla profondità z, senza normalizzazione a 10 o 20 cm. Dopo un rifiuto o una lettura mancante il profilo resta vuoto nell'intervallo non misurato. " +
@@ -114,7 +116,7 @@ export function datiStampa(p, opz = {}) {
     statistiche,
     { titolo: "6. Letture", tabella: letture,
       descrizione: "Tratto: dalla profondità della riga precedente, di qualunque stato (o, per la prima riga, dal fondo del preforo o dal piano campagna), " +
-        `alla profondità z della lettura. ${DICHIARAZIONE_RIFIUTO}` },
+        `alla profondità z della lettura. ${DICHIARAZIONE_RIFIUTO} ${ten.dichiarazioni.join(" ")}` },
     { titolo: "7. Avvisi, note e dicitura", avvisi, note, dicitura: DICITURA },
   ]);
 }

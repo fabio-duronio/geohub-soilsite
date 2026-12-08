@@ -19,7 +19,7 @@ export function nuovaProva() {
     },
     letture: [],            // { z_m, N (=Np, colpi punta), Nr (colpi rivestimento, 0 se non usato), stato, assegnazione? (null | id strato | "esclusa") }
     strati: [],             // { id, z_da_m, z_a_m, natura, gamma_kN_m3, gamma_sat_kN_m3, note }
-    falda: { quota_m: null, note: "" },
+    falda: { quota_m: null, non_rilevata: false, note: "" }, // non_rilevata: facoltativo (v0.2), u0 = 0
     parametri_scelti: {},   // scelte motivate dell'utente per voce abilitata; vuoto in v0.1
     impostazioni_statistiche: { ...SOGLIE_PREDEFINITE }, // facoltativo nei file: se assente valgono le predefinite
   };
@@ -67,6 +67,9 @@ export function valida(p) {
   });
   const q = p.falda?.quota_m;
   if (q !== null && !(num(q) && q >= 0)) err.push("falda.quota_m non valida");
+  const nr = p.falda?.non_rilevata;
+  if (nr !== undefined && typeof nr !== "boolean") err.push("falda.non_rilevata: deve essere vero/falso");
+  else if (nr === true && q !== null) err.push("falda: quota indicata e falda «non rilevata» insieme");
   const is = p.impostazioni_statistiche;
   if (is !== undefined) {
     const a = is?.soglia_poco_rappresentative, b = is?.soglia_limitato;
@@ -80,10 +83,13 @@ export function valida(p) {
 // R_pd (voce bozza, calcolabile): q_d in MPa calcolata a ogni chiamata, mai salvata.
 import { rpdLetture } from "../moduli/rpd.js";
 import { calcolabile } from "../catalogo/catalogo.js";
+import { tensioniLetture } from "../moduli/tensioni.js";
 export function righeCalcolate(p) {
   const rpd = calcolabile("R_pd") ? rpdLetture(p).righe : [];
+  const ten = tensioniLetture(p).righe; // σv0, u0, σ′v0 in kPa (v0.2), mai salvate
   return p.letture.map((r, i) => ({
     z: r.z_m, N: r.N, Nr: r.Nr ?? null, stato: r.stato,
+    sigma_v0: ten[i].sigma_v0, u0: ten[i].u0, sigma_v0_eff: ten[i].sigma_v0_eff,
     N60: null, N1_60: null, R_pd: rpd[i]?.qd != null ? rpd[i].qd / 1e6 : null, N_SPT_eq: null,
     I_D: null, phi: null, S_u: null, moduli: null,
   }));
