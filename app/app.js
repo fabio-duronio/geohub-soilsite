@@ -10,8 +10,11 @@ import { rpdLetture, AVVERTENZA, DICHIARAZIONI } from "../moduli/rpd.js";
 import { statisticheRpdStrati } from "../modello/statistiche.js";
 import { datiStampa } from "../modello/stampa.js";
 import { costruisciStampa } from "./stampa.js";
+import { impostaRivestimento, impostaStato, nuovaLettura } from "../modello/letture.js";
+import { CHIAVE_BOZZA, scriviBozza, leggiBozza, eVuota } from "../modello/bozza.js";
 
 let p = nuovaProva();
+const memoria = new WeakMap(); // N, Nr e assegnazione ricordati per lettura (B01, B02): solo sessione, mai salvati
 const $ = (id) => document.getElementById(id);
 const el = (t, a = {}, ...f) => { const e = document.createElement(t); for (const [k, v] of Object.entries(a)) k === "class" ? (e.className = v) : e.setAttribute(k, v); e.append(...f); return e; };
 
@@ -45,11 +48,10 @@ function disegnaStrumento() {
   const sel = el("select", {}, ...CLASSI.map((k) => el("option", { value: k }, k || "— non indicata —")));
   sel.value = s.classe ?? ""; sel.addEventListener("change", () => { s.classe = sel.value || null; controlla(); });
   const pre = el("button", { type: "button" }, "Applica preset AGI 1977");
-  pre.addEventListener("click", () => { Object.assign(s, PRESET_AGI, { classe: s.classe }); disegnaTutto(); });
+  pre.addEventListener("click", () => { Object.assign(s, PRESET_AGI); disegnaTutto(); }); // B07: classe «non indicata» (PRESET_AGI.classe = null)
   const chk = el("input", { type: "checkbox" }); chk.checked = s.rivestimento_usato;
   chk.addEventListener("change", () => {
-    s.rivestimento_usato = chk.checked;
-    for (const r of p.letture) r.Nr = r.stato === "valida" ? 0 : null;
+    impostaRivestimento(p, chk.checked, memoria); // B01: Nr ricordati per lettura, mai 0 inventato
     disegnaTutto();
   });
   c.replaceChildren(
@@ -110,8 +112,7 @@ function disegnaLetture() {
     const st = el("select", {}, ...STATI_LETTURA.map((k) => el("option", { value: k }, k)));
     st.value = r.stato;
     st.addEventListener("change", () => {
-      r.stato = st.value;
-      if (r.stato === "valida") { r.N = r.N ?? 0; r.Nr = p.strumento.rivestimento_usato ? (r.Nr ?? 0) : 0; } else { r.N = null; r.Nr = null; r.assegnazione = null; }
+      impostaStato(p, r, st.value, memoria); // B02: N, Nr e assegnazione ricordati, mai 0 inventato
       disegnaLetture(); controlla();
     });
     const del = el("button", { type: "button", class: "x", title: "Elimina riga" }, "×");
@@ -186,6 +187,7 @@ function disegnaStatistiche(errori) {
 
 let notifiche = []; // avvisi di un'azione (es. eliminazione di uno strato), fino all'azione successiva dello stesso tipo
 function controlla() {
+  scriviBozzaLocale();
   const e = valida(p).concat(p.letture.some((r) => Number.isNaN(r.z_m) || Number.isNaN(r.N) || Number.isNaN(r.Nr)) ? ["valore numerico non leggibile in una lettura"] : []);
   const ul = $("errori");
   ul.replaceChildren(...(e.length ? e.map((m) => el("li", {}, m)) : [el("li", { class: "ok" }, "Nessun errore nei dati inseriti.")]));
@@ -258,10 +260,9 @@ disegnaLegenda($("profilo-legenda"));
 $("colonna-dichiarazione").textContent = DICHIARAZIONE_RETINI;
 
 function aggiungiLettura() {
-  const ult = p.letture.at(-1), passo = p.strumento.passo_m;
-  const z = ult ? Math.round((ult.z_m + (passo ?? 0.2)) * 1000) / 1000 : (passo ?? 0.2);
-  p.letture.push({ z_m: z, N: 0, Nr: p.strumento.rivestimento_usato ? 0 : 0, stato: "valida" });
+  p.letture.push(nuovaLettura(p)); // B09: N vuoto da inserire, mai 0 inventato
   disegnaLetture(); controlla();
+  document.querySelector("#letture tbody tr:last-child td:nth-child(2) input")?.focus();
 }
 function aggiungiStrato() {
   const ult = p.strati.at(-1);
@@ -320,13 +321,14 @@ $("agg-strato").addEventListener("click", aggiungiStrato);
 $("apri").addEventListener("click", () => $("file").click());
 $("file").addEventListener("change", async (ev) => {
   const f = ev.target.files[0]; if (!f) return;
-  try { p = deserializza(await f.text()); notifiche = []; disegnaTutto(); } catch (x) { $("errori").replaceChildren(el("li", {}, x.message)); }
+  try { p = deserializza(await f.text()); notifiche = []; segnaSalvata(); nascondiBozza(); disegnaTutto(); } catch (x) { $("errori").replaceChildren(el("li", {}, x.message)); }
   ev.target.value = "";
 });
 $("salva").addEventListener("click", () => {
   const e = valida(p); if (e.length) { controlla(); return; }
   const a = el("a", { href: URL.createObjectURL(new Blob([serializza(p)], { type: "application/json" })), download: (p.id || "prova") + ".soilsite.json" });
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  segnaSalvata(); scriviBozzaLocale();
 });
 
 // Stampa A4 (specifica approvata il 02/12/2026): documento costruito a ogni stampa, R_pd esclusa, nulla salvato.
@@ -340,6 +342,35 @@ function preparaStampa() {
 }
 $("stampa-avvia").addEventListener("click", () => { if (!preparaStampa()) window.print(); });
 window.addEventListener("beforeprint", preparaStampa); // anche con Ctrl+P
+
+// B03 – bozza locale e avviso all'uscita (specifica del 08/12/2026). La bozza si aggiorna a ogni controllo,
+// anche con dati incompleti; il riferimento «salvato» è l'ultimo file salvato o aperto. Se il browser non
+// consente la memoria locale la bozza è disattivata senza errori; l'avviso all'uscita resta.
+let ultimoFile = serializza(p); // prova nuova: nulla da salvare
+const segnaSalvata = () => { ultimoFile = serializza(p); };
+const modificheNonSalvate = () => serializza(p) !== ultimoFile;
+function scriviBozzaLocale() { try { localStorage.setItem(CHIAVE_BOZZA, scriviBozza(p, !modificheNonSalvate())); } catch { /* memoria locale non disponibile */ } }
+window.addEventListener("beforeunload", (ev) => { if (modificheNonSalvate()) { ev.preventDefault(); ev.returnValue = ""; } });
+function nascondiBozza() { $("bozza").hidden = true; delete $("bozza-scarta").dataset.conferma; $("bozza-scarta").textContent = "Scarta e inizia una nuova prova"; }
+function ripristinaBozza() {
+  let b = null;
+  try { b = leggiBozza(localStorage.getItem(CHIAVE_BOZZA)); } catch { /* memoria locale non disponibile */ }
+  if (!b || eVuota(b.prova)) return;
+  p = b.prova;
+  ultimoFile = b.salvata ? serializza(p) : null;
+  const ora = b.ora ? new Date(b.ora).toLocaleString("it-IT", { dateStyle: "short", timeStyle: "short" }) : "";
+  $("bozza-testo").textContent = `Ripristinato il lavoro in corso conservato in questo browser${ora ? " (" + ora + ")" : ""}` +
+    (b.salvata ? "; coincide con l'ultimo file salvato." : "; non ancora salvato su file.") +
+    " Il file JSON resta il documento della prova.";
+  $("bozza").hidden = false;
+}
+$("bozza-scarta").addEventListener("click", () => {
+  const b = $("bozza-scarta");
+  if (b.dataset.conferma !== "1") { b.dataset.conferma = "1"; b.textContent = "Premi di nuovo per confermare: il lavoro in corso andrà perso"; return; }
+  delete b.dataset.conferma;
+  p = nuovaProva(); notifiche = []; segnaSalvata(); nascondiBozza(); disegnaTutto();
+});
+ripristinaBozza();
 
 window.__soilsite = { get prova() { return p; }, get grafico() { return grafico; }, imposta(x) { p = x; disegnaTutto(); }, preparaStampa, get ultimaColonnaStampa() { return ultimaColonnaStampa; } };
 disegnaTutto();

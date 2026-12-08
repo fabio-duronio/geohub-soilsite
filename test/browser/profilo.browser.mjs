@@ -114,6 +114,9 @@ ok(await page.isHidden("#profilo-messaggio") && await page.isVisible("#profilo-c
 ok(await page.evaluate(() => window.__soilsite.grafico.id) === id0 && await page.evaluate(() => Object.keys(Chart.instances).length) === 1, "grafico mai ricreato");
 // rivestimento: asse Np
 await page.check("#strumento input[type=checkbox]");
+// B01 (08/12/2026): alla prima attivazione Nr è vuoto e il grafico è sospeso finché non si compila
+ok(await page.isVisible("#profilo-messaggio"), "Nr da inserire: grafico sospeso");
+for (const tr of await page.$$("#letture tbody tr")) { const c = await tr.$$("td input"); if (c[2] && await c[2].isEnabled()) await c[2].fill("0"); }
 ok(await page.evaluate(() => window.__soilsite.grafico.options.scales.x.title.text) === "Np (colpi punta per tratto)", "asse Np con rivestimento");
 // nessun risultato del grafico nella prova
 ok(!/"gradini"|"marcatori"|"asseX"/.test(await page.evaluate(() => JSON.stringify(window.__soilsite.prova))), "nessun dato del grafico nella prova");
