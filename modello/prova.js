@@ -41,11 +41,13 @@ export function valida(p) {
     else if (r.z_m <= zPrec) err.push(`letture[${i}]: profondità non crescente`);
     else zPrec = r.z_m;
     if (!STATI_LETTURA.includes(r.stato)) err.push(`letture[${i}]: stato non valido`);
+    else if (r.stato === "valida" && (r.N === null || r.N === undefined)) err.push(`letture[${i}]: N da inserire`);
     else if (r.stato === "valida" && !(Number.isInteger(r.N) && r.N >= 0)) err.push(`letture[${i}]: N non valido`);
     else if (r.stato !== "valida" && r.N !== null) err.push(`letture[${i}]: N deve essere null se lo stato non è valida`);
     const riv = p.strumento?.rivestimento_usato === true;
     if (r.stato === "valida") {
-      if (!(Number.isInteger(r.Nr) && r.Nr >= 0)) err.push(`letture[${i}]: Nr non valido`);
+      if (riv && (r.Nr === null || r.Nr === undefined)) err.push(`letture[${i}]: Nr da inserire (prova con rivestimento)`);
+      else if (!(Number.isInteger(r.Nr) && r.Nr >= 0)) err.push(`letture[${i}]: Nr non valido`);
       else if (!riv && r.Nr !== 0) err.push(`letture[${i}]: Nr deve essere 0 se non è usato il rivestimento`);
     } else if (r.Nr !== null && r.Nr !== undefined && r.Nr !== 0) err.push(`letture[${i}]: Nr deve essere nullo se lo stato non è valida`);
     // assegnazione (facoltativa): scelta del geologo per le letture a cavallo di un limite di strato

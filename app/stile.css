@@ -52,7 +52,7 @@ td.rpd.non-calcolata .valore{color:var(--mut)}
 footer{max-width:1000px;margin:0 auto 24px;padding:0 16px;color:var(--mut);font-size:12.5px}
 header .allegato{display:flex;flex-direction:row;align-items:center;gap:6px;color:#fff;font-size:12.5px;margin-left:auto}
 header .allegato input{width:90px;padding:4px 6px}
-header #stampa-messaggio{color:var(--ink)}
+header #stampa-messaggio,header #bozza{color:var(--ink)}header #bozza button{border-color:var(--ink);color:var(--ink);margin-left:6px}
 
 /* ===== Stampa A4 (specifica approvata il 02/12/2026): solo il documento #stampa ===== */
 /* Intestazione e piè di pagina ripetuti: margini di pagina generati in app/stampa.js (CSSOM). */

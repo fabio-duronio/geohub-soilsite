@@ -36,7 +36,8 @@ assert.equal(CATALOGO.R_pd.inclusione_documenti_ufficiali, "no");
 // errori
 const bad = structuredClone(p);
 bad.letture[2].z_m = 0.3; assert.ok(valida(bad).some((e) => e.includes("non crescente")));
-bad.letture[1].N = null; assert.ok(valida(bad).some((e) => e.includes("N non valido")));
+bad.letture[1].N = null; assert.ok(valida(bad).some((e) => e.includes("N da inserire"))); // B02 (08/12/2026): N vuoto = da inserire
+bad.letture[1].N = 2.5; assert.ok(valida(bad).some((e) => e.includes("N non valido")));
 const b2 = structuredClone(p); b2.strati.push({ ...p.strati[0], id: "B", z_da_m: 0.5, z_a_m: 2 });
 assert.ok(valida(b2).some((e) => e.includes("sovrapposto")));
 const b3 = structuredClone(p); b3.strumento.m_maglio_kg = -1; assert.ok(valida(b3).length);
