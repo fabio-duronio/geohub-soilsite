@@ -1,0 +1,77 @@
+// Coefficiente β di normalizzazione energetica DP/SPT (specifica approvata il 08/12/2026, claude/soilsite-beta-specifica.md).
+// Fonte: EN ISO 22476-2, Allegato E (informativo), eq. E.3, p. 29, con m′ = 0 in entrambe le prove (convenzione C1);
+// prova SPT di riferimento: AGI 1977, §8.1 (63,5 kg; 0,76 m; Ø 51 mm; 0,30 m). Caso numerico interno, dichiarato tale.
+import assert from "node:assert/strict";
+import { calcolaBeta, SPT_RIFERIMENTO, DICITURA_BETA, RIFERIMENTI_BETA } from "../moduli/beta.js";
+import { CATALOGO, calcolabile } from "../catalogo/catalogo.js";
+import { colonneVisibili } from "../modello/colonne.js";
+import { nuovaProva, serializza } from "../modello/prova.js";
+import { datiStampa } from "../modello/stampa.js";
+
+const close = (a, b, t = 5e-4) => assert.ok(a !== null && Math.abs(a - b) <= t, `${a} ≠ ${b}`);
+const strumento = (x) => ({ m_maglio_kg: 63.5, h_caduta_m: 0.75, A_punta_m2: 0.002, passo_m: 0.2, ...x });
+
+// 1. prova SPT di riferimento (AGI 1977, §8.1)
+assert.equal(SPT_RIFERIMENTO.m_kg, 63.5);
+assert.equal(SPT_RIFERIMENTO.h_m, 0.76);
+assert.equal(SPT_RIFERIMENTO.diametro_m, 0.051);
+assert.equal(SPT_RIFERIMENTO.delta_m, 0.30);
+close(SPT_RIFERIMENTO.A_m2, Math.PI / 4 * 0.051 ** 2, 1e-12);
+assert.ok(Object.isFrozen(SPT_RIFERIMENTO));
+
+// 2. casi interni della specifica
+let b = calcolaBeta(strumento());
+assert.equal(b.ok, true); close(b.beta, 1.512);
+b = calcolaBeta({ m_maglio_kg: 73, h_caduta_m: 0.75, A_punta_m2: Math.PI / 4 * 0.0508 ** 2, passo_m: 0.3 });
+close(b.beta, 1.143);
+b = calcolaBeta({ m_maglio_kg: 63.5, h_caduta_m: 0.76, A_punta_m2: SPT_RIFERIMENTO.A_m2, passo_m: 0.3 });
+close(b.beta, 1, 1e-12);
+// lavoro specifico nominale per colpo (kJ/m²) delle due prove, mostrato in interfaccia
+b = calcolaBeta(strumento());
+close(b.lavoro_DP_kJ_m2, 63.5 * 9.81 * 0.75 / 0.002 / 1000, 1e-9);
+close(b.lavoro_SPT_kJ_m2, 63.5 * 9.81 * 0.76 / SPT_RIFERIMENTO.A_m2 / 1000, 1e-9);
+close(b.beta, (b.lavoro_DP_kJ_m2 / 0.2) / (b.lavoro_SPT_kJ_m2 / 0.3), 1e-12);
+
+// 3. convenzione C1: le masse di aste, incudine e guida non entrano
+const conMasse = calcolaBeta(strumento({ m_aste_per_m_kg_m: 8, lunghezza_aste_m: 1, m_incudine_guida_kg: 30 }));
+close(conMasse.beta, calcolaBeta(strumento()).beta, 1e-12);
+
+// 4. dati mancanti o non validi: nessun valore, motivo esplicito
+for (const [k, nome] of [["m_maglio_kg", "massa del maglio"], ["h_caduta_m", "altezza di caduta"], ["A_punta_m2", "area della punta"], ["passo_m", "passo di misura"]]) {
+  for (const v of [null, undefined, 0, -1, NaN]) {
+    const r = calcolaBeta(strumento({ [k]: v }));
+    assert.equal(r.ok, false, `${k} = ${v}`); assert.equal(r.beta, null); assert.ok(r.motivo.includes(nome), r.motivo);
+  }
+}
+const vuoto = calcolaBeta({});
+assert.equal(vuoto.motivo, "manca: massa del maglio, altezza di caduta, area della punta, passo di misura");
+assert.equal(calcolaBeta(undefined).ok, false);
+
+// 5. dicitura approvata e riferimenti
+assert.equal(DICITURA_BETA,
+  "β — coefficiente di normalizzazione energetica DP/SPT, stato bozza. Rapporto tra il lavoro specifico nominale per colpo " +
+  "della prova DP e quello della prova SPT di riferimento. Le masse delle aste e dell'incudine non sono incluse né nella DP " +
+  "né nella SPT. L'ipotesi di uguale resistenza dinamica tra punta conica DP e campionatore SPT è un'assunzione di " +
+  "normalizzazione, non una misura. Il valore non è una conversione normativa NDP→NSPT e non deve essere utilizzato come N_SPT,eq.");
+assert.ok(RIFERIMENTI_BETA.some((r) => r.includes("EN ISO 22476-2") && r.includes("E.3")));
+assert.ok(RIFERIMENTI_BETA.some((r) => r.includes("AGI 1977") && r.includes("§8.1")));
+
+// 6. catalogo: bozza, calcolabile, fuori dai documenti ufficiali; N_SPT,eq e le correlazioni restano disabilitate
+assert.equal(CATALOGO.beta.stato_fonte, "bozza");
+assert.ok(calcolabile("beta"));
+assert.equal(CATALOGO.beta.inclusione_documenti_ufficiali, "no");
+assert.equal(CATALOGO.beta.derivazioni_automatiche, "nessuna");
+assert.equal(CATALOGO.beta.visibilita, "interfaccia_e_test_interni");
+for (const id of ["N60", "N1_60", "N_SPT_eq", "I_D", "phi", "S_u", "moduli"]) assert.ok(!calcolabile(id), id);
+// β è un valore per prova, non una colonna delle letture
+const p = nuovaProva(); Object.assign(p.strumento, strumento());
+assert.ok(!colonneVisibili(p).some((c) => c.id === "beta" || c.id === "N_SPT_eq"));
+
+// 7. non salvata nel JSON, assente dalla stampa
+assert.ok(!serializza(p).includes("beta"));
+p.cantiere = "Esempio"; p.id = "DP1";
+p.letture = [{ z_m: 0.2, N: 5, Nr: 0, stato: "valida" }, { z_m: 0.4, N: 6, Nr: 0, stato: "valida" }];
+const t = JSON.stringify(datiStampa(p, { dataStampa: "08/12/2026" }));
+for (const parola of ["β", "beta", "normalizzazione energetica", "N_SPT", "SPT di riferimento"]) assert.ok(!t.includes(parola), `«${parola}» nella stampa`);
+
+console.log("ok beta");
