@@ -60,7 +60,8 @@ for (let k = 0; k < 500; k++) {
   p.strati = [S("1", 0, 1.1), S("2", 1.1, 2.5), S("3", 3.0, 9.0)];
   assert.deepEqual(valida(p), []);
   const ass = assegnaLetture(p).righe, prof = datiProfilo(p), rpd = rpdLetture(p).righe;
-  const st = datiStampa(p, { dataStampa: "03/12/2026" }).sezioni[5].tabella.righe;
+  const tab = datiStampa(p, { dataStampa: "03/12/2026" }).sezioni[5].tabella, st = tab.righe;
+  const kTratto = tab.intestazione.indexOf("Tratto (m)"); // dopo il Tratto vengono le tensioni (v0.2)
   const fondo = Math.max(0, ...p.letture.filter((r) => r.stato === "preforo").map((r) => r.z_m));
   p.letture.forEach((r, i) => {
     if (r.stato !== "valida") return;
@@ -71,7 +72,7 @@ for (let k = 0; k < 500; k++) {
     if (a.z_inizio !== null && a.z_fine - a.z_inizio > 1e-9) { close(g.z_inizio, a.z_inizio); close(g.z_fine, a.z_fine); } // profilo
     else assert.equal(g, undefined);
     const atteso = a.z_inizio === null ? "—" : a.z_fine - a.z_inizio <= 1e-9 ? "0,0" : `${fmt(a.z_inizio)}–${fmt(a.z_fine)}`;
-    assert.equal(st[i].at(-1), atteso);                                                    // colonna «Tratto» in stampa
+    assert.equal(st[i][kTratto], atteso);                                                    // colonna «Tratto» in stampa
     if (rpd[i].Delta !== null) { close(rpd[i].Delta, a.z_fine - a.z_inizio); calcolate++; } // Δ di R_pd
   });
 }
