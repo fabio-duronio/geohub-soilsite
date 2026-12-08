@@ -8,6 +8,7 @@ import { creaGrafico, aggiornaGrafico, disegnaLegenda, disegnaLegendaRetini } fr
 import { datiColonna, DICHIARAZIONE_RETINI } from "../modello/colonna.js";
 import { rpdLetture, AVVERTENZA, DICHIARAZIONI } from "../moduli/rpd.js";
 import { tensioniLetture } from "../moduli/tensioni.js";
+import { calcolaBeta, DICITURA_BETA, RIFERIMENTI_BETA } from "../moduli/beta.js";
 import { statisticheRpdStrati } from "../modello/statistiche.js";
 import { datiStampa } from "../modello/stampa.js";
 import { costruisciStampa } from "./stampa.js";
@@ -213,6 +214,19 @@ function controlla() {
   aggiornaColonnaRpd(rpd);
   aggiornaColonneTensioni(ten);
   disegnaRpd(e);
+  disegnaBeta();
+}
+
+// β di normalizzazione energetica DP/SPT (bozza, specifica approvata il 08/12/2026): un valore per prova,
+// dai soli dati dello strumento; solo interfaccia, mai salvato né stampato.
+const virgola = (x, c) => x.toFixed(c).replace(".", ",");
+function disegnaBeta() {
+  const b = calcolaBeta(p.strumento);
+  const esito = b.ok
+    ? el("p", {}, `β = ${virgola(b.beta, 3)} (bozza) · lavoro specifico nominale per colpo: DP ${virgola(b.lavoro_DP_kJ_m2, 1)} kJ/m² ` +
+        `su passo ${virgola(p.strumento.passo_m, 2)} m; SPT di riferimento ${virgola(b.lavoro_SPT_kJ_m2, 1)} kJ/m² su 0,30 m`)
+    : el("p", {}, `β non calcolata (${b.motivo})`);
+  $("beta").replaceChildren(esito, el("ul", {}, el("li", {}, DICITURA_BETA), ...RIFERIMENTI_BETA.map((r) => el("li", {}, r))));
 }
 
 // Tensioni verticali per lettura (specifica approvata il 08/12/2026): kPa, un decimale; nulla si salva.
