@@ -15,6 +15,12 @@ export const CATALOGO = Object.freeze({
     fonte: "AGI 1977, Simboli e definizioni, p. 95 (h = u/γw + z)", unita: "kPa", inclusione_documenti_ufficiali: "si" }),
   sigma_v0_eff: voce("sigma_v0_eff", "Tensione verticale efficace σ′v0", "documentata", "calcolabile", {
     fonte: "AGI 1977, Simboli e definizioni, p. 93 (σ′ = σ − u)", unita: "kPa", inclusione_documenti_ufficiali: "si" }),
+  // C_N (v0.3, specifica approvata il 09/12/2026): Youd & Idriss 2001, p. 300, eq. 9 (da Liao & Whitman 1986a); non applicato a N.
+  C_N: voce("C_N", "Fattore di normalizzazione C_N per la tensione verticale efficace", "bozza", "calcolabile", {
+    fonte: "Youd & Idriss 2001, J. Geotech. Geoenviron. Eng. 127(4), p. 300, eq. 9 (da Liao & Whitman 1986a)", unita: "–",
+    inclusione_documenti_ufficiali: "no", derivazioni_automatiche: "nessuna",
+    avvertenza_obbligatoria: "si", visibilita: "interfaccia_e_test_interni",
+  }),
   N60: voce("N60", "N60", "in_verifica", "disabilitata"),
   N1_60: voce("N1_60", "(N1)60", "in_verifica", "disabilitata"),
   Nr: voce("Nr", "Nr: colpi del rivestimento (dato grezzo, nessun calcolo)", "in_verifica", "disabilitata"),

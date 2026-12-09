@@ -13,6 +13,7 @@ Prova penetrometrica dinamica (DP): inserimento e importazione delle letture, st
 - β, coefficiente di normalizzazione energetica DP/SPT (EN ISO 22476-2, Allegato E, eq. E.3; SPT di riferimento AGI 1977, §8.1), è in stato **bozza**: un valore per prova, solo nell'interfaccia, con avvertenza; non è una conversione normativa NDP→NSPT.
 - N_SPT,eq = β · N è in stato **bozza**: riferito all'energia teorica di caduta libera, non è N60 (nessun rapporto E_R applicato); calcolato solo se il tratto della lettura coincide con il passo dichiarato. Compare solo nell'interfaccia, con avvertenza e limite d'uso (AGI 1977, §8.2.1), ed è escluso dalla stampa.
 - R_pd (EN ISO 22476-2, Allegato E) è in stato **bozza**: compare solo nell'interfaccia, con avvertenza, ed è esclusa dalla stampa.
+- In sviluppo verso la v0.3, non ancora rilasciato: C_N = min((100/σ′v0)^0,5; 1,7) (Youd & Idriss 2001, p. 300, eq. 9) in stato **bozza**, con avviso oltre 200 kPa e nessun valore oltre 300 kPa; compare solo nell'interfaccia, non è applicato a N ed è escluso dalla stampa.
 
 ## Cosa non fa
 Non propone valori caratteristici né di progetto (NTC 2018, §6.2.2; Circolare 7/2019, C6.2.2.3 e C6.2.2.4). Non calcola N60, (N1)60 né correlazioni geotecniche (densità relativa, angolo di attrito, resistenza non drenata, moduli). Non tratta prove CPT.

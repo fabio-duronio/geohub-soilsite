@@ -85,13 +85,15 @@ import { rpdLetture } from "../moduli/rpd.js";
 import { calcolabile } from "../catalogo/catalogo.js";
 import { tensioniLetture } from "../moduli/tensioni.js";
 import { nsptEqLetture } from "../moduli/nspteq.js";
+import { cnLetture } from "../moduli/cn.js";
 export function righeCalcolate(p) {
   const rpd = calcolabile("R_pd") ? rpdLetture(p).righe : [];
   const ten = tensioniLetture(p).righe; // σv0, u0, σ′v0 in kPa (v0.2), mai salvate
+  const cn = calcolabile("C_N") ? cnLetture(p).righe : []; // bozza (v0.3), non applicato a N, mai salvato
   const nspt = calcolabile("N_SPT_eq") ? nsptEqLetture(p).righe : []; // bozza, energia teorica (v0.2), mai salvato
   return p.letture.map((r, i) => ({
     z: r.z_m, N: r.N, Nr: r.Nr ?? null, stato: r.stato,
-    sigma_v0: ten[i].sigma_v0, u0: ten[i].u0, sigma_v0_eff: ten[i].sigma_v0_eff,
+    sigma_v0: ten[i].sigma_v0, u0: ten[i].u0, sigma_v0_eff: ten[i].sigma_v0_eff, C_N: cn[i]?.valore ?? null,
     N60: null, N1_60: null, R_pd: rpd[i]?.qd != null ? rpd[i].qd / 1e6 : null, N_SPT_eq: nspt[i]?.valore ?? null,
     I_D: null, phi: null, S_u: null, moduli: null,
   }));
