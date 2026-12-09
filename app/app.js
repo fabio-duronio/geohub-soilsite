@@ -11,6 +11,7 @@ import { tensioniLetture } from "../moduli/tensioni.js";
 import { calcolaBeta, DICITURA_BETA, RIFERIMENTI_BETA } from "../moduli/beta.js";
 import { nsptEqLetture, DICITURA_NSPT_EQ, RIFERIMENTI_NSPT_EQ } from "../moduli/nspteq.js";
 import { cnLetture, DICHIARAZIONE_CN } from "../moduli/cn.js";
+import { n60eLetture, DICHIARAZIONE_N60E, ORIGINI_ER } from "../moduli/n60e.js";
 import { statisticheRpdStrati } from "../modello/statistiche.js";
 import { datiStampa } from "../modello/stampa.js";
 import { costruisciStampa } from "./stampa.js";
@@ -68,10 +69,22 @@ function disegnaStrumento() {
     numCampo("Massa aste per metro", s, "m_aste_per_m_kg_m", "kg/m"),
     numCampo("Lunghezza di un'asta", s, "lunghezza_aste_m", "m"), // nome interno invariato (decisione del 02/12/2026)
     numCampo("Massa incudine e guida", s, "m_incudine_guida_kg", "kg"),
+    ...campiER(s),
     el("label", { class: "chk" }, chk, "Prova eseguita con rivestimento"),
     ...(s.rivestimento_usato ? [numCampo("Caduta sul rivestimento H′", s, "H_rivestimento_m", "m")] : []),
     el("div", {}, pre));
   const av = $("avviso-preset"); av.hidden = s.preset !== "AGI 1977"; av.textContent = AVVISO_AGI;
+}
+
+// E_R del penetrometro DP (v0.3, bozza; specifica approvata il 09/12/2026): dato obbligatorio per N60,E, senza default,
+// con origine e motivazione; si salva come input.
+function campiER(s) {
+  const sel = el("select", {}, el("option", { value: "" }, "— non indicata —"), ...ORIGINI_ER.map((k) => el("option", { value: k }, k)));
+  sel.value = s.E_R_origine ?? "";
+  sel.addEventListener("change", () => { s.E_R_origine = sel.value || null; controlla(); });
+  return [numCampo("Rapporto energetico E_R", s, "E_R_percento", "%"),
+    el("label", {}, "Origine di E_R", sel),
+    campo("Motivazione di E_R", s.E_R_motivazione ?? "", (v) => { s.E_R_motivazione = v; }, { testo: true })];
 }
 
 // Colonna «Strato» (sola lettura; menu solo per le letture a cavallo di un limite di strato).
@@ -105,11 +118,13 @@ function disegnaLetture() {
   const conNspt = colonneVisibili(p).some((c) => c.id === "N_SPT_eq");
   const colTens = colonneVisibili(p).filter((c) => COLONNE_TENSIONI.includes(c.id));
   const conCn = colonneVisibili(p).some((c) => c.id === "C_N");
+  const conN60e = colonneVisibili(p).some((c) => c.id === "N60_E");
   const t = el("table", {}, el("thead", {}, el("tr", {}, ...cols.map((c) => el("th", {}, intest[c.id])), el("th", {}, "Stato"), el("th", {}, "Strato"),
     ...colTens.map((c) => el("th", { class: "num" }, c.etichetta)),
     ...(conCn ? [el("th", { class: "num" }, "C_N (bozza)")] : []),
     ...(conRpd ? [el("th", { class: "num" }, "R_pd (MPa) – bozza")] : []),
-    ...(conNspt ? [el("th", { class: "num" }, "N_SPT,eq (energia teorica, bozza)")] : []), el("th", {}, ""))));
+    ...(conNspt ? [el("th", { class: "num" }, "N_SPT,eq (energia teorica, bozza)")] : []),
+    ...(conN60e ? [el("th", { class: "num" }, "N60,E (bozza)")] : []), el("th", {}, ""))));
   const tb = el("tbody");
   const ass = assegnaLetture(p).righe;
   p.letture.forEach((r, i) => {
@@ -131,7 +146,8 @@ function disegnaLetture() {
       ...colTens.map((c) => el("td", { class: "tens num", "data-k": c.id })), // riempite da controlla()
       ...(conCn ? [el("td", { class: "cn num" })] : []), // C_N riempito da controlla()
       ...(conRpd ? [el("td", { class: "rpd" })] : []), // R_pd riempita da controlla()
-      ...(conNspt ? [el("td", { class: "nspt num" })] : []), el("td", {}, del))); // N_SPT,eq riempito da controlla()
+      ...(conNspt ? [el("td", { class: "nspt num" })] : []), // N_SPT,eq riempito da controlla()
+      ...(conN60e ? [el("td", { class: "n60e num" })] : []), el("td", {}, del))); // N60,E riempito da controlla()
   });
   t.append(tb); $("letture").replaceChildren(t);
 }
@@ -223,6 +239,7 @@ function controlla() {
   aggiornaColonneTensioni(ten);
   aggiornaColonnaNspt(e.length ? null : nsptEqLetture(p));
   aggiornaColonnaCn(e.length ? null : cnLetture(p));
+  aggiornaColonnaN60e(e.length ? null : n60eLetture(p));
   disegnaRpd(e);
   disegnaBeta();
 }
@@ -452,4 +469,19 @@ function aggiornaColonnaCn(cn) {
   const vis = colonneVisibili(p).some((c) => c.id === "C_N");
   $("cn-dichiarazione").hidden = !vis;
   $("cn-dichiarazione").textContent = vis ? DICHIARAZIONE_CN : "";
+}
+
+// N60,E (bozza, specifica approvata il 09/12/2026): un decimale, calcolo su N_SPT,eq non arrotondato; «—» con motivo;
+// sola correzione energetica; mai salvato né stampato.
+function aggiornaColonnaN60e(r) {
+  document.querySelectorAll("#letture tbody tr").forEach((tr, i) => {
+    const td = tr.querySelector("td.n60e"); if (!td) return;
+    const x = r?.righe[i], v = x?.valore ?? null;
+    td.textContent = v === null ? "—" : virgola(v, 1);
+    td.title = !x ? "dati con errori" : v === null ? x.motivo : "";
+    td.classList.toggle("non-calcolata", v === null);
+  });
+  const vis = colonneVisibili(p).some((c) => c.id === "N60_E");
+  $("n60e-dichiarazione").hidden = !vis;
+  $("n60e-dichiarazione").textContent = vis ? DICHIARAZIONE_N60E : "";
 }
