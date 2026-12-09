@@ -10,6 +10,7 @@ import { rpdLetture, AVVERTENZA, DICHIARAZIONI } from "../moduli/rpd.js";
 import { tensioniLetture } from "../moduli/tensioni.js";
 import { calcolaBeta, DICITURA_BETA, RIFERIMENTI_BETA } from "../moduli/beta.js";
 import { nsptEqLetture, DICITURA_NSPT_EQ, RIFERIMENTI_NSPT_EQ } from "../moduli/nspteq.js";
+import { cnLetture, DICHIARAZIONE_CN } from "../moduli/cn.js";
 import { statisticheRpdStrati } from "../modello/statistiche.js";
 import { datiStampa } from "../modello/stampa.js";
 import { costruisciStampa } from "./stampa.js";
@@ -103,8 +104,10 @@ function disegnaLetture() {
   const conRpd = colonneVisibili(p).some((c) => c.id === "R_pd");
   const conNspt = colonneVisibili(p).some((c) => c.id === "N_SPT_eq");
   const colTens = colonneVisibili(p).filter((c) => COLONNE_TENSIONI.includes(c.id));
+  const conCn = colonneVisibili(p).some((c) => c.id === "C_N");
   const t = el("table", {}, el("thead", {}, el("tr", {}, ...cols.map((c) => el("th", {}, intest[c.id])), el("th", {}, "Stato"), el("th", {}, "Strato"),
     ...colTens.map((c) => el("th", { class: "num" }, c.etichetta)),
+    ...(conCn ? [el("th", { class: "num" }, "C_N (bozza)")] : []),
     ...(conRpd ? [el("th", { class: "num" }, "R_pd (MPa) – bozza")] : []),
     ...(conNspt ? [el("th", { class: "num" }, "N_SPT,eq (energia teorica, bozza)")] : []), el("th", {}, ""))));
   const tb = el("tbody");
@@ -126,6 +129,7 @@ function disegnaLetture() {
     del.addEventListener("click", () => { p.letture.splice(i, 1); disegnaLetture(); controlla(); });
     tb.append(el("tr", {}, ...cols.map((c) => cella(c.id === "z" ? "z_m" : c.id, c.id !== "z")), el("td", {}, st), cellaStrato(r, ass[i]),
       ...colTens.map((c) => el("td", { class: "tens num", "data-k": c.id })), // riempite da controlla()
+      ...(conCn ? [el("td", { class: "cn num" })] : []), // C_N riempito da controlla()
       ...(conRpd ? [el("td", { class: "rpd" })] : []), // R_pd riempita da controlla()
       ...(conNspt ? [el("td", { class: "nspt num" })] : []), el("td", {}, del))); // N_SPT,eq riempito da controlla()
   });
@@ -218,6 +222,7 @@ function controlla() {
   aggiornaColonnaRpd(rpd);
   aggiornaColonneTensioni(ten);
   aggiornaColonnaNspt(e.length ? null : nsptEqLetture(p));
+  aggiornaColonnaCn(e.length ? null : cnLetture(p));
   disegnaRpd(e);
   disegnaBeta();
 }
@@ -432,3 +437,19 @@ ripristinaBozza();
 
 window.__soilsite = { get prova() { return p; }, get grafico() { return grafico; }, imposta(x) { p = x; disegnaTutto(); }, preparaStampa, get ultimaColonnaStampa() { return ultimaColonnaStampa; } };
 disegnaTutto();
+
+// C_N per la tensione verticale efficace (bozza, specifica approvata il 09/12/2026): tre decimali; avviso oltre 200 kPa;
+// nessun valore oltre 300 kPa; non applicato a N, mai salvato né stampato.
+function aggiornaColonnaCn(cn) {
+  document.querySelectorAll("#letture tbody tr").forEach((tr, i) => {
+    const td = tr.querySelector("td.cn"); if (!td) return;
+    const x = cn?.righe[i], v = x?.valore ?? null;
+    td.textContent = v === null ? "—" : virgola(v, 3);
+    td.title = !x ? "dati con errori" : v === null ? x.motivo : (x.avviso ?? "");
+    td.classList.toggle("non-calcolata", v === null);
+    td.classList.toggle("cn-avviso", v !== null && x.avviso !== null);
+  });
+  const vis = colonneVisibili(p).some((c) => c.id === "C_N");
+  $("cn-dichiarazione").hidden = !vis;
+  $("cn-dichiarazione").textContent = vis ? DICHIARAZIONE_CN : "";
+}

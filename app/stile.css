@@ -48,6 +48,7 @@ table.stat{margin-top:12px}table.stat td{padding:5px 6px;font-size:14px}
 td.rpd{font-size:13.5px;text-align:right;white-space:nowrap}td.rpd .valore{display:block}td.rpd .tratto{white-space:normal;max-width:220px;margin-left:auto}
 td.rpd.non-calcolata .valore{color:var(--mut)}
 td.tens{text-align:right;white-space:nowrap;font-size:13.5px}td.tens.non-calcolata{color:var(--mut)}
+td.cn{text-align:right;white-space:nowrap;font-size:13.5px}td.cn.non-calcolata{color:var(--mut)}td.cn.cn-avviso{color:var(--warn)}
 .dichiarazioni{margin:0 0 10px;border-style:solid;border-color:var(--warn);background:#fbf8ef;font-size:13px}
 .dichiarazioni p{margin:0 0 6px;font-weight:600}.dichiarazioni ul{margin:0;padding-left:18px;color:var(--ink)}
 footer{max-width:1000px;margin:0 auto 24px;padding:0 16px;color:var(--mut);font-size:12.5px}
