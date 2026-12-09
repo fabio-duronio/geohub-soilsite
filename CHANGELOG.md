@@ -1,11 +1,16 @@
 # Changelog
 
-## Non rilasciato (verso la 0.2)
+## App 0.2.0 — 2026-12-09
+
+Base geotecnica della prova DP. Catalogo dei metodi 0.2. Nessun valore caratteristico né di progetto (NTC 2018 §6.2.2; Circolare 7/2019, C6.2.2.3–C6.2.2.4). Nessun formato di file cambia: i file della 0.1 restano validi.
 
 - **Tensioni verticali per lettura**: σv0, u0 e σ′v0 (kPa) alla profondità z registrata, per tutte le righe; σv0 = Σ γ·Δz con γ sopra la falda e γsat sotto, u0 idrostatica con γw = 9,81 kN/m³, σ′v0 = σv0 − u0 (AGI 1977, Simboli e definizioni, pp. 93 e 95). Nella tabella delle letture e in stampa, con la convenzione dichiarata; mai salvate nel file.
 - **Falda non rilevata**: nuova spunta facoltativa (u0 = 0 su tutta la verticale); i file della 0.1 restano validi. Con la falda non dichiarata si calcola solo σv0.
+- **Coefficiente β di normalizzazione energetica DP/SPT** (stato bozza): β = [m·g·h/(A·δ)]_DP / [m·g·h/(A·δ)]_SPT (EN ISO 22476-2, Allegato E, eq. E.3, con m′ = 0 nella DP e nella SPT; SPT di riferimento AGI 1977, §8.1). Un valore per prova nella sezione Strumento, con dicitura; solo interfaccia, mai salvato né stampato.
 - **N_SPT,eq dichiarato da β** (stato bozza): N_SPT,eq = β · N per le letture valide con N inserito (EN ISO 22476-2, Allegato E, eq. E.3, con m′ = 0 nella DP e nella SPT; SPT di riferimento AGI 1977, §8.1). Riferito all'energia teorica di caduta libera: non è N60, nessun rapporto E_R applicato. Valore solo se il tratto Δ della lettura coincide con il passo dichiarato entro 1 mm, come per R_pd; nessun riscalamento di N. Colonna «N_SPT,eq (energia teorica, bozza)» nella tabella delle letture, un decimale, con dicitura e limite d'uso (AGI 1977, §8.2.1); solo interfaccia, mai salvato né stampato. N60, (N1)60 e correlazioni restano disabilitate.
 - **Controlli**: γsat ≤ γw o γsat < γ bloccano il calcolo delle tensioni; lacune negli strati, pesi di volume mancanti e profondità oltre l'ultimo strato lasciano vuote le righe interessate, con avviso; avviso di unità per γ fuori da 11–27 kN/m³ (soglia operativa, non normativa).
+- **R_pd** (EN ISO 22476-2, Allegato E): invariata, resta in stato bozza; solo interfaccia, esclusa dalla stampa.
+- **Verifiche**: 19 test in Node.js, 5 controlli indipendenti in Python, 12 controlli nel browser.
 
 ## App 0.1.0 — 2026-12-08
 
