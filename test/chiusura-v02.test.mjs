@@ -1,5 +1,4 @@
-prova
-riga 2// Chiusura della v0.2.0 (specifica approvata il 09/12/2026, claude/soilsite-chiusura-v02-specifica.md):
+// Chiusura della v0.2.0 (specifica approvata il 09/12/2026, claude/soilsite-chiusura-v02-specifica.md):
 // versioni, CHANGELOG e README allineati a ciò che il codice fa; R_pd resta in bozza.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
