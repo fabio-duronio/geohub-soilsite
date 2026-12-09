@@ -14,6 +14,7 @@ export const COLONNE = Object.freeze([
   { id: "R_pd", etichetta: "R_pd", tipo: "derivata", voce: "R_pd" },
   { id: "N_SPT_eq", etichetta: "N_SPT,eq", tipo: "derivata", voce: "N_SPT_eq" },
   { id: "N60_E", etichetta: "N60,E (bozza)", tipo: "derivata", voce: "N60_E" },
+  { id: "N1_60_E", etichetta: "(N1)60,E (bozza)", tipo: "derivata", voce: "N1_60_E" },
   { id: "I_D", etichetta: "I_D", tipo: "parametro", voce: "I_D" },
   { id: "phi", etichetta: "φ′", tipo: "parametro", voce: "phi" },
   { id: "S_u", etichetta: "S_u", tipo: "parametro", voce: "S_u" },

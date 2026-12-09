@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join, normalize, extname, resolve } from "node:path";
 import { chromium } from "playwright-core";
+import { intestazioniN60NonAmmesse } from "../supporto/intestazioni.mjs";
 
 const radice = resolve(process.argv[2] ?? "."), exe = process.argv[3] ?? "/usr/bin/google-chrome";
 const TIPI = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
@@ -35,7 +36,7 @@ await page.evaluate(() => {
 const intest = await page.$$eval("#letture thead th", (th) => th.map((x) => x.textContent));
 ok(intest.includes("N_SPT,eq (energia teorica, bozza)"), "intestazione: " + intest);
 ok(intest.indexOf("N_SPT,eq (energia teorica, bozza)") > intest.indexOf("R_pd (MPa) – bozza"), "dopo R_pd");
-ok(!intest.some((h) => /^N60$|\(N1\)60|β/.test(h)), "nessuna colonna N60 completo, (N1)60, β: " + intest);
+ok(intestazioniN60NonAmmesse(intest).length === 0 && !intest.some((h) => /β/.test(h)), "nessuna colonna N60/(N1)60 non ammessa né β: " + intest);
 const celle = () => page.$$eval("#letture tbody td.nspt", (td) => td.map((x) => x.textContent));
 const titoli = () => page.$$eval("#letture tbody td.nspt", (td) => td.map((x) => x.title));
 let C = await celle();

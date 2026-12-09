@@ -6,14 +6,14 @@
 //   per σ′v0 > 200 kPa i risultati sono incerti; per σ′v0 > 300 kPa l'eq. 9 non va applicata.
 //   σ′v0 è quella del momento della prova (falda misurata), non con una falda più alta ipotizzata per cautela.
 // Fonte primaria indicata dalla fonte operativa: Liao & Whitman (1986a), J. Geotech. Eng. 112(3), 373–377 (non consultata).
-// Stato bozza: C_N non si applica a N in questa versione, non si salva e non si stampa.
+// Stato bozza: C_N si applica solo a N60,E per (N1)60,E (moduli/n160e.js, decisione del 09/12/2026); non si salva e non si stampa.
 import { tensioniLetture } from "./tensioni.js";
 
 export const PA_KPA = 100;
 export const CN_MAX = 1.7;
 export const SOGLIA_AVVISO_KPA = 200;
 export const SOGLIA_BLOCCO_KPA = 300;
-export const DICHIARAZIONE_CN = "C_N in bozza: non applicato a N in questa versione; non è un parametro di progetto. " +
+export const DICHIARAZIONE_CN = "C_N in bozza: applicato solo a N60,E per (N1)60,E; non è un parametro di progetto. " +
   "C_N = min((p_a/σ′v0)^0,5; 1,7), p_a = 100 kPa (Youd & Idriss (2001), p. 300, eq. 9, da Liao & Whitman (1986a)); " +
   "risultati incerti oltre 200 kPa, nessun valore oltre 300 kPa. σ′v0 calcolata con la falda al momento della prova.";
 

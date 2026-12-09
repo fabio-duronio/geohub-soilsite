@@ -66,7 +66,7 @@ close(cnLetture(p).righe[0].valore, Math.sqrt(100 / (100 - 9.81 * 4)), 1e-12);
 assert.deepEqual(cnLetture(nuovaProva()).righe, []);
 
 // 5. dichiarazione
-assert.ok(DICHIARAZIONE_CN.includes("C_N in bozza: non applicato a N in questa versione; non è un parametro di progetto"));
+assert.ok(DICHIARAZIONE_CN.includes("C_N in bozza: applicato solo a N60,E per (N1)60,E; non è un parametro di progetto"));
 assert.ok(DICHIARAZIONE_CN.includes("Youd & Idriss (2001)") && DICHIARAZIONE_CN.includes("eq. 9") && DICHIARAZIONE_CN.includes("Liao & Whitman (1986a)"));
 assert.ok(DICHIARAZIONE_CN.includes("falda al momento della prova"));
 

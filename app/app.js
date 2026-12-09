@@ -12,6 +12,7 @@ import { calcolaBeta, DICITURA_BETA, RIFERIMENTI_BETA } from "../moduli/beta.js"
 import { nsptEqLetture, DICITURA_NSPT_EQ, RIFERIMENTI_NSPT_EQ } from "../moduli/nspteq.js";
 import { cnLetture, DICHIARAZIONE_CN } from "../moduli/cn.js";
 import { n60eLetture, DICHIARAZIONE_N60E, ORIGINI_ER } from "../moduli/n60e.js";
+import { n160eLetture, DICHIARAZIONE_N160E } from "../moduli/n160e.js";
 import { statisticheRpdStrati } from "../modello/statistiche.js";
 import { datiStampa } from "../modello/stampa.js";
 import { costruisciStampa } from "./stampa.js";
@@ -119,12 +120,14 @@ function disegnaLetture() {
   const colTens = colonneVisibili(p).filter((c) => COLONNE_TENSIONI.includes(c.id));
   const conCn = colonneVisibili(p).some((c) => c.id === "C_N");
   const conN60e = colonneVisibili(p).some((c) => c.id === "N60_E");
+  const conN160e = colonneVisibili(p).some((c) => c.id === "N1_60_E");
   const t = el("table", {}, el("thead", {}, el("tr", {}, ...cols.map((c) => el("th", {}, intest[c.id])), el("th", {}, "Stato"), el("th", {}, "Strato"),
     ...colTens.map((c) => el("th", { class: "num" }, c.etichetta)),
     ...(conCn ? [el("th", { class: "num" }, "C_N (bozza)")] : []),
     ...(conRpd ? [el("th", { class: "num" }, "R_pd (MPa) – bozza")] : []),
     ...(conNspt ? [el("th", { class: "num" }, "N_SPT,eq (energia teorica, bozza)")] : []),
-    ...(conN60e ? [el("th", { class: "num" }, "N60,E (bozza)")] : []), el("th", {}, ""))));
+    ...(conN60e ? [el("th", { class: "num" }, "N60,E (bozza)")] : []),
+    ...(conN160e ? [el("th", { class: "num" }, "(N1)60,E (bozza)")] : []), el("th", {}, ""))));
   const tb = el("tbody");
   const ass = assegnaLetture(p).righe;
   p.letture.forEach((r, i) => {
@@ -147,7 +150,8 @@ function disegnaLetture() {
       ...(conCn ? [el("td", { class: "cn num" })] : []), // C_N riempito da controlla()
       ...(conRpd ? [el("td", { class: "rpd" })] : []), // R_pd riempita da controlla()
       ...(conNspt ? [el("td", { class: "nspt num" })] : []), // N_SPT,eq riempito da controlla()
-      ...(conN60e ? [el("td", { class: "n60e num" })] : []), el("td", {}, del))); // N60,E riempito da controlla()
+      ...(conN60e ? [el("td", { class: "n60e num" })] : []), // N60,E riempito da controlla()
+      ...(conN160e ? [el("td", { class: "n160e num" })] : []), el("td", {}, del))); // (N1)60,E riempito da controlla()
   });
   t.append(tb); $("letture").replaceChildren(t);
 }
@@ -240,6 +244,7 @@ function controlla() {
   aggiornaColonnaNspt(e.length ? null : nsptEqLetture(p));
   aggiornaColonnaCn(e.length ? null : cnLetture(p));
   aggiornaColonnaN60e(e.length ? null : n60eLetture(p));
+  aggiornaColonnaN160e(e.length ? null : n160eLetture(p));
   disegnaRpd(e);
   disegnaBeta();
 }
@@ -456,7 +461,7 @@ window.__soilsite = { get prova() { return p; }, get grafico() { return grafico;
 disegnaTutto();
 
 // C_N per la tensione verticale efficace (bozza, specifica approvata il 09/12/2026): tre decimali; avviso oltre 200 kPa;
-// nessun valore oltre 300 kPa; non applicato a N, mai salvato né stampato.
+// nessun valore oltre 300 kPa; applicato solo a N60,E per (N1)60,E; mai salvato né stampato.
 function aggiornaColonnaCn(cn) {
   document.querySelectorAll("#letture tbody tr").forEach((tr, i) => {
     const td = tr.querySelector("td.cn"); if (!td) return;
@@ -484,4 +489,20 @@ function aggiornaColonnaN60e(r) {
   const vis = colonneVisibili(p).some((c) => c.id === "N60_E");
   $("n60e-dichiarazione").hidden = !vis;
   $("n60e-dichiarazione").textContent = vis ? DICHIARAZIONE_N60E : "";
+}
+
+// (N1)60,E = C_N · N60,E (bozza, specifica approvata il 09/12/2026): un decimale, calcolo su valori non arrotondati;
+// avviso di C_N nella cella; «—» con motivo; non è (N1)60; mai salvato né stampato.
+function aggiornaColonnaN160e(r) {
+  document.querySelectorAll("#letture tbody tr").forEach((tr, i) => {
+    const td = tr.querySelector("td.n160e"); if (!td) return;
+    const x = r?.righe[i], v = x?.valore ?? null;
+    td.textContent = v === null ? "—" : virgola(v, 1);
+    td.title = !x ? "dati con errori" : v === null ? x.motivo : (x.avviso ?? "");
+    td.classList.toggle("non-calcolata", v === null);
+    td.classList.toggle("cn-avviso", v !== null && x.avviso !== null);
+  });
+  const vis = colonneVisibili(p).some((c) => c.id === "N1_60_E");
+  $("n160e-dichiarazione").hidden = !vis;
+  $("n160e-dichiarazione").textContent = vis ? DICHIARAZIONE_N160E : "";
 }
