@@ -10,6 +10,7 @@ export const COLONNE = Object.freeze([
   { id: "sigma_v0", etichetta: "σv0 (kPa)", tipo: "derivata", voce: "sigma_v0" },
   { id: "u0", etichetta: "u0 (kPa)", tipo: "derivata", voce: "u0" },
   { id: "sigma_v0_eff", etichetta: "σ′v0 (kPa)", tipo: "derivata", voce: "sigma_v0_eff" },
+  { id: "C_N", etichetta: "C_N (bozza)", tipo: "derivata", voce: "C_N" },
   { id: "R_pd", etichetta: "R_pd", tipo: "derivata", voce: "R_pd" },
   { id: "N_SPT_eq", etichetta: "N_SPT,eq", tipo: "derivata", voce: "N_SPT_eq" },
   { id: "I_D", etichetta: "I_D", tipo: "parametro", voce: "I_D" },
