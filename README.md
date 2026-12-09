@@ -1,18 +1,21 @@
 # GeoHub-SoilSite
 
-Prova penetrometrica dinamica (DP): inserimento e importazione delle letture, strati e falda, assegnazione delle letture agli strati, statistiche descrittive per strato, profilo N/profondità e stampa A4 del rapporto di prova.
+Prova penetrometrica dinamica (DP): inserimento e importazione delle letture, strati e falda, assegnazione delle letture agli strati, statistiche descrittive per strato, profilo N/profondità, tensioni verticali per lettura e stampa A4 del rapporto di prova.
 
-**Stato: versione 0.1.0** (archivio della prova). Le modifiche sono descritte in CHANGELOG.md. I risultati vanno verificati dal professionista che usa l'app.
+**Stato: versione 0.2.0** (base geotecnica della prova DP). Le modifiche sono descritte in CHANGELOG.md. I risultati vanno verificati dal professionista che usa l'app.
 
-## Cosa fa la v0.1
+## Cosa fa la v0.2
 - Archivia il numero di colpi N così come registrato in campo, senza correzioni; preforo, rifiuto e letture mancanti sono segnalati ed esclusi dalle statistiche.
 - Assegna ogni lettura a uno strato in base al suo tratto (dalla profondità della riga precedente alla profondità della lettura); le letture a cavallo di un limite restano fuori dalle statistiche finché il geologo non sceglie.
 - Calcola per strato n, media, mediana, deviazione standard campionaria, minimo, massimo e istogramma di N.
 - Disegna il profilo N/profondità a gradini, senza interpolazione né normalizzazione.
+- Calcola per ogni lettura le tensioni verticali σv0, u0 e σ′v0 (kPa) alla profondità della lettura, dai pesi di volume degli strati e dalla falda (idrostatica); con la spunta «falda non rilevata» u0 = 0, con la falda non dichiarata si calcola solo σv0. Compaiono nella tabella delle letture e in stampa.
+- β, coefficiente di normalizzazione energetica DP/SPT (EN ISO 22476-2, Allegato E, eq. E.3; SPT di riferimento AGI 1977, §8.1), è in stato **bozza**: un valore per prova, solo nell'interfaccia, con avvertenza; non è una conversione normativa NDP→NSPT.
+- N_SPT,eq = β · N è in stato **bozza**: riferito all'energia teorica di caduta libera, non è N60 (nessun rapporto E_R applicato); calcolato solo se il tratto della lettura coincide con il passo dichiarato. Compare solo nell'interfaccia, con avvertenza e limite d'uso (AGI 1977, §8.2.1), ed è escluso dalla stampa.
 - R_pd (EN ISO 22476-2, Allegato E) è in stato **bozza**: compare solo nell'interfaccia, con avvertenza, ed è esclusa dalla stampa.
 
 ## Cosa non fa
-Non propone valori caratteristici né di progetto (NTC 2018, §6.2.2; Circolare 7/2019, C6.2.2.3 e C6.2.2.4). Non calcola correlazioni geotecniche, N60, (N1)60 o N_SPT equivalente. Non tratta prove CPT.
+Non propone valori caratteristici né di progetto (NTC 2018, §6.2.2; Circolare 7/2019, C6.2.2.3 e C6.2.2.4). Non calcola N60, (N1)60 né correlazioni geotecniche (densità relativa, angolo di attrito, resistenza non drenata, moduli). Non tratta prove CPT.
 
 ## Dati
 L'app funziona nel browser, senza server: i dati restano sul dispositivo. Il file salvato (JSON) contiene solo i dati inseriti; i risultati si ricalcolano all'apertura. Il lavoro in corso è conservato anche nella memoria del browser e ripristinato alla riapertura della pagina, con un avviso; questa copia non sostituisce il file JSON, che resta il documento della prova. Chiudendo la pagina con modifiche non salvate su file, il browser chiede conferma.
