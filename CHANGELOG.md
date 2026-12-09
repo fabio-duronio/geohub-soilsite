@@ -1,5 +1,17 @@
 # Changelog
 
+## App 0.3.0 — 2026-12-09
+
+Normalizzazioni del numero di colpi della prova DP, in stato bozza. Catalogo dei metodi 0.3. Nessun valore caratteristico né di progetto (NTC 2018 §6.2.2; Circolare 7/2019, C6.2.2.3–C6.2.2.4). I file della 0.2 restano validi: l'unico dato nuovo, E_R, è facoltativo nel file.
+
+- **C_N** (stato bozza): C_N = min((100/σ′v0)^0,5; 1,7) (Youd & Idriss 2001, p. 300, eq. 9, da Liao & Whitman 1986a); avviso per 200 < σ′v0 ≤ 300 kPa, nessun valore oltre 300 kPa; σ′v0 con la falda al momento della prova. Applicato solo a N60,E per (N1)60,E. Colonna «C_N (bozza)», tre decimali; solo interfaccia, mai salvato né stampato.
+- **N60,E** (stato bozza): N60,E = N_SPT,eq · E_R / 60 (Skempton 1986, p. 430, eq. 8), sola correzione energetica; le correzioni per lunghezza delle aste, campionatore e foro (Skempton 1986, Tab. 7) non sono applicate. E_R del penetrometro DP: dato della prova obbligatorio, senza valore predefinito, 0 < E_R ≤ 100 %, con origine («misurato» o «dichiarato») e motivazione; salvato nel file. Applicarlo a N_SPT,eq è un'ipotesi di progetto dichiarata. Colonna «N60,E (bozza)», un decimale; solo interfaccia, mai salvato né stampato.
+- **(N1)60,E** (stato bozza): (N1)60,E = C_N · N60,E (Skempton 1986, p. 443, eq. 18). Non è (N1)60: contiene solo la correzione energetica e la normalizzazione a 100 kPa, senza C_B, C_S, C_R. Colonna «(N1)60,E (bozza)», un decimale, con l'avviso di C_N; solo interfaccia, mai salvato né stampato; non alimenta correlazioni.
+- **Senza valore**: «—» con il motivo, mai 0 (anche il motivo ereditato dalla grandezza da cui deriva).
+- **R_pd** (EN ISO 22476-2, Allegato E): invariata, resta in stato bozza; solo interfaccia, esclusa dalla stampa. **β** (convenzione C1) e **N_SPT,eq** (energia teorica): invariati, in bozza.
+- **Rinviati alla v0.4**: correzioni della Tab. 7 di Skempton (1986), N60 completo, (N1)60, densità relativa, angolo di attrito, resistenza non drenata e moduli.
+- **Verifiche**: 23 test in Node.js, 8 controlli indipendenti in Python, 15 controlli nel browser; controllo unico delle intestazioni N60/(N1)60 nei test del browser.
+
 ## App 0.2.0 — 2026-12-09
 
 Base geotecnica della prova DP. Catalogo dei metodi 0.2. Nessun valore caratteristico né di progetto (NTC 2018 §6.2.2; Circolare 7/2019, C6.2.2.3–C6.2.2.4). Nessun formato di file cambia: i file della 0.1 restano validi.
