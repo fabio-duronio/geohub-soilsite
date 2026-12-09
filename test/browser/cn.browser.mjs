@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join, normalize, extname, resolve } from "node:path";
 import { chromium } from "playwright-core";
+import { intestazioniN60NonAmmesse } from "../supporto/intestazioni.mjs";
 
 const radice = resolve(process.argv[2] ?? "."), exe = process.argv[3] ?? "/usr/bin/google-chrome";
 const TIPI = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
@@ -38,7 +39,7 @@ await page.evaluate(() => {
 const intest = await page.$$eval("#letture thead th", (th) => th.map((x) => x.textContent));
 ok(intest.includes("C_N (bozza)"), "intestazione: " + intest);
 ok(intest.indexOf("C_N (bozza)") === intest.indexOf("σ′v0 (kPa)") + 1, "C_N subito dopo σ′v0: " + intest);
-ok(!intest.some((h) => /\(N1\)60|^N60$|^N1/.test(h)), "nessuna colonna N1, N60 completo, (N1)60: " + intest);
+ok(intestazioniN60NonAmmesse(intest).length === 0 && !intest.some((h) => /^N1/.test(h)), "nessuna colonna N1 né N60/(N1)60 non ammessa: " + intest);
 const celle = () => page.$$eval("#letture tbody td.cn", (td) => td.map((x) => x.textContent));
 const titoli = () => page.$$eval("#letture tbody td.cn", (td) => td.map((x) => x.title));
 const avvisi = () => page.$$eval("#letture tbody td.cn", (td) => td.map((x) => x.classList.contains("cn-avviso")));
@@ -49,7 +50,7 @@ let T = await titoli();
 ok(T[3] === "" && T[4].includes("200 kPa") && T[5].includes("Youd & Idriss 2001, p. 300"), "titoli con avviso: " + JSON.stringify(T));
 ok(T[6].includes("300 kPa") && T[6].includes("eq. 9"), "motivo oltre 300 kPa: " + T[6]);
 const d = await page.textContent("#cn-dichiarazione");
-ok(d.includes("C_N in bozza: non applicato a N in questa versione; non è un parametro di progetto"), "dichiarazione: " + d);
+ok(d.includes("C_N in bozza: applicato solo a N60,E per (N1)60,E; non è un parametro di progetto"), "dichiarazione: " + d);
 ok(d.includes("Youd & Idriss (2001)") && d.includes("eq. 9") && d.includes("falda al momento della prova"), "fonte nella dichiarazione: " + d);
 
 // falda non dichiarata: «—» con motivo, mai 0
