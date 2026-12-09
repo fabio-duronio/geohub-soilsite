@@ -34,7 +34,7 @@ ok(/σv0/.test(fa) && /u0/.test(fa) && /σ′v0/.test(fa), "README: tensioni ver
 ok(/non rilevata/i.test(fa), "README: spunta «falda non rilevata»");
 
 // 4. Voci del catalogo: bozza calcolabile → nominata come bozza in «Cosa fa»; disabilitate → in «Cosa non fa»
-const nomi = { R_pd: "R_pd", beta: "β", N_SPT_eq: "N_SPT,eq", N60_E: "N60,E" };
+const nomi = { R_pd: "R_pd", beta: "β", N_SPT_eq: "N_SPT,eq", N60_E: "N60,E", N1_60_E: "(N1)60,E" };
 for (const [id, v] of Object.entries(CATALOGO)) {
   if (v.stato_fonte === "bozza" && v.stato_uso === "calcolabile") {
     const riga = fa.split("\n").find((r) => r.includes(nomi[id] ?? id));
