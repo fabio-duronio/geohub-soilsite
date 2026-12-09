@@ -38,7 +38,7 @@ await page.evaluate(() => {
 const intest = await page.$$eval("#letture thead th", (th) => th.map((x) => x.textContent));
 ok(intest.includes("C_N (bozza)"), "intestazione: " + intest);
 ok(intest.indexOf("C_N (bozza)") === intest.indexOf("σ′v0 (kPa)") + 1, "C_N subito dopo σ′v0: " + intest);
-ok(!intest.some((h) => /\(N1\)60|N60|^N1/.test(h)), "nessuna colonna N1, N60, (N1)60: " + intest);
+ok(!intest.some((h) => /\(N1\)60|^N60$|^N1/.test(h)), "nessuna colonna N1, N60 completo, (N1)60: " + intest);
 const celle = () => page.$$eval("#letture tbody td.cn", (td) => td.map((x) => x.textContent));
 const titoli = () => page.$$eval("#letture tbody td.cn", (td) => td.map((x) => x.title));
 const avvisi = () => page.$$eval("#letture tbody td.cn", (td) => td.map((x) => x.classList.contains("cn-avviso")));

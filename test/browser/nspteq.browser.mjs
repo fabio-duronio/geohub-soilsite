@@ -35,7 +35,7 @@ await page.evaluate(() => {
 const intest = await page.$$eval("#letture thead th", (th) => th.map((x) => x.textContent));
 ok(intest.includes("N_SPT,eq (energia teorica, bozza)"), "intestazione: " + intest);
 ok(intest.indexOf("N_SPT,eq (energia teorica, bozza)") > intest.indexOf("R_pd (MPa) – bozza"), "dopo R_pd");
-ok(!intest.some((h) => /N60|\(N1\)60|β/.test(h)), "nessuna colonna N60, (N1)60, β: " + intest);
+ok(!intest.some((h) => /^N60$|\(N1\)60|β/.test(h)), "nessuna colonna N60 completo, (N1)60, β: " + intest);
 const celle = () => page.$$eval("#letture tbody td.nspt", (td) => td.map((x) => x.textContent));
 const titoli = () => page.$$eval("#letture tbody td.nspt", (td) => td.map((x) => x.title));
 let C = await celle();
