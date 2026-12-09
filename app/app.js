@@ -9,6 +9,7 @@ import { datiColonna, DICHIARAZIONE_RETINI } from "../modello/colonna.js";
 import { rpdLetture, AVVERTENZA, DICHIARAZIONI } from "../moduli/rpd.js";
 import { tensioniLetture } from "../moduli/tensioni.js";
 import { calcolaBeta, DICITURA_BETA, RIFERIMENTI_BETA } from "../moduli/beta.js";
+import { nsptEqLetture, DICITURA_NSPT_EQ, RIFERIMENTI_NSPT_EQ } from "../moduli/nspteq.js";
 import { statisticheRpdStrati } from "../modello/statistiche.js";
 import { datiStampa } from "../modello/stampa.js";
 import { costruisciStampa } from "./stampa.js";
@@ -100,10 +101,12 @@ function disegnaLetture() {
   const cols = colonneVisibili(p).filter((c) => ["z", "N", "Nr"].includes(c.id));
   const intest = { z: "Profondità z (m)", N: p.strumento.rivestimento_usato ? "Np (colpi punta)" : "N (colpi)", Nr: "Nr (colpi rivestimento)" };
   const conRpd = colonneVisibili(p).some((c) => c.id === "R_pd");
+  const conNspt = colonneVisibili(p).some((c) => c.id === "N_SPT_eq");
   const colTens = colonneVisibili(p).filter((c) => COLONNE_TENSIONI.includes(c.id));
   const t = el("table", {}, el("thead", {}, el("tr", {}, ...cols.map((c) => el("th", {}, intest[c.id])), el("th", {}, "Stato"), el("th", {}, "Strato"),
     ...colTens.map((c) => el("th", { class: "num" }, c.etichetta)),
-    ...(conRpd ? [el("th", { class: "num" }, "R_pd (MPa) – bozza")] : []), el("th", {}, ""))));
+    ...(conRpd ? [el("th", { class: "num" }, "R_pd (MPa) – bozza")] : []),
+    ...(conNspt ? [el("th", { class: "num" }, "N_SPT,eq (energia teorica, bozza)")] : []), el("th", {}, ""))));
   const tb = el("tbody");
   const ass = assegnaLetture(p).righe;
   p.letture.forEach((r, i) => {
@@ -123,7 +126,8 @@ function disegnaLetture() {
     del.addEventListener("click", () => { p.letture.splice(i, 1); disegnaLetture(); controlla(); });
     tb.append(el("tr", {}, ...cols.map((c) => cella(c.id === "z" ? "z_m" : c.id, c.id !== "z")), el("td", {}, st), cellaStrato(r, ass[i]),
       ...colTens.map((c) => el("td", { class: "tens num", "data-k": c.id })), // riempite da controlla()
-      ...(conRpd ? [el("td", { class: "rpd" })] : []), el("td", {}, del))); // R_pd riempita da controlla()
+      ...(conRpd ? [el("td", { class: "rpd" })] : []), // R_pd riempita da controlla()
+      ...(conNspt ? [el("td", { class: "nspt num" })] : []), el("td", {}, del))); // N_SPT,eq riempito da controlla()
   });
   t.append(tb); $("letture").replaceChildren(t);
 }
@@ -213,6 +217,7 @@ function controlla() {
   disegnaProfilo(e);
   aggiornaColonnaRpd(rpd);
   aggiornaColonneTensioni(ten);
+  aggiornaColonnaNspt(e.length ? null : nsptEqLetture(p));
   disegnaRpd(e);
   disegnaBeta();
 }
@@ -227,6 +232,21 @@ function disegnaBeta() {
         `su passo ${virgola(p.strumento.passo_m, 2)} m; SPT di riferimento ${virgola(b.lavoro_SPT_kJ_m2, 1)} kJ/m² su 0,30 m`)
     : el("p", {}, `β non calcolata (${b.motivo})`);
   $("beta").replaceChildren(esito, el("ul", {}, el("li", {}, DICITURA_BETA), ...RIFERIMENTI_BETA.map((r) => el("li", {}, r))));
+}
+
+// N_SPT,eq dichiarato da β (bozza, specifica approvata il 08/12/2026): energia teorica, non N60; un decimale,
+// nessun arrotondamento all'intero; solo interfaccia, mai salvato né stampato.
+function aggiornaColonnaNspt(ns) {
+  document.querySelectorAll("#letture tbody tr").forEach((tr, i) => {
+    const td = tr.querySelector("td.nspt"); if (!td) return;
+    const x = ns?.righe[i], v = x?.valore ?? null;
+    td.textContent = v === null ? "—" : virgola(v, 1);
+    td.title = !x ? "dati con errori" : v === null ? x.motivo : "";
+    td.classList.toggle("non-calcolata", v === null);
+  });
+  const vis = colonneVisibili(p).some((c) => c.id === "N_SPT_eq");
+  $("nspteq-dichiarazione").hidden = !vis;
+  $("nspteq-dichiarazione").replaceChildren(...(vis ? [el("span", {}, DICITURA_NSPT_EQ), " ", el("span", {}, RIFERIMENTI_NSPT_EQ.join(" "))] : []));
 }
 
 // Tensioni verticali per lettura (specifica approvata il 08/12/2026): kPa, un decimale; nulla si salva.

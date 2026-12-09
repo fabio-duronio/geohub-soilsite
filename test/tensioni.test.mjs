@@ -97,6 +97,6 @@ for (const k of ["sigma_v0", "u0", "sigma_v0_eff"]) assert.ok(!txt.includes(`"${
 assert.deepEqual(deserializza(txt), p);
 assert.equal(nuovaProva().falda.non_rilevata, false);
 assert.ok(DICHIARAZIONE_TENSIONI.includes("9,81") && DICHIARAZIONE_TENSIONI.includes("AGI 1977"));
-// nessun'altra grandezza si sblocca
-for (const id of ["N60", "N1_60", "N_SPT_eq", "I_D", "phi", "S_u", "moduli"]) assert.ok(!calcolabile(id), id);
+// nessun'altra grandezza si sblocca (N_SPT,eq in bozza: test/nspteq.test.mjs)
+for (const id of ["N60", "N1_60", "I_D", "phi", "S_u", "moduli"]) assert.ok(!calcolabile(id), id);
 console.log("ok tensioni");
