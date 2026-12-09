@@ -1,4 +1,4 @@
-// Catalogo minimo v0.1: una voce per ogni grandezza che può diventare una colonna del rapporto.
+// Catalogo dei metodi (versione in modello/stampa.js, VERSIONE_CATALOGO): una voce per ogni grandezza che può diventare una colonna del rapporto.
 // Regola: nessuna colonna compare se la voce non è `calcolabile`.
 const voce = (id, parametro, stato_fonte, stato_uso, extra = {}) => ({
   id, parametro, stato_fonte, stato_uso, ...extra,
