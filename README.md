@@ -1,24 +1,24 @@
 # GeoHub-SoilSite
 
-Prova penetrometrica dinamica (DP): inserimento e importazione delle letture, strati e falda, assegnazione delle letture agli strati, statistiche descrittive per strato, profilo N/profondità, tensioni verticali per lettura e stampa A4 del rapporto di prova.
+Prova penetrometrica dinamica (DP): inserimento e importazione delle letture, strati e falda, assegnazione delle letture agli strati, statistiche descrittive per strato, profilo N/profondità, tensioni verticali per lettura, normalizzazioni del numero di colpi in bozza e stampa A4 del rapporto di prova.
 
-**Stato: versione 0.2.0** (base geotecnica della prova DP). Le modifiche sono descritte in CHANGELOG.md. I risultati vanno verificati dal professionista che usa l'app.
+**Stato: versione 0.3.0** (normalizzazioni DP in bozza: C_N, N60,E e (N1)60,E). Le modifiche sono descritte in CHANGELOG.md. I risultati vanno verificati dal professionista che usa l'app.
 
-## Cosa fa la v0.2
+## Cosa fa la v0.3
 - Archivia il numero di colpi N così come registrato in campo, senza correzioni; preforo, rifiuto e letture mancanti sono segnalati ed esclusi dalle statistiche.
 - Assegna ogni lettura a uno strato in base al suo tratto (dalla profondità della riga precedente alla profondità della lettura); le letture a cavallo di un limite restano fuori dalle statistiche finché il geologo non sceglie.
 - Calcola per strato n, media, mediana, deviazione standard campionaria, minimo, massimo e istogramma di N.
 - Disegna il profilo N/profondità a gradini, senza interpolazione né normalizzazione.
 - Calcola per ogni lettura le tensioni verticali σv0, u0 e σ′v0 (kPa) alla profondità della lettura, dai pesi di volume degli strati e dalla falda (idrostatica); con la spunta «falda non rilevata» u0 = 0, con la falda non dichiarata si calcola solo σv0. Compaiono nella tabella delle letture e in stampa.
-- β, coefficiente di normalizzazione energetica DP/SPT (EN ISO 22476-2, Allegato E, eq. E.3; SPT di riferimento AGI 1977, §8.1), è in stato **bozza**: un valore per prova, solo nell'interfaccia, con avvertenza; non è una conversione normativa NDP→NSPT.
+- β, coefficiente di normalizzazione energetica DP/SPT (EN ISO 22476-2, Allegato E, eq. E.3, con convenzione C1: masse di aste e incudine escluse nella DP e nella SPT; SPT di riferimento AGI 1977, §8.1), è in stato **bozza**: un valore per prova, solo nell'interfaccia, con avvertenza; non è una conversione normativa NDP→NSPT.
 - N_SPT,eq = β · N è in stato **bozza**: riferito all'energia teorica di caduta libera, non è N60 (nessun rapporto E_R applicato); calcolato solo se il tratto della lettura coincide con il passo dichiarato. Compare solo nell'interfaccia, con avvertenza e limite d'uso (AGI 1977, §8.2.1), ed è escluso dalla stampa.
-- R_pd (EN ISO 22476-2, Allegato E) è in stato **bozza**: compare solo nell'interfaccia, con avvertenza, ed è esclusa dalla stampa.
-- In sviluppo verso la v0.3, non ancora rilasciato: C_N = min((100/σ′v0)^0,5; 1,7) (Youd & Idriss 2001, p. 300, eq. 9) in stato **bozza**, con avviso oltre 200 kPa e nessun valore oltre 300 kPa; compare solo nell'interfaccia, è applicato solo a N60,E per (N1)60,E ed è escluso dalla stampa.
-- In sviluppo verso la v0.3, non ancora rilasciato: N60,E = N_SPT,eq · E_R / 60 (Skempton 1986, eq. 8) in stato **bozza**, con E_R del penetrometro dichiarato (obbligatorio, senza default, con origine e motivazione, salvato nel file); sola correzione energetica, correzioni per aste, campionatore e foro (Skempton 1986, Tab. 7) non applicate; compare solo nell'interfaccia ed è escluso dalla stampa.
-- In sviluppo verso la v0.3, non ancora rilasciato: (N1)60,E = C_N · N60,E (Skempton 1986, eq. 18) in stato **bozza**; non è (N1)60, perché le correzioni C_B, C_S, C_R (Skempton 1986, Tab. 7) non sono applicate; compare solo nell'interfaccia, non alimenta correlazioni ed è escluso dalla stampa.
+- R_pd (EN ISO 22476-2, Allegato E) è in stato **bozza**, in attesa della verifica sul testo integrale dell'Allegato E: compare solo nell'interfaccia, con avvertenza, ed è esclusa dalla stampa.
+- C_N = min((100/σ′v0)^0,5; 1,7) (Youd & Idriss 2001, p. 300, eq. 9) in stato **bozza**, con avviso oltre 200 kPa e nessun valore oltre 300 kPa; compare solo nell'interfaccia, è applicato solo a N60,E per (N1)60,E ed è escluso dalla stampa.
+- N60,E = N_SPT,eq · E_R / 60 (Skempton 1986, eq. 8) in stato **bozza**, con E_R del penetrometro dichiarato (obbligatorio, senza default, con origine e motivazione, salvato nel file); sola correzione energetica, correzioni per aste, campionatore e foro (Skempton 1986, Tab. 7) non applicate; compare solo nell'interfaccia ed è escluso dalla stampa.
+- (N1)60,E = C_N · N60,E (Skempton 1986, eq. 18) in stato **bozza**; non è (N1)60, perché le correzioni C_B, C_S, C_R (Skempton 1986, Tab. 7) non sono applicate; compare solo nell'interfaccia, non alimenta correlazioni ed è escluso dalla stampa.
 
 ## Cosa non fa
-Non propone valori caratteristici né di progetto (NTC 2018, §6.2.2; Circolare 7/2019, C6.2.2.3 e C6.2.2.4). Non calcola N60 completo, (N1)60 né correlazioni geotecniche (densità relativa, angolo di attrito, resistenza non drenata, moduli). Non tratta prove CPT.
+Non propone valori caratteristici né di progetto (NTC 2018, §6.2.2; Circolare 7/2019, C6.2.2.3 e C6.2.2.4). Non calcola N60 completo, (N1)60 né correlazioni geotecniche (densità relativa, angolo di attrito, resistenza non drenata, moduli): sono previsti nella v0.4, insieme alle correzioni della Tab. 7 di Skempton (1986). Non tratta prove CPT.
 
 ## Dati
 L'app funziona nel browser, senza server: i dati restano sul dispositivo. Il file salvato (JSON) contiene solo i dati inseriti; i risultati si ricalcolano all'apertura. Il lavoro in corso è conservato anche nella memoria del browser e ripristinato alla riapertura della pagina, con un avviso; questa copia non sostituisce il file JSON, che resta il documento della prova. Chiudendo la pagina con modifiche non salvate su file, il browser chiede conferma.
