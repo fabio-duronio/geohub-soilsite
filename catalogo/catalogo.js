@@ -36,6 +36,12 @@ export const CATALOGO = Object.freeze({
     inclusione_documenti_ufficiali: "no", derivazioni_automatiche: "nessuna",
     avvertenza_obbligatoria: "si", visibilita: "interfaccia_e_test_interni",
   }),
+  // N60,E (v0.3, specifica approvata il 09/12/2026): N_SPT,eq · E_R / 60, sola correzione energetica; E_R dichiarato.
+  N60_E: voce("N60_E", "N60,E – N normalizzato all'energia, sola correzione energetica", "bozza", "calcolabile", {
+    fonte: "Skempton 1986, Géotechnique 36(3), p. 430, eq. (8); ER_r ≤ 1 da eq. (6)–(7), p. 426", unita: "colpi",
+    inclusione_documenti_ufficiali: "no", derivazioni_automatiche: "nessuna",
+    avvertenza_obbligatoria: "si", visibilita: "interfaccia_e_test_interni",
+  }),
   I_D: voce("I_D", "Densità relativa I_D", "in_verifica", "disabilitata"),
   phi: voce("phi", "Angolo di attrito φ′", "in_verifica", "disabilitata"),
   S_u: voce("S_u", "Resistenza non drenata S_u", "in_verifica", "disabilitata"),

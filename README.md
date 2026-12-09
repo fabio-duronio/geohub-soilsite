@@ -14,9 +14,10 @@ Prova penetrometrica dinamica (DP): inserimento e importazione delle letture, st
 - N_SPT,eq = β · N è in stato **bozza**: riferito all'energia teorica di caduta libera, non è N60 (nessun rapporto E_R applicato); calcolato solo se il tratto della lettura coincide con il passo dichiarato. Compare solo nell'interfaccia, con avvertenza e limite d'uso (AGI 1977, §8.2.1), ed è escluso dalla stampa.
 - R_pd (EN ISO 22476-2, Allegato E) è in stato **bozza**: compare solo nell'interfaccia, con avvertenza, ed è esclusa dalla stampa.
 - In sviluppo verso la v0.3, non ancora rilasciato: C_N = min((100/σ′v0)^0,5; 1,7) (Youd & Idriss 2001, p. 300, eq. 9) in stato **bozza**, con avviso oltre 200 kPa e nessun valore oltre 300 kPa; compare solo nell'interfaccia, non è applicato a N ed è escluso dalla stampa.
+- In sviluppo verso la v0.3, non ancora rilasciato: N60,E = N_SPT,eq · E_R / 60 (Skempton 1986, eq. 8) in stato **bozza**, con E_R del penetrometro dichiarato (obbligatorio, senza default, con origine e motivazione, salvato nel file); sola correzione energetica, correzioni per aste, campionatore e foro (Skempton 1986, Tab. 7) non applicate; compare solo nell'interfaccia ed è escluso dalla stampa.
 
 ## Cosa non fa
-Non propone valori caratteristici né di progetto (NTC 2018, §6.2.2; Circolare 7/2019, C6.2.2.3 e C6.2.2.4). Non calcola N60, (N1)60 né correlazioni geotecniche (densità relativa, angolo di attrito, resistenza non drenata, moduli). Non tratta prove CPT.
+Non propone valori caratteristici né di progetto (NTC 2018, §6.2.2; Circolare 7/2019, C6.2.2.3 e C6.2.2.4). Non calcola N60 completo, (N1)60 né correlazioni geotecniche (densità relativa, angolo di attrito, resistenza non drenata, moduli). Non tratta prove CPT.
 
 ## Dati
 L'app funziona nel browser, senza server: i dati restano sul dispositivo. Il file salvato (JSON) contiene solo i dati inseriti; i risultati si ricalcolano all'apertura. Il lavoro in corso è conservato anche nella memoria del browser e ripristinato alla riapertura della pagina, con un avviso; questa copia non sostituisce il file JSON, che resta il documento della prova. Chiudendo la pagina con modifiche non salvate su file, il browser chiede conferma.

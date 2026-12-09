@@ -1,6 +1,7 @@
 // Modello dati della prova DP. Il file JSON contiene SOLO dati di input (grezzi e dichiarati).
 // Le colonne derivate (N60, (N1)60, Nr, R_pd, parametri) esistono nella riga calcolata,
 // vuote (null) finché la voce non è calcolabile, e non vengono mai salvate.
+import { ORIGINI_ER, erNonValido } from "../moduli/n60e.js";
 export const VERSIONE_SCHEMA = 1;
 export const STATI_LETTURA = ["valida", "preforo", "rifiuto", "mancante"];
 // Soglie sul numero di letture per strato (scelte di progetto, modificabili e salvate come dato dichiarato).
@@ -14,6 +15,8 @@ export function nuovaProva() {
       classe: null, preset: null, m_maglio_kg: null, h_caduta_m: null, A_punta_m2: null,
       angolo_punta_deg: null, passo_m: null, m_aste_per_m_kg_m: null, lunghezza_aste_m: null,
       m_incudine_guida_kg: null,
+      // E_R (v0.3, bozza): rapporto energetico del penetrometro DP in %, senza default; facoltativo nei file v0.2
+      E_R_percento: null, E_R_origine: null, E_R_motivazione: "",
       rivestimento_usato: false, H_rivestimento_m: null, // H': caduta sul rivestimento
       note: "",
     },
@@ -32,6 +35,9 @@ export function valida(p) {
   if (p.versione_schema !== VERSIONE_SCHEMA) err.push("versione_schema non supportata");
   for (const [k, v] of Object.entries(p.strumento ?? {})) {
     if (["classe", "preset", "note"].includes(k)) continue;
+    if (k === "E_R_percento") { if (v !== null && erNonValido(v)) err.push("strumento.E_R_percento: E_R non valido (0 < E_R ≤ 100 %)"); continue; }
+    if (k === "E_R_origine") { if (v !== null && v !== "" && !ORIGINI_ER.includes(v)) err.push("strumento.E_R_origine: ammessi solo «misurato» o «dichiarato»"); continue; }
+    if (k === "E_R_motivazione") { if (typeof v !== "string") err.push("strumento.E_R_motivazione: deve essere un testo"); continue; }
     if (k === "rivestimento_usato") { if (typeof v !== "boolean") err.push("strumento.rivestimento_usato: deve essere vero/falso"); continue; }
     if (v !== null && !(num(v) && v > 0)) err.push(`strumento.${k}: valore non valido`);
   }
@@ -86,15 +92,18 @@ import { calcolabile } from "../catalogo/catalogo.js";
 import { tensioniLetture } from "../moduli/tensioni.js";
 import { nsptEqLetture } from "../moduli/nspteq.js";
 import { cnLetture } from "../moduli/cn.js";
+import { n60eLetture } from "../moduli/n60e.js";
 export function righeCalcolate(p) {
   const rpd = calcolabile("R_pd") ? rpdLetture(p).righe : [];
   const ten = tensioniLetture(p).righe; // σv0, u0, σ′v0 in kPa (v0.2), mai salvate
   const cn = calcolabile("C_N") ? cnLetture(p).righe : []; // bozza (v0.3), non applicato a N, mai salvato
   const nspt = calcolabile("N_SPT_eq") ? nsptEqLetture(p).righe : []; // bozza, energia teorica (v0.2), mai salvato
+  const n60e = calcolabile("N60_E") ? n60eLetture(p).righe : []; // bozza, sola correzione energetica (v0.3), mai salvato
   return p.letture.map((r, i) => ({
     z: r.z_m, N: r.N, Nr: r.Nr ?? null, stato: r.stato,
     sigma_v0: ten[i].sigma_v0, u0: ten[i].u0, sigma_v0_eff: ten[i].sigma_v0_eff, C_N: cn[i]?.valore ?? null,
     N60: null, N1_60: null, R_pd: rpd[i]?.qd != null ? rpd[i].qd / 1e6 : null, N_SPT_eq: nspt[i]?.valore ?? null,
+    N60_E: n60e[i]?.valore ?? null,
     I_D: null, phi: null, S_u: null, moduli: null,
   }));
 }
