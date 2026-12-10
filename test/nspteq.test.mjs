@@ -3,7 +3,7 @@
 // a parità di q_d, N_SPT,eq = β·N. SPT di riferimento AGI 1977, §8.1; limite d'uso AGI 1977, §8.2.1, p. 81.
 // Caso numerico interno, dichiarato tale: controlla il codice, non convalida la formula.
 import assert from "node:assert/strict";
-import { nsptEqLetture, DICITURA_NSPT_EQ, RIFERIMENTI_NSPT_EQ } from "../moduli/nspteq.js";
+import { nsptEqLetture } from "../moduli/nspteq.js";
 import { calcolaBeta, SPT_RIFERIMENTO } from "../moduli/beta.js";
 import { CATALOGO, calcolabile } from "../catalogo/catalogo.js";
 import { colonneVisibili } from "../modello/colonne.js";
@@ -62,15 +62,7 @@ p = prova(DPSH_B, [L(0.3, null, "preforo"), L(0.6, 10)]); assert.equal(valori(p)
 // preset AGI 1977 (passo 0,30 m) con letture ogni 0,20 m: nessun valore
 p = prova(AGI, [L(0.2, 10), L(0.4, 10)]); assert.deepEqual(valori(p), [null, null]);
 
-// 4. dicitura approvata (§4) e riferimenti
-assert.equal(DICITURA_NSPT_EQ,
-  "N_SPT,eq — numero di colpi SPT equivalente, stato bozza: N_SPT,eq = β · N, con N grezzo della lettura. È riferito " +
-  "all'energia teorica di caduta libera, non all'energia trasferita alle aste: non è N60 e non va corretto né normalizzato " +
-  "come tale senza un rapporto energetico E_R misurato o dichiarato. Deriva dall'ipotesi di uguale resistenza dinamica tra " +
-  "punta conica DP e campionatore SPT (assunzione di normalizzazione, non misura); la validità delle correlazioni SPT per la " +
-  "punta conica non è generalmente provata (AGI 1977, §8.2.1).");
-assert.ok(RIFERIMENTI_NSPT_EQ.some((x) => x.includes("EN ISO 22476-2") && x.includes("E.3")));
-assert.ok(RIFERIMENTI_NSPT_EQ.some((x) => x.includes("AGI 1977") && x.includes("§8.1") && x.includes("§8.2.1")));
+// 4. dicitura: sostituita dalla dichiarazione unica (v0.4, 10/12/2026), controllata in test/bozze.test.mjs
 
 // 5. D4: catalogo bozza/calcolabile, solo interfaccia; N60, (N1)60 e correlazioni restano disabilitate
 const v = CATALOGO.N_SPT_eq;

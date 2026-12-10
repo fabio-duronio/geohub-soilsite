@@ -1,6 +1,6 @@
 import { nuovaProva, valida, serializza, deserializza, STATI_LETTURA, SOGLIE_PREDEFINITE } from "../modello/prova.js";
 import { statisticheStrati } from "../modello/statistiche.js";
-import { colonneVisibili } from "../modello/colonne.js";
+import { colonneVisibili, colonnePrincipali } from "../modello/colonne.js";
 import { leggiLetture } from "../importa/incolla.js";
 import { assegnaLetture, eliminaStrato, nuovoIdStrato, fmt } from "../modello/strati.js";
 import { datiProfilo } from "../modello/profilo.js";
@@ -9,10 +9,8 @@ import { datiColonna, DICHIARAZIONE_RETINI } from "../modello/colonna.js";
 import { rpdLetture, AVVERTENZA, DICHIARAZIONI } from "../moduli/rpd.js";
 import { tensioniLetture } from "../moduli/tensioni.js";
 import { calcolaBeta, DICITURA_BETA, RIFERIMENTI_BETA } from "../moduli/beta.js";
-import { nsptEqLetture, DICITURA_NSPT_EQ, RIFERIMENTI_NSPT_EQ } from "../moduli/nspteq.js";
-import { cnLetture, DICHIARAZIONE_CN } from "../moduli/cn.js";
-import { n60eLetture, DICHIARAZIONE_N60E, ORIGINI_ER } from "../moduli/n60e.js";
-import { n160eLetture, DICHIARAZIONE_N160E } from "../moduli/n160e.js";
+import { ORIGINI_ER } from "../moduli/n60e.js";
+import { vistaN160e, TITOLO_BOZZE, DICHIARAZIONE_BOZZE } from "../moduli/bozze.js";
 import { statisticheRpdStrati } from "../modello/statistiche.js";
 import { datiStampa } from "../modello/stampa.js";
 import { costruisciStampa } from "./stampa.js";
@@ -116,18 +114,13 @@ function disegnaLetture() {
   const cols = colonneVisibili(p).filter((c) => ["z", "N", "Nr"].includes(c.id));
   const intest = { z: "Profondità z (m)", N: p.strumento.rivestimento_usato ? "Np (colpi punta)" : "N (colpi)", Nr: "Nr (colpi rivestimento)" };
   const conRpd = colonneVisibili(p).some((c) => c.id === "R_pd");
-  const conNspt = colonneVisibili(p).some((c) => c.id === "N_SPT_eq");
   const colTens = colonneVisibili(p).filter((c) => COLONNE_TENSIONI.includes(c.id));
-  const conCn = colonneVisibili(p).some((c) => c.id === "C_N");
-  const conN60e = colonneVisibili(p).some((c) => c.id === "N60_E");
-  const conN160e = colonneVisibili(p).some((c) => c.id === "N1_60_E");
+  // vista principale (v0.4, specifica approvata il 10/12/2026): C_N, N_SPT,eq e N60,E solo nel dettaglio di (N1)60,E
+  const conN160e = colonnePrincipali(p).some((c) => c.id === "N1_60_E");
   const t = el("table", {}, el("thead", {}, el("tr", {}, ...cols.map((c) => el("th", {}, intest[c.id])), el("th", {}, "Stato"), el("th", {}, "Strato"),
     ...colTens.map((c) => el("th", { class: "num" }, c.etichetta)),
-    ...(conCn ? [el("th", { class: "num" }, "C_N (bozza)")] : []),
     ...(conRpd ? [el("th", { class: "num" }, "R_pd (MPa) – bozza")] : []),
-    ...(conNspt ? [el("th", { class: "num" }, "N_SPT,eq (energia teorica, bozza)")] : []),
-    ...(conN60e ? [el("th", { class: "num" }, "N60,E (bozza)")] : []),
-    ...(conN160e ? [el("th", { class: "num" }, "(N1)60,E (bozza)")] : []), el("th", {}, ""))));
+    ...(conN160e ? [el("th", { class: "num" }, "(N1)60,E (bozza)"), el("th", {}, "Avviso")] : []), el("th", {}, ""))));
   const tb = el("tbody");
   const ass = assegnaLetture(p).righe;
   p.letture.forEach((r, i) => {
@@ -147,11 +140,8 @@ function disegnaLetture() {
     del.addEventListener("click", () => { p.letture.splice(i, 1); disegnaLetture(); controlla(); });
     tb.append(el("tr", {}, ...cols.map((c) => cella(c.id === "z" ? "z_m" : c.id, c.id !== "z")), el("td", {}, st), cellaStrato(r, ass[i]),
       ...colTens.map((c) => el("td", { class: "tens num", "data-k": c.id })), // riempite da controlla()
-      ...(conCn ? [el("td", { class: "cn num" })] : []), // C_N riempito da controlla()
       ...(conRpd ? [el("td", { class: "rpd" })] : []), // R_pd riempita da controlla()
-      ...(conNspt ? [el("td", { class: "nspt num" })] : []), // N_SPT,eq riempito da controlla()
-      ...(conN60e ? [el("td", { class: "n60e num" })] : []), // N60,E riempito da controlla()
-      ...(conN160e ? [el("td", { class: "n160e num" })] : []), el("td", {}, del))); // (N1)60,E riempito da controlla()
+      ...(conN160e ? [el("td", { class: "n160e num" }), el("td", { class: "avviso-n160e" })] : []), el("td", {}, del))); // (N1)60,E e Avviso riempiti da controlla()
   });
   t.append(tb); $("letture").replaceChildren(t);
 }
@@ -241,10 +231,7 @@ function controlla() {
   disegnaProfilo(e);
   aggiornaColonnaRpd(rpd);
   aggiornaColonneTensioni(ten);
-  aggiornaColonnaNspt(e.length ? null : nsptEqLetture(p));
-  aggiornaColonnaCn(e.length ? null : cnLetture(p));
-  aggiornaColonnaN60e(e.length ? null : n60eLetture(p));
-  aggiornaColonnaN160e(e.length ? null : n160eLetture(p));
+  aggiornaColonnaN160e(e.length ? null : vistaN160e(p));
   disegnaRpd(e);
   disegnaBeta();
 }
@@ -259,21 +246,6 @@ function disegnaBeta() {
         `su passo ${virgola(p.strumento.passo_m, 2)} m; SPT di riferimento ${virgola(b.lavoro_SPT_kJ_m2, 1)} kJ/m² su 0,30 m`)
     : el("p", {}, `β non calcolata (${b.motivo})`);
   $("beta").replaceChildren(esito, el("ul", {}, el("li", {}, DICITURA_BETA), ...RIFERIMENTI_BETA.map((r) => el("li", {}, r))));
-}
-
-// N_SPT,eq dichiarato da β (bozza, specifica approvata il 08/12/2026): energia teorica, non N60; un decimale,
-// nessun arrotondamento all'intero; solo interfaccia, mai salvato né stampato.
-function aggiornaColonnaNspt(ns) {
-  document.querySelectorAll("#letture tbody tr").forEach((tr, i) => {
-    const td = tr.querySelector("td.nspt"); if (!td) return;
-    const x = ns?.righe[i], v = x?.valore ?? null;
-    td.textContent = v === null ? "—" : virgola(v, 1);
-    td.title = !x ? "dati con errori" : v === null ? x.motivo : "";
-    td.classList.toggle("non-calcolata", v === null);
-  });
-  const vis = colonneVisibili(p).some((c) => c.id === "N_SPT_eq");
-  $("nspteq-dichiarazione").hidden = !vis;
-  $("nspteq-dichiarazione").replaceChildren(...(vis ? [el("span", {}, DICITURA_NSPT_EQ), " ", el("span", {}, RIFERIMENTI_NSPT_EQ.join(" "))] : []));
 }
 
 // Tensioni verticali per lettura (specifica approvata il 08/12/2026): kPa, un decimale; nulla si salva.
@@ -460,49 +432,21 @@ ripristinaBozza();
 window.__soilsite = { get prova() { return p; }, get grafico() { return grafico; }, imposta(x) { p = x; disegnaTutto(); }, preparaStampa, get ultimaColonnaStampa() { return ultimaColonnaStampa; } };
 disegnaTutto();
 
-// C_N per la tensione verticale efficace (bozza, specifica approvata il 09/12/2026): tre decimali; avviso oltre 200 kPa;
-// nessun valore oltre 300 kPa; applicato solo a N60,E per (N1)60,E; mai salvato né stampato.
-function aggiornaColonnaCn(cn) {
-  document.querySelectorAll("#letture tbody tr").forEach((tr, i) => {
-    const td = tr.querySelector("td.cn"); if (!td) return;
-    const x = cn?.righe[i], v = x?.valore ?? null;
-    td.textContent = v === null ? "—" : virgola(v, 3);
-    td.title = !x ? "dati con errori" : v === null ? x.motivo : (x.avviso ?? "");
-    td.classList.toggle("non-calcolata", v === null);
-    td.classList.toggle("cn-avviso", v !== null && x.avviso !== null);
-  });
-  const vis = colonneVisibili(p).some((c) => c.id === "C_N");
-  $("cn-dichiarazione").hidden = !vis;
-  $("cn-dichiarazione").textContent = vis ? DICHIARAZIONE_CN : "";
-}
-
-// N60,E (bozza, specifica approvata il 09/12/2026): un decimale, calcolo su N_SPT,eq non arrotondato; «—» con motivo;
-// sola correzione energetica; mai salvato né stampato.
-function aggiornaColonnaN60e(r) {
-  document.querySelectorAll("#letture tbody tr").forEach((tr, i) => {
-    const td = tr.querySelector("td.n60e"); if (!td) return;
-    const x = r?.righe[i], v = x?.valore ?? null;
-    td.textContent = v === null ? "—" : virgola(v, 1);
-    td.title = !x ? "dati con errori" : v === null ? x.motivo : "";
-    td.classList.toggle("non-calcolata", v === null);
-  });
-  const vis = colonneVisibili(p).some((c) => c.id === "N60_E");
-  $("n60e-dichiarazione").hidden = !vis;
-  $("n60e-dichiarazione").textContent = vis ? DICHIARAZIONE_N60E : "";
-}
-
-// (N1)60,E = C_N · N60,E (bozza, specifica approvata il 09/12/2026): un decimale, calcolo su valori non arrotondati;
-// avviso di C_N nella cella; «—» con motivo; non è (N1)60; mai salvato né stampato.
+// (N1)60,E = C_N · N60,E (bozza): un decimale, calcolo su valori non arrotondati; mai salvato né stampato.
+// Vista principale (specifica approvata il 10/12/2026): colonna «Avviso» con il motivo del «—» o l'avviso di C_N;
+// passaggi N_SPT,eq, N60,E, C_N nel dettaglio (suggerimento della cella); una sola dichiarazione per le tre voci.
 function aggiornaColonnaN160e(r) {
   document.querySelectorAll("#letture tbody tr").forEach((tr, i) => {
     const td = tr.querySelector("td.n160e"); if (!td) return;
+    const av = tr.querySelector("td.avviso-n160e");
     const x = r?.righe[i], v = x?.valore ?? null;
     td.textContent = v === null ? "—" : virgola(v, 1);
-    td.title = !x ? "dati con errori" : v === null ? x.motivo : (x.avviso ?? "");
+    td.title = x ? x.dettaglio : "dati con errori";
+    av.textContent = x ? x.avviso : "dati con errori";
     td.classList.toggle("non-calcolata", v === null);
-    td.classList.toggle("cn-avviso", v !== null && x.avviso !== null);
+    td.classList.toggle("cn-avviso", !!x?.avvisoCN);
   });
-  const vis = colonneVisibili(p).some((c) => c.id === "N1_60_E");
-  $("n160e-dichiarazione").hidden = !vis;
-  $("n160e-dichiarazione").textContent = vis ? DICHIARAZIONE_N160E : "";
+  const vis = colonnePrincipali(p).some((c) => c.id === "N1_60_E");
+  $("bozze-dichiarazione").hidden = !vis;
+  $("bozze-dichiarazione").replaceChildren(...(vis ? [el("strong", {}, TITOLO_BOZZE), DICHIARAZIONE_BOZZE.slice(TITOLO_BOZZE.length)] : []));
 }

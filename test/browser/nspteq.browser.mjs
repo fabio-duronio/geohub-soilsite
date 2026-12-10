@@ -7,6 +7,7 @@ import { createServer } from "node:http";
 import { join, normalize, extname, resolve } from "node:path";
 import { chromium } from "playwright-core";
 import { intestazioniN60NonAmmesse } from "../supporto/intestazioni.mjs";
+import { passo } from "../supporto/vista.mjs";
 
 const radice = resolve(process.argv[2] ?? "."), exe = process.argv[3] ?? "/usr/bin/google-chrome";
 const TIPI = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
@@ -28,25 +29,28 @@ let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
 // DPSH-B (β = 1,512): letture valide, preforo, rifiuto, mancante
 await page.evaluate(() => {
   const p = window.__soilsite.prova; p.cantiere = "Esempio"; p.id = "DP1";
-  Object.assign(p.strumento, { m_maglio_kg: 63.5, h_caduta_m: 0.75, A_punta_m2: 0.002, passo_m: 0.2 });
+  Object.assign(p.strumento, { m_maglio_kg: 63.5, h_caduta_m: 0.75, A_punta_m2: 0.002, passo_m: 0.2,
+    E_R_percento: 60, E_R_origine: "misurato", E_R_motivazione: "certificato di taratura n. 1" });
   const L = (z, N, stato = "valida") => ({ z_m: z, N: stato === "valida" ? N : null, Nr: stato === "valida" ? 0 : null, stato });
   p.letture = [L(0.2, null, "preforo"), L(0.4, 10), L(0.6, 25), L(0.8, null, "rifiuto"), L(1.0, null, "mancante")];
   window.__soilsite.imposta(p);
 });
 const intest = await page.$$eval("#letture thead th", (th) => th.map((x) => x.textContent));
-ok(intest.includes("N_SPT,eq (energia teorica, bozza)"), "intestazione: " + intest);
-ok(intest.indexOf("N_SPT,eq (energia teorica, bozza)") > intest.indexOf("R_pd (MPa) – bozza"), "dopo R_pd");
+// v0.4 (10/12/2026): N_SPT,eq non è più una colonna della vista principale; compare nel dettaglio di (N1)60,E
+ok(!intest.some((h) => h.startsWith("N_SPT,eq")) && intest.includes("(N1)60,E (bozza)"), "intestazione: " + intest);
 ok(intestazioniN60NonAmmesse(intest).length === 0 && !intest.some((h) => /β/.test(h)), "nessuna colonna N60/(N1)60 non ammessa né β: " + intest);
-const celle = () => page.$$eval("#letture tbody td.nspt", (td) => td.map((x) => x.textContent));
-const titoli = () => page.$$eval("#letture tbody td.nspt", (td) => td.map((x) => x.title));
+const dettagli = () => page.$$eval("#letture tbody td.n160e", (td) => td.map((x) => x.title));
+const avvisiCol = () => page.$$eval("#letture tbody td.avviso-n160e", (td) => td.map((x) => x.textContent));
+const celle = async () => (await dettagli()).map((d) => passo(d, "N_SPT,eq"));
+const titoli = async () => (await avvisiCol());
 let C = await celle();
 ok(JSON.stringify(C) === JSON.stringify(["—", "15,1", "37,8", "—", "—"]), "valori: " + JSON.stringify(C));
 const T = await titoli();
 ok(T[0].includes("preforo") && T[3].includes("rifiuto") && T[4].includes("mancante"), "motivi: " + JSON.stringify(T));
-// dicitura e riferimenti sotto le letture
-const d = await page.textContent("#nspteq-dichiarazione");
-ok(d.includes("N_SPT,eq — numero di colpi SPT equivalente, stato bozza") && d.includes("non è N60") && d.includes("AGI 1977, §8.2.1"), "dicitura: " + d);
-ok(d.includes("EN ISO 22476-2") && d.includes("E.3"), "riferimenti: " + d);
+// dichiarazione unica sotto le letture
+const d = await page.textContent("#bozze-dichiarazione");
+ok(d.includes("EN ISO 22476-2, Allegato E, eq. E.3, con la convenzione C1 sulle masse") && d.includes("non sono valori SPT misurati"), "dichiarazione unica: " + d);
+ok(!(await page.$("#nspteq-dichiarazione")), "nessuna dicitura separata di N_SPT,eq");
 // la dicitura di β resta quella approvata
 ok((await page.textContent("#beta")).includes("non deve essere utilizzato come N_SPT,eq"), "dicitura di β invariata");
 
@@ -61,7 +65,7 @@ await inpN.fill("10");
 // preset AGI 1977 (passo 0,30 m) con letture ogni 0,20 m: nessun valore (D6, 09/12/2026)
 await page.click("text=Applica preset AGI 1977");
 C = await celle(); ok(C.every((x) => x === "—"), "preset AGI 1977, Δ ≠ passo: " + JSON.stringify(C));
-ok((await titoli())[1] === "intervallo di conteggio Δ diverso dal passo dichiarato (Δ 0,2 m, passo 0,3 m)", "motivo D6: " + (await titoli())[1]);
+ok((await titoli())[1].endsWith("intervallo di conteggio Δ diverso dal passo dichiarato (Δ 0,2 m, passo 0,3 m)"), "motivo D6: " + (await titoli())[1]);
 // passo portato a 0,20 m: β = 1,143 · 0,30/0,20 = 1,715 → N = 10 dà 17,2
 await page.locator("#strumento label", { hasText: "Passo di misura" }).locator("input").fill("0,2");
 C = await celle(); ok(C[1] === "17,2" && C[2] === "42,9", "preset AGI 1977 con passo 0,20 m: " + JSON.stringify(C));

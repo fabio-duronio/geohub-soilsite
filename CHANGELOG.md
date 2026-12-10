@@ -9,7 +9,7 @@ Normalizzazioni del numero di colpi della prova DP, in stato bozza. Catalogo dei
 - **(N1)60,E** (stato bozza): (N1)60,E = C_N · N60,E (Skempton 1986, p. 443, eq. 18). Non è (N1)60: contiene solo la correzione energetica e la normalizzazione a 100 kPa, senza C_B, C_S, C_R. Colonna «(N1)60,E (bozza)», un decimale, con l'avviso di C_N; solo interfaccia, mai salvato né stampato; non alimenta correlazioni.
 - **Senza valore**: «—» con il motivo, mai 0 (anche il motivo ereditato dalla grandezza da cui deriva).
 - **R_pd** (EN ISO 22476-2, Allegato E): invariata, resta in stato bozza; solo interfaccia, esclusa dalla stampa. **β** (convenzione C1) e **N_SPT,eq** (energia teorica): invariati, in bozza.
-- **Rinviati alla v0.4**: correzioni della Tab. 7 di Skempton (1986), N60 completo, (N1)60, densità relativa, angolo di attrito, resistenza non drenata e moduli.
+- **Rinviati alla v0.4**: densità relativa, angolo di attrito, resistenza non drenata e moduli. Le correzioni della Tab. 7 di Skempton (1986), N60 completo e (N1)60 si valuteranno solo in presenza di dati SPT reali.
 - **Verifiche**: 23 test in Node.js, 8 controlli indipendenti in Python, 15 controlli nel browser; controllo unico delle intestazioni N60/(N1)60 nei test del browser.
 
 ## App 0.2.0 — 2026-12-09

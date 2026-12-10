@@ -12,10 +12,7 @@
 import { n60eLetture } from "./n60e.js";
 import { cnLetture } from "./cn.js";
 
-export const DICHIARAZIONE_N160E =
-  "(N1)60,E in bozza: (N1)60,E = C_N · N60,E (Skempton 1986, eq. 18, con C_N di Youd & Idriss 2001, eq. 9). " +
-  "Non è (N1)60: contiene solo la correzione energetica e la normalizzazione a 100 kPa; le correzioni C_B, C_S, C_R " +
-  "(Skempton 1986, Tab. 7) non sono applicate. Non alimenta correlazioni e non è un parametro di progetto.";
+// Dichiarazione: unica per N_SPT,eq, N60,E e (N1)60,E, in moduli/bozze.js (v0.4, specifica approvata il 10/12/2026).
 
 /** (N1)60,E per ogni lettura: { righe: [{ valore, avviso, motivo }] }. */
 export function n160eLetture(p) {

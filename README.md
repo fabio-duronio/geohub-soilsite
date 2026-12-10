@@ -18,7 +18,7 @@ Prova penetrometrica dinamica (DP): inserimento e importazione delle letture, st
 - (N1)60,E = C_N · N60,E (Skempton 1986, eq. 18) in stato **bozza**; non è (N1)60, perché le correzioni C_B, C_S, C_R (Skempton 1986, Tab. 7) non sono applicate; compare solo nell'interfaccia, non alimenta correlazioni ed è escluso dalla stampa.
 
 ## Cosa non fa
-Non propone valori caratteristici né di progetto (NTC 2018, §6.2.2; Circolare 7/2019, C6.2.2.3 e C6.2.2.4). Non calcola N60 completo, (N1)60 né correlazioni geotecniche (densità relativa, angolo di attrito, resistenza non drenata, moduli): sono previsti nella v0.4, insieme alle correzioni della Tab. 7 di Skempton (1986). Non tratta prove CPT.
+Non propone valori caratteristici né di progetto (NTC 2018, §6.2.2; Circolare 7/2019, C6.2.2.3 e C6.2.2.4). Non calcola N60 completo, (N1)60 né correlazioni geotecniche (densità relativa, angolo di attrito, resistenza non drenata, moduli): le correlazioni sono previste nella v0.4. Le correzioni della Tab. 7 di Skempton (1986), N60 completo e (N1)60 si valuteranno solo in presenza di dati SPT reali. Non tratta prove CPT.
 
 ## Dati
 L'app funziona nel browser, senza server: i dati restano sul dispositivo. Il file salvato (JSON) contiene solo i dati inseriti; i risultati si ricalcolano all'apertura. Il lavoro in corso è conservato anche nella memoria del browser e ripristinato alla riapertura della pagina, con un avviso; questa copia non sostituisce il file JSON, che resta il documento della prova. Chiudendo la pagina con modifiche non salvate su file, il browser chiede conferma.

@@ -3,9 +3,9 @@
 // C_N da Youd & Idriss (2001), p. 300, eq. 9. Grandezza distinta da (N1)60: senza C_B, C_S, C_R (Skempton 1986, Tab. 7).
 // Casi numerici interni, dichiarati tali: controllano il codice, non convalidano la formula.
 import assert from "node:assert/strict";
-import { n160eLetture, DICHIARAZIONE_N160E } from "../moduli/n160e.js";
+import { n160eLetture } from "../moduli/n160e.js";
 import { n60eLetture } from "../moduli/n60e.js";
-import { cnLetture, DICHIARAZIONE_CN } from "../moduli/cn.js";
+import { cnLetture } from "../moduli/cn.js";
 import { CATALOGO, calcolabile } from "../catalogo/catalogo.js";
 import { colonneVisibili } from "../modello/colonne.js";
 import { nuovaProva, serializza, deserializza, righeCalcolate } from "../modello/prova.js";
@@ -58,13 +58,7 @@ assert.equal(r[1].valore, null); assert.ok(r[1].motivo.startsWith("N60,E non cal
 p = base(); p.letture = [L(0.2, 0)]; assert.equal(n160eLetture(p).righe[0].valore, 0); // N = 0 registrato: 0, non vuoto
 assert.deepEqual(n160eLetture(nuovaProva()).righe, []);
 
-// 3. dichiarazioni (§4)
-for (const t of ["(N1)60,E in bozza", "(N1)60,E = C_N · N60,E", "Skempton 1986, eq. 18", "Youd & Idriss 2001, eq. 9",
-  "Non è (N1)60", "C_B, C_S, C_R", "Tab. 7", "Non alimenta correlazioni e non è un parametro di progetto"]) {
-  assert.ok(DICHIARAZIONE_N160E.includes(t), t);
-}
-assert.ok(DICHIARAZIONE_CN.includes("C_N in bozza: applicato solo a N60,E per (N1)60,E; non è un parametro di progetto"));
-assert.ok(!DICHIARAZIONE_CN.includes("non applicato a N"));
+// 3. dichiarazione: sostituita dalla dichiarazione unica (v0.4, 10/12/2026), controllata in test/bozze.test.mjs
 
 // 4. catalogo, colonna, righe calcolate
 const v = CATALOGO.N1_60_E;

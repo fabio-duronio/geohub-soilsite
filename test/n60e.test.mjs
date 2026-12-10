@@ -3,7 +3,7 @@
 // ER_r ≤ 1 da eq. (6)–(7), p. 426. Sola correzione energetica: correzioni della Tab. 7 (p. 431) non applicate.
 // Casi numerici interni, dichiarati tali: controllano il codice, non convalidano la formula.
 import assert from "node:assert/strict";
-import { n60eLetture, verificaER, DICHIARAZIONE_N60E, ORIGINI_ER } from "../moduli/n60e.js";
+import { n60eLetture, verificaER, ORIGINI_ER } from "../moduli/n60e.js";
 import { nsptEqLetture } from "../moduli/nspteq.js";
 import { CATALOGO, calcolabile } from "../catalogo/catalogo.js";
 import { colonneVisibili } from "../modello/colonne.js";
@@ -74,9 +74,7 @@ p = prova({ ...ER(60), passo_m: null }, [L(0.2, 5)]);
 assert.equal(n60eLetture(p).righe[0].motivo, "N_SPT,eq non calcolato: β non calcolata (manca: passo di misura)");
 assert.deepEqual(n60eLetture(prova(ER(60), [])).righe, []);
 
-// 4. dichiarazione (§5)
-for (const t of ["N60,E in bozza", "Skempton 1986, eq. 8", "Solo correzione energetica", "Tab. 7", "ipotesi di progetto",
-  "non una regola di Skempton (1986)", "Non è (N1)60 e non è un parametro di progetto"]) assert.ok(DICHIARAZIONE_N60E.includes(t), t);
+// 4. dichiarazione: sostituita dalla dichiarazione unica (v0.4, 10/12/2026), controllata in test/bozze.test.mjs
 
 // 5. catalogo, colonna, righe calcolate
 const v = CATALOGO.N60_E;

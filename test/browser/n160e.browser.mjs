@@ -1,4 +1,5 @@
-// Controllo nel browser di (N1)60,E (specifica approvata il 09/12/2026, claude/soilsite-n1-60e-specifica.md).
+// Controllo nel browser di (N1)60,E (specifica approvata il 09/12/2026, claude/soilsite-n1-60e-specifica.md)
+// e della vista principale delle voci in bozza (specifica approvata il 10/12/2026, claude/soilsite-v04-vista-bozze-specifica.md).
 // Uso: node test/browser/n160e.browser.mjs <cartella dell'app> [percorso di Chrome]
 // Variabile facoltativa: SCREENSHOT (tabella delle letture).
 import assert from "node:assert/strict";
@@ -38,29 +39,36 @@ await page.evaluate(() => {
   window.__soilsite.imposta(p);
 });
 const intest = await page.$$eval("#letture thead th", (th) => th.map((x) => x.textContent));
-ok(intest.includes("(N1)60,E (bozza)"), "intestazione: " + intest);
-ok(intest.indexOf("(N1)60,E (bozza)") === intest.indexOf("N60,E (bozza)") + 1, "(N1)60,E dopo N60,E: " + intest);
+// vista principale (v0.4, specifica approvata il 10/12/2026): σ′v0, (N1)60,E (bozza), Avviso; C_N, N_SPT,eq, N60,E nel dettaglio
+ok(intest.includes("(N1)60,E (bozza)") && intest.indexOf("Avviso") === intest.indexOf("(N1)60,E (bozza)") + 1, "(N1)60,E seguito da Avviso: " + intest);
+ok(intest.indexOf("σ′v0 (kPa)") >= 0 && intest.indexOf("σ′v0 (kPa)") < intest.indexOf("(N1)60,E (bozza)"), "σ′v0 prima di (N1)60,E: " + intest);
+for (const h of ["C_N (bozza)", "N60,E (bozza)", "N_SPT,eq (energia teorica, bozza)"]) ok(!intest.includes(h), `colonna «${h}» tolta: ` + intest);
 ok(intestazioniN60NonAmmesse(intest).length === 0, "intestazioni N60 non ammesse: " + intestazioniN60NonAmmesse(intest));
 const celle = () => page.$$eval("#letture tbody td.n160e", (td) => td.map((x) => x.textContent));
-const titoli = () => page.$$eval("#letture tbody td.n160e", (td) => td.map((x) => x.title));
-const avvisi = () => page.$$eval("#letture tbody td.n160e", (td) => td.map((x) => x.classList.contains("cn-avviso")));
-let C = await celle(), T = await titoli();
+const dettagli = () => page.$$eval("#letture tbody td.n160e", (td) => td.map((x) => x.title));
+const avvisiCol = () => page.$$eval("#letture tbody td.avviso-n160e", (td) => td.map((x) => x.textContent));
+const evidenziate = () => page.$$eval("#letture tbody td.n160e", (td) => td.map((x) => x.classList.contains("cn-avviso")));
+let C = await celle(), D = await dettagli(), A = await avvisiCol();
 ok(JSON.stringify(C) === JSON.stringify(["25,7", "—", "21,4", "—", "15,1", "—", "9,6", "—", "—"]), "valori: " + JSON.stringify(C));
-ok(JSON.stringify(await avvisi()) === JSON.stringify([false, false, false, false, false, false, true, false, false]), "avvisi: " + JSON.stringify(await avvisi()));
-ok(T[6].includes("200 kPa") && T[0] === "", "avviso nel titolo: " + JSON.stringify(T));
-ok(T[1].startsWith("N60,E non calcolato: ") && T[1].includes("mancante"), "motivo da N60,E: " + T[1]);
-ok(T[8].startsWith("C_N non calcolato: ") && T[8].includes("300 kPa"), "motivo da C_N: " + T[8]);
+ok(JSON.stringify(await evidenziate()) === JSON.stringify([false, false, false, false, false, false, true, false, false]), "evidenza: " + JSON.stringify(await evidenziate()));
+ok(A[0] === "" && A[6].includes("200 kPa"), "avviso di C_N nella colonna Avviso: " + JSON.stringify(A));
+ok(A[1].startsWith("N60,E non calcolato: ") && A[1].includes("mancante"), "motivo da N60,E: " + A[1]);
+ok(A[8].startsWith("C_N non calcolato: ") && A[8].includes("300 kPa"), "motivo da C_N: " + A[8]);
+ok(D[0] === "N_SPT,eq 15,1 · N60,E 15,1 · C_N 1,700" && D[6] === "N_SPT,eq 15,1 · N60,E 15,1 · C_N 0,632", "dettaglio: " + JSON.stringify(D));
+ok(D[1].startsWith("N_SPT,eq — · N60,E — · C_N "), "passaggi non calcolati con «—»: " + D[1]);
 
-const d = await page.textContent("#n160e-dichiarazione");
-ok(await page.isVisible("#n160e-dichiarazione") && d.includes("(N1)60,E in bozza") && d.includes("Non è (N1)60")
-  && d.includes("C_B, C_S, C_R") && d.includes("Skempton 1986, eq. 18"), "dichiarazione: " + d);
-const dcn = await page.textContent("#cn-dichiarazione");
-ok(dcn.includes("C_N in bozza: applicato solo a N60,E per (N1)60,E"), "dichiarazione di C_N: " + dcn);
+// dichiarazione unica al posto delle quattro separate
+const d = await page.textContent("#bozze-dichiarazione");
+ok(await page.isVisible("#bozze-dichiarazione") && d.startsWith("Valori in bozza — solo per diagnostica e confronto.")
+  && d.includes("Non usare questi valori come N60 o (N1)60 in una relazione geotecnica.")
+  && d.includes("a N_SPT,eq è un'ipotesi di progetto; la validità delle correlazioni SPT per la punta conica non è generalmente provata (AGI 1977, §8.2.1)."), "dichiarazione unica: " + d);
+ok((await page.textContent("#bozze-dichiarazione strong")) === "Valori in bozza — solo per diagnostica e confronto.", "prima frase in grassetto");
+for (const id of ["cn-dichiarazione", "nspteq-dichiarazione", "n60e-dichiarazione", "n160e-dichiarazione"]) ok(!(await page.$(`#${id}`)), `nessun #${id}`);
 
 // senza E_R: «—» con il motivo di N60,E, mai 0
 await page.evaluate(() => { const p = window.__soilsite.prova; p.strumento.E_R_percento = null; window.__soilsite.imposta(p); });
-C = await celle(); T = await titoli();
-ok(C.every((x) => x === "—") && T.every((x) => x === "N60,E non calcolato: E_R non dichiarato"), "senza E_R: " + JSON.stringify([C, T]));
+C = await celle(); A = await avvisiCol();
+ok(C.every((x) => x === "—") && A.every((x) => x === "N60,E non calcolato: E_R non dichiarato"), "senza E_R: " + JSON.stringify([C, A]));
 await page.evaluate(() => { const p = window.__soilsite.prova; p.strumento.E_R_percento = 60; window.__soilsite.imposta(p); });
 
 if (process.env.SCREENSHOT) await page.locator("#s-letture").screenshot({ path: process.env.SCREENSHOT });

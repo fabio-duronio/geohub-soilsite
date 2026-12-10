@@ -15,18 +15,7 @@ import { assegnaLetture, fmt } from "../modello/strati.js";
 
 const EPS = 1e-9;
 
-export const DICITURA_NSPT_EQ =
-  "N_SPT,eq — numero di colpi SPT equivalente, stato bozza: N_SPT,eq = β · N, con N grezzo della lettura. È riferito " +
-  "all'energia teorica di caduta libera, non all'energia trasferita alle aste: non è N60 e non va corretto né normalizzato " +
-  "come tale senza un rapporto energetico E_R misurato o dichiarato. Deriva dall'ipotesi di uguale resistenza dinamica tra " +
-  "punta conica DP e campionatore SPT (assunzione di normalizzazione, non misura); la validità delle correlazioni SPT per la " +
-  "punta conica non è generalmente provata (AGI 1977, §8.2.1).";
-
-export const RIFERIMENTI_NSPT_EQ = [
-  "Formula: EN ISO 22476-2, Allegato E (informativo), eq. E.3, con m′ = 0 nella DP e nella SPT: N_SPT,eq = β · N.",
-  "Prova SPT di riferimento e limite d'uso: AGI 1977, §8.1 e §8.2.1.",
-  "Test numerico interno: controlla il codice, non convalida la formula.",
-];
+// Dichiarazione: unica per N_SPT,eq, N60,E e (N1)60,E, in moduli/bozze.js (v0.4, specifica approvata il 10/12/2026).
 
 const numero = (x) => typeof x === "number" && Number.isFinite(x);
 
