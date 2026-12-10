@@ -32,6 +32,16 @@ const num = (x) => typeof x === "number" && Number.isFinite(x);
 
 export function valida(p) {
   const err = [];
+  // tipi di primo livello prima di iterare: un JSON con tipi errati dà errori leggibili, non eccezioni
+  const ogg = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
+  if (!ogg(p)) return ["la prova deve essere un oggetto JSON"];
+  for (const k of ["strumento", "falda"]) if (p[k] != null && !ogg(p[k])) err.push(`${k}: deve essere un oggetto`);
+  for (const k of ["letture", "strati"]) {
+    if (p[k] != null && !Array.isArray(p[k])) err.push(`${k}: deve essere un elenco`);
+    else (p[k] ?? []).forEach((x, i) => { if (!ogg(x)) err.push(`${k}[${i}]: deve essere un oggetto`); });
+  }
+  if (p.impostazioni_statistiche != null && !ogg(p.impostazioni_statistiche)) err.push("impostazioni_statistiche: deve essere un oggetto");
+  if (err.length) return err;
   if (p.versione_schema !== VERSIONE_SCHEMA) err.push("versione_schema non supportata");
   for (const [k, v] of Object.entries(p.strumento ?? {})) {
     if (["classe", "preset", "note"].includes(k)) continue;

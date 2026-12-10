@@ -76,8 +76,9 @@ ok(await page.evaluate(() => window.__soilsite.prova.letture[5].assegnazione) ==
 avv = await page.textContent("#avvisi");
 ok(avv.includes("Strato 2 eliminato: 1 lettura"), "avviso di eliminazione");
 c = await celle(); ok(c[7] === "non assegnata1,6–1,8 m", "lettura fuori dagli strati: " + c[7]);
-// nuovo strato: id senza duplicati
+// nuovo strato: id senza duplicati; l'aggiunta azzera l'avviso di eliminazione
 await page.click("#agg-strato");
+ok(!(await page.textContent("#avvisi")).includes("eliminato"), "avviso di eliminazione azzerato dall'aggiunta");
 ok(await page.evaluate(() => window.__soilsite.prova.strati.map((s) => s.id).join(",")) === "1,2", "nuovo id");
 // modifica di un limite: la colonna Strato si aggiorna senza ridisegnare la tabella
 await page.fill("#strati tbody tr:nth-child(1) td:nth-child(3) input", "1,5");

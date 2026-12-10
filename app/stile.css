@@ -80,6 +80,7 @@ header #stampa-messaggio,header #bozza{color:var(--ink)}header #bozza button{bor
   table.st-tab thead{display:table-header-group}
   table.st-tab tr{break-inside:avoid}
   #stampa table.st-tab.letture td:nth-child(-n+2),#stampa table.st-tab.letture td:nth-last-child(-n+3){text-align:right}
+  #stampa table.st-tab.letture td:nth-child(3):nth-last-child(7){text-align:right} /* Nr, solo con il rivestimento (9 colonne) */
   .st-profilo{break-before:page}
   .st-profilo figure{margin:0;break-inside:avoid}
   img.profilo{display:block;width:150mm;height:auto;margin:0 auto}

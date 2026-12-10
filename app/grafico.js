@@ -20,8 +20,8 @@ const PUNTI = [
 ];
 const NOMI_STATO = { assegnata: "nello strato", scelta: "strato scelto", a_cavallo: "a cavallo, senza scelta", esclusa: "esclusa", non_assegnata: "non assegnata" };
 
-let dati = null; // ultimo profilo disegnato (letto dai plugin)
-let colonna = null; // ultima colonna stratigrafica (modello/colonna.js)
+// Stato legato all'istanza: chart.$profilo = ultimo profilo disegnato (letto dai plugin), chart.$stratigrafia = ultima
+// colonna stratigrafica (modello/colonna.js). Più grafici (schermo e stampa) non si sovrascrivono a vicenda.
 // Colonna stratigrafica: striscia a sinistra dell'asse delle profondità, sullo stesso grafico (stessa scala y).
 const COL_X0 = 4, COL_W = 56, COL_SPAZIO = 14;
 
@@ -59,7 +59,7 @@ const LARGHEZZA_PREFORO = 14; // px, fascia lungo l'asse della profondità
 const sfondo = {
   id: "profiloSfondo",
   beforeDraw(chart) { // prima di griglia e assi: fondo bianco, fasce degli strati, preforo
-    const { ctx, chartArea: a, scales: { y } } = chart;
+    const { ctx, chartArea: a, scales: { y } } = chart, dati = chart.$profilo;
     ctx.save(); ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, chart.width, chart.height);
     if (dati) {
       for (const s of dati.strati) {
@@ -74,6 +74,7 @@ const sfondo = {
     ctx.restore();
   },
   beforeDatasetsDraw(chart) { // limiti degli strati e falda, sotto i gradini
+    const dati = chart.$profilo;
     if (!dati) return;
     const { ctx, chartArea: a, scales: { y } } = chart;
     ctx.save(); ctx.lineWidth = 1; ctx.strokeStyle = "#a9b3ad";
@@ -92,6 +93,7 @@ const sfondo = {
   },
   afterDraw(chart) { disegnaColonna(chart); },
   afterDatasetsDraw(chart) { // etichette: strati al bordo destro, P sul preforo, R accanto al rifiuto
+    const dati = chart.$profilo;
     if (!dati) return;
     const { ctx, chartArea: a, scales: { x, y } } = chart;
     ctx.save(); ctx.font = `11px ${FONT}`; ctx.textBaseline = "top"; ctx.textAlign = "right"; ctx.fillStyle = C.mut;
@@ -111,6 +113,7 @@ function disegnaColonna(chart) {
   const { ctx, chartArea: a, scales: { y } } = chart;
   const x0 = COL_X0, x1 = COL_X0 + COL_W, dpr = chart.currentDevicePixelRatio;
   const info = { x0, x1, fasce: [] }; chart.$colonna = info;
+  const dati = chart.$profilo, colonna = chart.$stratigrafia;
   if (!dati || !colonna) return;
   const zmax = dati.asseY.max, Y = (z) => y.getPixelForValue(Math.min(z, zmax));
   ctx.save();
@@ -170,7 +173,7 @@ export function creaGrafico(canvas, extra = {}) { // extra: opzioni aggiuntive (
 
 /** Aggiorna l'istanza esistente con i dati di datiProfilo(p). */
 export function aggiornaGrafico(chart, d, col = null) {
-  dati = d; colonna = col;
+  chart.$profilo = d; chart.$stratigrafia = col;
   const ds = chart.data.datasets;
   LINEE.forEach((l, k) => { ds[k].data = serieStile(d.gradini, l.stile); });
   PUNTI.forEach((m, k) => { ds[LINEE.length + k].data = d.marcatori.filter((x) => x.tipo === m.tipo).map((x) => ({ x: x.N, y: x.z, descr: descrMarcatore(x) })); });
