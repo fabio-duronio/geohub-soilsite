@@ -1,5 +1,16 @@
 # Changelog
 
+## App 0.4.1 — 2026-12-10
+
+Correzioni della 0.4.0. Nessuna formula cambia, nessun valore calcolato cambia. Catalogo dei metodi 0.4. Nessun formato di file cambia: i file della 0.4.0 restano validi.
+
+- **Avvisi di Dr** (non bloccanti, valore sempre calcolato): Dr > 100 % segnalato come «oltre il limite fisico» al posto dell'avviso generico 0,35–0,85; N = 0 segnalato come «avanzamento senza colpi» (stesso testo di R_pd); strato con limo, argilla o torba (natura riconosciuta come per i retini, strato assegnato o scelto) segnalato perché C_N, (N1)60,E e Dr valgono solo per sabbie.
+- **Testi**: la sezione Controlli descrive ciò che la versione calcola (passo dichiarato in β e controllo del tratto entro 1 mm; falda e pesi di volume per σv0, u0, σ′v0, quindi C_N, (N1)60,E e Dr); la dichiarazione delle bozze nomina Dr nella prima frase.
+- **Apertura dei file**: un file JSON con tipi errati (per esempio letture non in elenco) dà un errore leggibile invece di un'eccezione.
+- **Interfaccia e stampa**: gli avvisi di un'azione (eliminazione di uno strato) si azzerano all'azione successiva; in stampa la colonna Nr è allineata a destra con il rivestimento; il grafico del profilo e quello della stampa non condividono più lo stato.
+- **Rinviati alla v0.4.2**: angolo di attrito, resistenza non drenata e moduli.
+- **Verifiche**: 25 test in Node.js, 9 controlli indipendenti in Python, 16 controlli nel browser.
+
 ## App 0.4.0 — 2026-12-10
 
 Prima correlazione della prova DP, in stato bozza. Catalogo dei metodi 0.4. Nessun valore caratteristico né di progetto (NTC 2018 §6.2.2; Circolare 7/2019, C6.2.2.3–C6.2.2.4). Nessun formato di file cambia: i file della 0.3 restano validi.
