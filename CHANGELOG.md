@@ -1,5 +1,18 @@
 # Changelog
 
+## App 0.4.2 — 2026-12-10
+
+Tre correlazioni della prova DP da Kulhawy & Mayne (1990), EPRI EL-6800, in stato bozza, con pa = 101,3 kPa (p. 1-7). Catalogo dei metodi 0.4. Nessun valore caratteristico né di progetto (NTC 2018 §6.2.2; Circolare 7/2019, C6.2.2.3–C6.2.2.4). Correlazioni SPT estese alla DP per analogia; avvisi non bloccanti, valore sempre calcolato; solo interfaccia, mai salvate né stampate.
+
+- **φ′** (stato bozza): φ′ = tan⁻¹[N60,E / (12,2 + 20,3·σ′v0/pa)]^0,34 (eq. 4-11, p. 4-14). N60,E come ingresso è una convenzione di modello (la fonte usa N). Avviso non bloccante per z < 2 m e per strati con limo, argilla o torba. Colonna «φ′ (°, bozza)», un decimale.
+- **c_u** (stato bozza): c_u = 0,06·pa·N60,E (eq. 4-59, p. 4-53). N60,E come ingresso è una convenzione di modello (la fonte usa N). Avviso non bloccante per strati senza limo, argilla o torba. Colonna «c_u (kPa, bozza)», un decimale.
+- **E′** (stato bozza): E′ = k·pa·N60,E con k = 5 per sabbie con fini, 10 per sabbie pulite NC, 15 per sabbie pulite OC (eq. 5-26a–c, pp. 5-17 e 5-18), ingresso N60,E come prescritto dalla fonte (N60). Il caso si sceglie per ogni strato nella tabella degli strati, senza default; senza scelta la cella mostra «—» con il motivo. Avviso non bloccante per strati senza sabbia. Colonna «E′ (MPa, bozza)», un decimale.
+- **File**: nuovo campo facoltativo dello strato `caso_E` (vuoto, `con_fini`, `pulite_NC`, `pulite_OC`); i file della 0.4.1 restano validi.
+- **Dichiarazione unica** sotto la tabella: nomina φ′, c_u ed E′, con formule, pagine e limiti.
+- **Rinviato**: modulo edometrico M (eq. 6-13, p. 6-8): il coefficiente f dipende dall'indice di plasticità (Fig. 6-9), non presente nei dati della prova.
+- **Tabella delle letture**: colonna Avviso compatta, con il numero di avvisi ed etichette brevi; il testo completo compare nel suggerimento e in un elenco che si apre cliccando o con la tastiera. Intestazioni numeriche su due righe (nome; unità e «bozza») e scorrimento orizzontale della tabella; il motivo di R_pd non calcolata resta nella cella su una riga, intero nel suggerimento.
+- **Verifiche**: 27 test in Node.js, 10 controlli indipendenti in Python, 17 controlli nel browser.
+
 ## App 0.4.1 — 2026-12-10
 
 Correzioni della 0.4.0. Nessuna formula cambia, nessun valore calcolato cambia. Catalogo dei metodi 0.4. Nessun formato di file cambia: i file della 0.4.0 restano validi.

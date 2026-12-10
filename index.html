@@ -10,7 +10,7 @@
 <body>
 <header>
   <h1>GeoHub-SoilSite</h1>
-  <p class="sotto">Prova penetrometrica dinamica · inserimento dati · versione 0.4.1</p>
+  <p class="sotto">Prova penetrometrica dinamica · inserimento dati · versione 0.4.2</p>
   <div class="azioni">
     <button id="apri" type="button">Apri file…</button>
     <button id="salva" type="button">Salva file</button>
@@ -65,7 +65,7 @@
     <p class="guida">R_pd = q_d (MPa) calcolata lettura per lettura, poi aggregata per strato: entrano solo le letture assegnate a uno strato (automaticamente o per scelta) con R_pd calcolata. Media aritmetica ± s (deviazione standard campionaria, divisore n − 1), mediana, minimo e massimo; stesse soglie di avviso di N. Nessun valore caratteristico. R_pd non entra in stampa, rapporto o quadro.</p></section>
   <section id="s-controlli"><h2>Controlli</h2><ul id="errori"></ul>
     <h3 id="titolo-avvisi" hidden>Avvisi (non bloccanti)</h3><ul id="avvisi"></ul>
-    <p class="guida">Tratto: dalla profondità della riga precedente, di qualunque stato (o, per la prima riga, dal fondo del preforo o dal piano campagna), alla profondità z della lettura. Dopo un rifiuto, il conteggio successivo riparte dalla profondità registrata del rifiuto. Il passo dichiarato entra nel calcolo di β e fa da controllo: N_SPT,eq e R_pd si calcolano solo se il tratto della lettura coincide con il passo entro 1 mm. Falda e pesi di volume (γ, γsat) servono a calcolare σv0, u0 e σ′v0 alla profondità di ogni lettura; σ′v0 entra in C_N e quindi in (N1)60,E e Dr (valori in bozza).</p></section>
+    <p class="guida">Tratto: dalla profondità della riga precedente, di qualunque stato (o, per la prima riga, dal fondo del preforo o dal piano campagna), alla profondità z della lettura. Dopo un rifiuto, il conteggio successivo riparte dalla profondità registrata del rifiuto. Il passo dichiarato entra nel calcolo di β e fa da controllo: N_SPT,eq e R_pd si calcolano solo se il tratto della lettura coincide con il passo entro 1 mm. Falda e pesi di volume (γ, γsat) servono a calcolare σv0, u0 e σ′v0 alla profondità di ogni lettura; σ′v0 entra in C_N e quindi in (N1)60,E e Dr, e in φ′ (valori in bozza). Il caso di E′ scelto per ogni strato (sabbie con fini, pulite NC, pulite OC) entra in E′.</p></section>
 </main>
 <footer>Dati sul dispositivo dell'utente: nessun server. Il file salvato contiene solo i dati inseriti.</footer>
 <div id="stampa" aria-hidden="true"></div>

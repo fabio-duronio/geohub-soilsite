@@ -67,7 +67,7 @@ assert.equal(v.stato_fonte, "bozza"); assert.ok(calcolabile("N1_60_E")); assert.
 assert.equal(v.inclusione_documenti_ufficiali, "no"); assert.equal(v.derivazioni_automatiche, "nessuna");
 assert.equal(v.avvertenza_obbligatoria, "si"); assert.equal(v.visibilita, "interfaccia_e_test_interni");
 assert.ok(v.fonte.includes("Skempton 1986") && v.fonte.includes("eq. (18)") && v.fonte.includes("Youd & Idriss 2001"));
-for (const id of ["N60", "N1_60", "phi", "S_u", "moduli"]) assert.ok(!calcolabile(id), id);
+for (const id of ["N60", "N1_60", "moduli"]) assert.ok(!calcolabile(id), id);
 p = base();
 const cols = colonneVisibili(p), ids = cols.map((c) => c.id);
 assert.equal(ids.indexOf("N1_60_E"), ids.indexOf("N60_E") + 1, "(N1)60,E dopo N60,E: " + ids);

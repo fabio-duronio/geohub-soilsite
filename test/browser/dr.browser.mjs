@@ -41,10 +41,12 @@ const AV_DR = "Dr fuori da 0,35–0,85: estensione della correlazione (Skempton 
 const AV_SV = "σ′v0 fuori da 49–245 kPa: estensione della correlazione (Skempton 1986, p. 446)";
 const intest = await page.$$eval("#letture thead th", (th) => th.map((x) => x.textContent));
 const iN1 = intest.indexOf("(N1)60,E (bozza)");
-ok(iN1 >= 0 && intest[iN1 + 1] === "Dr (%, bozza)" && intest[iN1 + 2] === "Avviso", "Dr tra (N1)60,E e Avviso: " + intest);
+ok(iN1 >= 0 && intest[iN1 + 1] === "Dr (%, bozza)" && intest.indexOf("Avviso") > iN1 + 1, "Dr dopo (N1)60,E, prima di Avviso: " + intest);
 ok(intestazioniN60NonAmmesse(intest).length === 0, "intestazioni N60 non ammesse: " + intestazioniN60NonAmmesse(intest));
 const celle = () => page.$$eval("#letture tbody td.dr", (td) => td.map((x) => x.textContent));
-const avvisi = () => page.$$eval("#letture tbody td.avviso-n160e", (td) => td.map((x) => x.textContent));
+// dalla v0.4.2 la colonna Avviso contiene anche gli avvisi di φ′, c_u ed E′ (in coda): qui si controlla solo la parte di Dr
+const soloDr = (s) => s.split(" · ").filter((x) => !/^(φ′|c_u|E′)[: ]/.test(x)).join(" · ");
+const avvisi = () => page.$$eval("#letture tbody td.avviso-n160e", (td) => td.map((x) => x.dataset.completo)).then((a) => a.map(soloDr));
 const evid = () => page.$$eval("#letture tbody td.dr", (td) => td.map((x) => x.classList.contains("dr-avviso")));
 let C = await celle(), A = await avvisi();
 ok(JSON.stringify(C) === JSON.stringify(["65,5", "—", "59,7", "—", "50,2", "—", "39,5", "—", "—"]), "valori: " + JSON.stringify(C));
@@ -63,9 +65,9 @@ await page.evaluate(() => { const p = window.__soilsite.prova; p.letture[4].N = 
 C = await celle(); A = await avvisi();
 ok(C[4] === "100,4" && A[4] === "Dr > 100 %: oltre il limite fisico, estrapolazione oltre il campo di validità (Skempton 1986, p. 446)", "Dr > 1: " + JSON.stringify([C[4], A[4]]));
 
-// dichiarazione unica con la frase su Dr prima dell'ultima
+// dichiarazione unica con la frase su Dr, seguita dalla frase su φ′, c_u ed E′ (v0.4.2), poi l'ultima
 const d = await page.textContent("#bozze-dichiarazione");
-ok(d.includes("Dr deriva da (N1)60,E con la relazione di Skempton (1986), (N1)60/Dr² = 60, correlazione media per sabbie naturali normalmente consolidate; fuori da 0,35–0,85 di Dr e da 49–245 kPa di σ′v0 il valore è un'estensione. Non usare questi valori"), "dichiarazione: " + d);
+ok(d.includes("Dr deriva da (N1)60,E con la relazione di Skempton (1986), (N1)60/Dr² = 60, correlazione media per sabbie naturali normalmente consolidate; fuori da 0,35–0,85 di Dr e da 49–245 kPa di σ′v0 il valore è un'estensione. φ′, c_u ed E′ derivano da N60,E") && d.endsWith("Non usare questi valori come N60 o (N1)60 in una relazione geotecnica."), "dichiarazione: " + d);
 
 // senza E_R: «—» con il motivo, mai 0
 await page.evaluate(() => { const p = window.__soilsite.prova; p.strumento.E_R_percento = null; window.__soilsite.imposta(p); });

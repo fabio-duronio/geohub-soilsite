@@ -15,16 +15,21 @@ let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
 
 // 1. Testo esatto della dichiarazione unica (testo di Fabio; «incluse» per accordo grammaticale);
-//    frase su Dr aggiunta prima dell'ultima (specifica approvata il 10/12/2026, claude/soilsite-dr-specifica.md, §5)
+//    frase su Dr aggiunta prima dell'ultima (specifica approvata il 10/12/2026, claude/soilsite-dr-specifica.md, §5);
+//    φ′, c_u ed E′ nella prima frase e nelle frasi prima dell'ultima (claude/soilsite-v042-km1990-specifica.md, §3)
 ok(DICHIARAZIONE_BOZZE ===
   "Valori in bozza — solo per diagnostica e confronto. " +
-  "N_SPT,eq, N60,E, (N1)60,E e Dr derivano da una prova DP convertita in SPT e non sono valori misurati. " +
+  "N_SPT,eq, N60,E, (N1)60,E, Dr, φ′, c_u ed E′ derivano da una prova DP convertita in SPT e non sono valori misurati. " +
   "N_SPT,eq applica la relazione energetica della EN ISO 22476-2, Allegato E, eq. E.3, con la convenzione C1 sulle masse. " +
   "N60,E applica la sola correzione energetica di Skempton (1986), eq. (8). " +
   "(N1)60,E applica la normalizzazione di Youd & Idriss (2001), eq. (9), con C_N ≤ 1,7. " +
   "Non sono incluse correzioni per lunghezza delle aste, campionatore e diametro del foro. " +
   "L'applicazione dell'E_R del penetrometro DP a N_SPT,eq è un'ipotesi di progetto; la validità delle correlazioni SPT per la punta conica non è generalmente provata (AGI 1977, §8.2.1). " +
   "Dr deriva da (N1)60,E con la relazione di Skempton (1986), (N1)60/Dr² = 60, correlazione media per sabbie naturali normalmente consolidate; fuori da 0,35–0,85 di Dr e da 49–245 kPa di σ′v0 il valore è un'estensione. " +
+  "φ′, c_u ed E′ derivano da N60,E con le correlazioni di Kulhawy & Mayne (1990), EPRI EL-6800, con pa = 101,3 kPa (p. 1-7); N60,E al posto di N per φ′ e c_u è una convenzione di modello. " +
+  "φ′ = tan⁻¹[N60,E / (12,2 + 20,3·σ′v0/pa)]^0,34 (eq. 4-11, p. 4-14), per terreni granulari, da non usare sotto 1–2 m di profondità. " +
+  "c_u = 0,06·pa·N60,E (eq. 4-59, p. 4-53), per terreni coesivi; le correlazioni tra c_u e N sono deboli. " +
+  "E′ = k·pa·N60,E con k = 5 per sabbie con fini, 10 per sabbie pulite NC e 15 per sabbie pulite OC, scelto per strato (eq. 5-26a–c, pp. 5-17 e 5-18), stima di primo ordine. " +
   "Non usare questi valori come N60 o (N1)60 in una relazione geotecnica.", "testo della dichiarazione unica");
 // le quattro dichiarazioni separate non esistono più
 ok(!("DICHIARAZIONE_CN" in cn) && !("DICHIARAZIONE_N60E" in n60e) && !("DICHIARAZIONE_N160E" in n160e)

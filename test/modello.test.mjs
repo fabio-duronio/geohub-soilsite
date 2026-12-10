@@ -24,11 +24,11 @@ const righe = righeCalcolate(p);
 for (const c of COLONNE) assert.ok(c.id in righe[0], c.id);
 assert.ok(righe.every((r) => r.N60 === null && r.R_pd === null));
 
-// v0.2: misure, tensioni verticali (08/12/2026), R_pd (bozza) e N_SPT,eq (bozza, 08/12/2026)
-assert.deepEqual(colonneVisibili(p).map((c) => c.id), ["z", "N", "sigma_v0", "u0", "sigma_v0_eff", "C_N", "R_pd", "N_SPT_eq", "N60_E", "N1_60_E", "I_D"]);
+// v0.2: misure, tensioni verticali (08/12/2026), R_pd (bozza) e N_SPT,eq (bozza, 08/12/2026); v0.4.2: φ′, c_u, E′ (bozza)
+assert.deepEqual(colonneVisibili(p).map((c) => c.id), ["z", "N", "sigma_v0", "u0", "sigma_v0_eff", "C_N", "R_pd", "N_SPT_eq", "N60_E", "N1_60_E", "I_D", "phi", "S_u", "E_ds"]);
 // Nr compare solo con rivestimento dichiarato; senza rivestimento deve essere 0
 const r = structuredClone(p); r.strumento.rivestimento_usato = true; r.strumento.H_rivestimento_m = 0.5;
-assert.deepEqual(colonneVisibili(r).map((c) => c.id), ["z", "N", "Nr", "sigma_v0", "u0", "sigma_v0_eff", "C_N", "R_pd", "N_SPT_eq", "N60_E", "N1_60_E", "I_D"]);
+assert.deepEqual(colonneVisibili(r).map((c) => c.id), ["z", "N", "Nr", "sigma_v0", "u0", "sigma_v0_eff", "C_N", "R_pd", "N_SPT_eq", "N60_E", "N1_60_E", "I_D", "phi", "S_u", "E_ds"]);
 r.letture[1].Nr = 7; r.letture[2].Nr = 9; assert.deepEqual(valida(r), []);
 const n = structuredClone(p); n.letture[1].Nr = 4; assert.ok(valida(n).some((e) => e.includes("Nr deve essere 0")));
 assert.equal(CATALOGO.R_pd.inclusione_documenti_ufficiali, "no");

@@ -2,7 +2,7 @@
 
 Prova penetrometrica dinamica (DP): inserimento e importazione delle letture, strati e falda, assegnazione delle letture agli strati, statistiche descrittive per strato, profilo N/profondità, tensioni verticali per lettura, normalizzazioni del numero di colpi in bozza e stampa A4 del rapporto di prova.
 
-**Stato: versione 0.4.1** (normalizzazioni DP in bozza: C_N, N60,E e (N1)60,E; prima correlazione in bozza: Dr). Le modifiche sono descritte in CHANGELOG.md. I risultati vanno verificati dal professionista che usa l'app.
+**Stato: versione 0.4.2** (normalizzazioni DP in bozza: C_N, N60,E e (N1)60,E; correlazioni in bozza: Dr, φ′, c_u ed E′). Le modifiche sono descritte in CHANGELOG.md. I risultati vanno verificati dal professionista che usa l'app.
 
 ## Cosa fa la v0.4
 - Archivia il numero di colpi N così come registrato in campo, senza correzioni; preforo, rifiuto e letture mancanti sono segnalati ed esclusi dalle statistiche.
@@ -17,9 +17,12 @@ Prova penetrometrica dinamica (DP): inserimento e importazione delle letture, st
 - N60,E = N_SPT,eq · E_R / 60 (Skempton 1986, eq. 8) in stato **bozza**, con E_R del penetrometro dichiarato (obbligatorio, senza default, con origine e motivazione, salvato nel file); sola correzione energetica, correzioni per aste, campionatore e foro (Skempton 1986, Tab. 7) non applicate; compare solo nell'interfaccia ed è escluso dalla stampa.
 - (N1)60,E = C_N · N60,E (Skempton 1986, eq. 18) in stato **bozza**; non è (N1)60, perché le correzioni C_B, C_S, C_R (Skempton 1986, Tab. 7) non sono applicate; compare solo nell'interfaccia, non alimenta correlazioni salvo Dr ed è escluso dalla stampa.
 - Dr = √[(N1)60,E / 60] (Skempton 1986, p. 444 e p. 446; correlazione media per sabbie naturali normalmente consolidate) in stato **bozza**: correlazione SPT estesa alla DP per analogia, con (N1)60,E come ingresso per convenzione di modello; fuori da 0,35–0,85 di Dr e da 49–245 kPa di σ′v0 compare un avviso e il valore resta calcolato; solo nell'interfaccia, escluso dalla stampa.
+- φ′ = tan⁻¹[N60,E / (12,2 + 20,3·σ′v0/pa)]^0,34 (Kulhawy & Mayne 1990, EPRI EL-6800, eq. 4-11, p. 4-14; pa = 101,3 kPa, p. 1-7) in stato **bozza**: correlazione SPT estesa alla DP per analogia, N60,E come ingresso per convenzione di modello; avviso non bloccante per z < 2 m e per strati con limo, argilla o torba; solo nell'interfaccia, escluso dalla stampa.
+- c_u = 0,06·pa·N60,E (Kulhawy & Mayne 1990, eq. 4-59, p. 4-53) in stato **bozza**: correlazione SPT estesa alla DP per analogia, debole secondo la fonte; avviso non bloccante per strati senza limo, argilla o torba; solo nell'interfaccia, esclusa dalla stampa.
+- E′ = k·pa·N60,E con k = 5, 10 o 15 (sabbie con fini, pulite NC, pulite OC; Kulhawy & Mayne 1990, eq. 5-26a–c, pp. 5-17 e 5-18) in stato **bozza**: stima di primo ordine; il caso si sceglie per ogni strato (obbligatorio, senza default, salvato nel file); avviso non bloccante per strati senza sabbia; solo nell'interfaccia, escluso dalla stampa.
 
 ## Cosa non fa
-Non propone valori caratteristici né di progetto (NTC 2018, §6.2.2; Circolare 7/2019, C6.2.2.3 e C6.2.2.4). Non calcola N60 completo, (N1)60, angolo di attrito, resistenza non drenata né moduli: queste correlazioni sono previste nella v0.4.2. Le correzioni della Tab. 7 di Skempton (1986), N60 completo e (N1)60 si valuteranno solo in presenza di dati SPT reali. Non tratta prove CPT.
+Non propone valori caratteristici né di progetto (NTC 2018, §6.2.2; Circolare 7/2019, C6.2.2.3 e C6.2.2.4). Non calcola N60 completo, (N1)60 né il modulo edometrico M (Kulhawy & Mayne 1990, eq. 6-13: richiede l'indice di plasticità, non presente nei dati della prova). Le correzioni della Tab. 7 di Skempton (1986), N60 completo e (N1)60 si valuteranno solo in presenza di dati SPT reali. Non tratta prove CPT.
 
 ## Dati
 L'app funziona nel browser, senza server: i dati restano sul dispositivo. Il file salvato (JSON) contiene solo i dati inseriti; i risultati si ricalcolano all'apertura. Il lavoro in corso è conservato anche nella memoria del browser e ripristinato alla riapertura della pagina, con un avviso; questa copia non sostituisce il file JSON, che resta il documento della prova. Chiudendo la pagina con modifiche non salvate su file, il browser chiede conferma.

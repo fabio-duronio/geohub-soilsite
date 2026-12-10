@@ -55,8 +55,24 @@ export const CATALOGO = Object.freeze({
     inclusione_documenti_ufficiali: "no", derivazioni_automatiche: "nessuna",
     avvertenza_obbligatoria: "si", visibilita: "interfaccia_e_test_interni",
   }),
-  phi: voce("phi", "Angolo di attrito φ′", "in_verifica", "disabilitata"),
-  S_u: voce("S_u", "Resistenza non drenata S_u", "in_verifica", "disabilitata"),
-  moduli: voce("moduli", "Moduli di deformabilità", "in_verifica", "disabilitata"),
+  // φ′, c_u ed E′ (v0.4.2, specifica approvata il 10/12/2026, claude/soilsite-v042-km1990-specifica.md): da N60,E con
+  // Kulhawy & Mayne 1990, EPRI EL-6800, pa = 101,3 kPa (p. 1-7); correlazioni SPT estese alla DP per analogia; avvisi non bloccanti.
+  phi: voce("phi", "Angolo di attrito φ′ da N60,E (Kulhawy & Mayne 1990)", "bozza", "calcolabile", {
+    fonte: "Kulhawy & Mayne 1990, EPRI EL-6800, eq. 4-11, p. 4-14", unita: "°",
+    inclusione_documenti_ufficiali: "no", derivazioni_automatiche: "nessuna",
+    avvertenza_obbligatoria: "si", visibilita: "interfaccia_e_test_interni",
+  }),
+  S_u: voce("S_u", "Resistenza non drenata c_u da N60,E (Kulhawy & Mayne 1990)", "bozza", "calcolabile", {
+    fonte: "Kulhawy & Mayne 1990, EPRI EL-6800, eq. 4-59, p. 4-53", unita: "kPa",
+    inclusione_documenti_ufficiali: "no", derivazioni_automatiche: "nessuna",
+    avvertenza_obbligatoria: "si", visibilita: "interfaccia_e_test_interni",
+  }),
+  E_ds: voce("E_ds", "Modulo di Young drenato E′ da N60,E (Kulhawy & Mayne 1990)", "bozza", "calcolabile", {
+    fonte: "Kulhawy & Mayne 1990, EPRI EL-6800, eq. 5-26a–c, pp. 5-17 e 5-18", unita: "MPa",
+    inclusione_documenti_ufficiali: "no", derivazioni_automatiche: "nessuna",
+    avvertenza_obbligatoria: "si", visibilita: "interfaccia_e_test_interni",
+  }),
+  // Modulo edometrico M (eq. 6-13, p. 6-8; f dalla Fig. 6-9 in funzione di PI): rinviato, PI non è nel modello dati.
+  moduli: voce("moduli", "Modulo edometrico M (Kulhawy & Mayne 1990, eq. 6-13; rinviato)", "in_verifica", "disabilitata"),
 });
 export const calcolabile = (id) => CATALOGO[id]?.stato_uso === "calcolabile";

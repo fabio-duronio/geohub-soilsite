@@ -2,6 +2,7 @@
 // Le colonne derivate (N60, (N1)60, Nr, R_pd, parametri) esistono nella riga calcolata,
 // vuote (null) finché la voce non è calcolabile, e non vengono mai salvate.
 import { ORIGINI_ER, erNonValido } from "../moduli/n60e.js";
+import { CASI_E, phiLetture, cuLetture, eLetture } from "../moduli/km1990.js";
 export const VERSIONE_SCHEMA = 1;
 export const STATI_LETTURA = ["valida", "preforo", "rifiuto", "mancante"];
 // Soglie sul numero di letture per strato (scelte di progetto, modificabili e salvate come dato dichiarato).
@@ -21,7 +22,7 @@ export function nuovaProva() {
       note: "",
     },
     letture: [],            // { z_m, N (=Np, colpi punta), Nr (colpi rivestimento, 0 se non usato), stato, assegnazione? (null | id strato | "esclusa") }
-    strati: [],             // { id, z_da_m, z_a_m, natura, gamma_kN_m3, gamma_sat_kN_m3, note }
+    strati: [],             // { id, z_da_m, z_a_m, natura, gamma_kN_m3, gamma_sat_kN_m3, note, caso_E? (v0.4.2: null | con_fini | pulite_NC | pulite_OC) }
     falda: { quota_m: null, non_rilevata: false, note: "" }, // non_rilevata: facoltativo (v0.2), u0 = 0
     parametri_scelti: {},   // scelte motivate dell'utente per voce abilitata; vuoto in v0.1
     impostazioni_statistiche: { ...SOGLIE_PREDEFINITE }, // facoltativo nei file: se assente valgono le predefinite
@@ -80,6 +81,9 @@ export function valida(p) {
     if (!(num(s.z_da_m) && num(s.z_a_m) && s.z_da_m >= 0 && s.z_a_m > s.z_da_m)) err.push(`strati[${i}]: intervallo non valido`);
     if (i > 0 && s.z_da_m < st[i - 1].z_a_m) err.push(`strati[${i}]: sovrapposto al precedente`);
     for (const g of ["gamma_kN_m3", "gamma_sat_kN_m3"]) if (s[g] !== null && !(num(s[g]) && s[g] > 0)) err.push(`strati[${i}].${g}: non valido`);
+    // caso di E′ (v0.4.2, facoltativo nel file): dato di ingresso senza default
+    if (s.caso_E !== undefined && s.caso_E !== null && !CASI_E.includes(s.caso_E))
+      err.push(`strati[${i}].caso_E: ammessi solo «con_fini», «pulite_NC», «pulite_OC» o vuoto`);
   });
   const q = p.falda?.quota_m;
   if (q !== null && !(num(q) && q >= 0)) err.push("falda.quota_m non valida");
@@ -113,12 +117,15 @@ export function righeCalcolate(p) {
   const n60e = calcolabile("N60_E") ? n60eLetture(p).righe : []; // bozza, sola correzione energetica (v0.3), mai salvato
   const n160e = calcolabile("N1_60_E") ? n160eLetture(p).righe : []; // bozza, C_N · N60,E (v0.3), non è (N1)60, mai salvato
   const dr = calcolabile("I_D") ? drLetture(p).righe : []; // bozza, √[(N1)60,E / 60] (v0.4), rapporto, mai salvato
+  const phi = calcolabile("phi") ? phiLetture(p).righe : []; // bozza, Kulhawy & Mayne 1990 eq. 4-11 (v0.4.2), °, mai salvato
+  const cu = calcolabile("S_u") ? cuLetture(p).righe : []; // bozza, eq. 4-59 (v0.4.2), kPa, mai salvato
+  const ed = calcolabile("E_ds") ? eLetture(p).righe : []; // bozza, eq. 5-26a–c (v0.4.2), MPa, mai salvato
   return p.letture.map((r, i) => ({
     z: r.z_m, N: r.N, Nr: r.Nr ?? null, stato: r.stato,
     sigma_v0: ten[i].sigma_v0, u0: ten[i].u0, sigma_v0_eff: ten[i].sigma_v0_eff, C_N: cn[i]?.valore ?? null,
     N60: null, N1_60: null, R_pd: rpd[i]?.qd != null ? rpd[i].qd / 1e6 : null, N_SPT_eq: nspt[i]?.valore ?? null,
     N60_E: n60e[i]?.valore ?? null, N1_60_E: n160e[i]?.valore ?? null,
-    I_D: dr[i]?.valore ?? null, phi: null, S_u: null, moduli: null,
+    I_D: dr[i]?.valore ?? null, phi: phi[i]?.valore ?? null, S_u: cu[i]?.valore ?? null, E_ds: ed[i]?.valore ?? null, moduli: null,
   }));
 }
 

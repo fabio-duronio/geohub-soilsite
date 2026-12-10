@@ -11,6 +11,8 @@ import { tensioniLetture } from "../moduli/tensioni.js";
 import { calcolaBeta, DICITURA_BETA, RIFERIMENTI_BETA } from "../moduli/beta.js";
 import { ORIGINI_ER } from "../moduli/n60e.js";
 import { vistaN160e, TITOLO_BOZZE, DICHIARAZIONE_BOZZE } from "../moduli/bozze.js";
+import { CASI_E, ETICHETTE_CASO_E } from "../moduli/km1990.js";
+import { avvisiRiga } from "./avvisi.js";
 import { statisticheRpdStrati } from "../modello/statistiche.js";
 import { datiStampa } from "../modello/stampa.js";
 import { costruisciStampa } from "./stampa.js";
@@ -118,10 +120,18 @@ function disegnaLetture() {
   // vista principale (v0.4, specifica approvata il 10/12/2026): C_N, N_SPT,eq e N60,E solo nel dettaglio di (N1)60,E
   const conN160e = colonnePrincipali(p).some((c) => c.id === "N1_60_E");
   const conDr = conN160e && colonnePrincipali(p).some((c) => c.id === "I_D"); // Dr in bozza (v0.4, 10/12/2026)
+  // φ′, c_u ed E′ in bozza (v0.4.2, claude/soilsite-v042-km1990-specifica.md): dopo Dr, prima di Avviso
+  const KM = [["phi", "phi", "φ′ = tan⁻¹[N60,E / (12,2 + 20,3·σ′v0/pa)]^0,34 (Kulhawy & Mayne 1990, eq. 4-11, p. 4-14)"],
+    ["S_u", "cu", "c_u = 0,06·pa·N60,E (Kulhawy & Mayne 1990, eq. 4-59, p. 4-53)"], ["E_ds", "e", ""]]
+    .filter(([id]) => conN160e && colonnePrincipali(p).some((c) => c.id === id));
+  const etKM = Object.fromEntries(colonneVisibili(p).map((c) => [c.id, c.etichetta]));
+  // intestazioni numeriche su due righe: nome sopra, unità e «bozza» sotto (il testo della cella non cambia)
+  const thNum = (t) => { const k = t.indexOf(" ("); return el("th", { class: "num" }, ...(k > 0 ? [t.slice(0, k), el("span", { class: "u" }, t.slice(k))] : [t])); };
   const t = el("table", {}, el("thead", {}, el("tr", {}, ...cols.map((c) => el("th", {}, intest[c.id])), el("th", {}, "Stato"), el("th", {}, "Strato"),
-    ...colTens.map((c) => el("th", { class: "num" }, c.etichetta)),
-    ...(conRpd ? [el("th", { class: "num" }, "R_pd (MPa) – bozza")] : []),
-    ...(conN160e ? [el("th", { class: "num" }, "(N1)60,E (bozza)"), ...(conDr ? [el("th", { class: "num" }, "Dr (%, bozza)")] : []), el("th", {}, "Avviso")] : []), el("th", {}, ""))));
+    ...colTens.map((c) => thNum(c.etichetta)),
+    ...(conRpd ? [thNum("R_pd (MPa) – bozza")] : []),
+    ...(conN160e ? [thNum("(N1)60,E (bozza)"), ...(conDr ? [thNum("Dr (%, bozza)")] : []),
+      ...KM.map(([id]) => thNum(etKM[id])), el("th", {}, "Avviso")] : []), el("th", {}, ""))));
   const tb = el("tbody");
   const ass = assegnaLetture(p).righe;
   p.letture.forEach((r, i) => {
@@ -143,13 +153,16 @@ function disegnaLetture() {
       ...colTens.map((c) => el("td", { class: "tens num", "data-k": c.id })), // riempite da controlla()
       ...(conRpd ? [el("td", { class: "rpd" })] : []), // R_pd riempita da controlla()
       ...(conN160e ? [el("td", { class: "n160e num" }), ...(conDr ? [el("td", { class: "dr num", title: "Dr = √[(N1)60,E / 60] (Skempton 1986, p. 446)" })] : []),
-        el("td", { class: "avviso-n160e" })] : []), el("td", {}, del))); // (N1)60,E, Dr e Avviso riempiti da controlla()
+        ...KM.map(([, cls, tit]) => el("td", { class: `${cls} km num`, title: tit })),
+        el("td", { class: "avviso-n160e" })] : []), el("td", {}, del))); // (N1)60,E, Dr, φ′, c_u, E′ e Avviso riempiti da controlla()
   });
   t.append(tb); $("letture").replaceChildren(t);
 }
 
 function disegnaStrati() {
-  const t = el("table", {}, el("thead", {}, el("tr", {}, ...["Strato", "Da (m)", "A (m)", "Natura del terreno", "γ (kN/m³)", "γsat (kN/m³)", ""].map((h) => el("th", {}, h)))));
+  const conE = colonneVisibili(p).some((c) => c.id === "E_ds"); // caso di E′ per strato (v0.4.2), dato salvato nel file
+  const t = el("table", {}, el("thead", {}, el("tr", {}, ...["Strato", "Da (m)", "A (m)", "Natura del terreno", "γ (kN/m³)", "γsat (kN/m³)",
+    ...(conE ? ["Caso di E′ (Kulhawy & Mayne 1990, eq. 5-26)"] : []), ""].map((h) => el("th", {}, h)))));
   const tb = el("tbody");
   p.strati.forEach((s, i) => {
     const n = (k) => { const inp = el("input", { type: "text", inputmode: "decimal", class: "num", value: mostra(s[k]) }); inp.addEventListener("input", () => { s[k] = leggiNum(inp.value); aggiornaColonnaStrato(); controlla(); }); return el("td", {}, inp); };
@@ -160,7 +173,12 @@ function disegnaStrati() {
       notifiche = k ? [`Strato ${s.id} eliminato: ${k === 1 ? "1 lettura che lo indicava è tornata" : k + " letture che lo indicavano sono tornate"} senza scelta.`] : [];
       disegnaStrati(); disegnaLetture(); controlla();
     });
-    tb.append(el("tr", {}, el("td", { class: "id" }, s.id), n("z_da_m"), n("z_a_m"), el("td", {}, nat), n("gamma_kN_m3"), n("gamma_sat_kN_m3"), el("td", {}, del)));
+    const caso = el("select", { class: "caso-e" }, el("option", { value: "" }, "— da scegliere"),
+      ...CASI_E.map((k) => el("option", { value: k }, ETICHETTE_CASO_E[k])));
+    caso.value = CASI_E.includes(s.caso_E) ? s.caso_E : "";
+    caso.addEventListener("change", () => { s.caso_E = caso.value || null; controlla(); });
+    tb.append(el("tr", {}, el("td", { class: "id" }, s.id), n("z_da_m"), n("z_a_m"), el("td", {}, nat), n("gamma_kN_m3"), n("gamma_sat_kN_m3"),
+      ...(conE ? [el("td", {}, caso)] : []), el("td", {}, del)));
   });
   t.append(tb); $("strati").replaceChildren(t);
   // «Falda non rilevata» (v0.2, 08/12/2026): u0 = 0 su tutta la verticale; esclude la quota.
@@ -268,7 +286,7 @@ const f2 = (x) => (x === null ? "—" : x.toFixed(2).replace(".", ","));
 function cellaRpd(x) {
   const td = el("td", { class: "rpd" });
   if (!x) { td.classList.add("non-calcolata"); td.append(el("span", { class: "valore" }, "—"), el("span", { class: "tratto" }, "dati con errori")); return td; }
-  if (x.codice !== "calcolata") { td.classList.add("non-calcolata"); td.append(el("span", { class: "valore" }, "—"), el("span", { class: "tratto" }, x.motivo)); return td; }
+  if (x.codice !== "calcolata") { td.classList.add("non-calcolata"); td.title = x.motivo; td.append(el("span", { class: "valore" }, "—"), el("span", { class: "tratto" }, x.motivo)); return td; }
   td.title = `r_d ${f2(x.rd / 1e6)} MPa · e ${String(Math.round(x.e * 1e5) / 1e5).replace(".", ",")} m/colpo · ${x.n_aste} ${x.n_aste === 1 ? "asta" : "aste"}`;
   td.append(el("span", { class: "valore" }, f2(x.qd / 1e6)), el("span", { class: "tratto" }, `Δ ${fmt(x.Delta)} m · m′ ${x.mPrime.toFixed(1).replace(".", ",")} kg`));
   return td;
@@ -326,7 +344,7 @@ function aggiungiLettura() {
 }
 function aggiungiStrato() {
   const ult = p.strati.at(-1);
-  p.strati.push({ id: nuovoIdStrato(p.strati), z_da_m: ult ? ult.z_a_m : 0, z_a_m: null, natura: "", gamma_kN_m3: null, gamma_sat_kN_m3: null, note: "" });
+  p.strati.push({ id: nuovoIdStrato(p.strati), z_da_m: ult ? ult.z_a_m : 0, z_a_m: null, natura: "", gamma_kN_m3: null, gamma_sat_kN_m3: null, note: "", caso_E: null });
   disegnaStrati(); controlla();
 }
 
@@ -438,6 +456,17 @@ disegnaTutto();
 // (N1)60,E = C_N · N60,E (bozza): un decimale, calcolo su valori non arrotondati; mai salvato né stampato.
 // Vista principale (specifica approvata il 10/12/2026): colonna «Avviso» con il motivo del «—» o gli avvisi di C_N e di Dr;
 // passaggi N_SPT,eq, N60,E, C_N nel dettaglio (suggerimento della cella); una sola dichiarazione per le tre voci.
+// Colonna «Avviso» compatta (v0.4.2): etichette brevi con il numero di avvisi; testo completo nel suggerimento e
+// nell'elenco che si apre cliccando o con la tastiera (details/summary). data-completo conserva il testo intero della riga.
+function riempiAvviso(td, testo) {
+  td.dataset.completo = testo; td.title = "";
+  const { completi, brevi } = avvisiRiga(testo);
+  if (!completi.length) { td.replaceChildren(); return; }
+  td.title = completi.join("\n");
+  td.replaceChildren(el("details", { class: "avv-det" },
+    el("summary", {}, el("span", { class: "n", "aria-label": `${completi.length} ${completi.length === 1 ? "avviso" : "avvisi"}` }, String(completi.length)), " ", brevi.join(" · ")),
+    el("ul", {}, ...completi.map((c) => el("li", {}, c)))));
+}
 function aggiornaColonnaN160e(r) {
   document.querySelectorAll("#letture tbody tr").forEach((tr, i) => {
     const td = tr.querySelector("td.n160e"); if (!td) return;
@@ -445,7 +474,7 @@ function aggiornaColonnaN160e(r) {
     const x = r?.righe[i], v = x?.valore ?? null;
     td.textContent = v === null ? "—" : virgola(v, 1);
     td.title = x ? x.dettaglio : "dati con errori";
-    av.textContent = x ? x.avviso : "dati con errori";
+    riempiAvviso(av, x ? [x.avviso, x.avvisoKM].filter(Boolean).join(" · ") : "dati con errori");
     td.classList.toggle("non-calcolata", v === null);
     td.classList.toggle("cn-avviso", !!x?.avvisoCN);
     const tdr = tr.querySelector("td.dr"); // Dr in %, un decimale, calcolo sul rapporto non arrotondato; avviso non bloccante
@@ -454,6 +483,14 @@ function aggiornaColonnaN160e(r) {
       tdr.textContent = d === null ? "—" : virgola(100 * d, 1);
       tdr.classList.toggle("non-calcolata", d === null);
       tdr.classList.toggle("dr-avviso", !!x?.avvisoDr);
+    }
+    // φ′ (°), c_u (kPa), E′ (MPa): un decimale, calcolo su N60,E non arrotondato; senza valore «—»
+    for (const [cls, k] of [["phi", "phi"], ["cu", "cu"], ["e", "e"]]) {
+      const c = tr.querySelector(`td.${cls}`); if (!c) continue;
+      const v = x?.[k] ?? null;
+      c.textContent = v === null ? "—" : virgola(v, 1);
+      c.classList.toggle("non-calcolata", v === null);
+      if (k === "e") c.title = !x ? "dati con errori" : v === null ? (x.eMotivo ?? "") : "E′ = k·pa·N60,E (Kulhawy & Mayne 1990, eq. 5-26a–c, pp. 5-17 e 5-18)";
     }
   });
   const vis = colonnePrincipali(p).some((c) => c.id === "N1_60_E");
