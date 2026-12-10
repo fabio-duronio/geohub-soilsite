@@ -117,10 +117,11 @@ function disegnaLetture() {
   const colTens = colonneVisibili(p).filter((c) => COLONNE_TENSIONI.includes(c.id));
   // vista principale (v0.4, specifica approvata il 10/12/2026): C_N, N_SPT,eq e N60,E solo nel dettaglio di (N1)60,E
   const conN160e = colonnePrincipali(p).some((c) => c.id === "N1_60_E");
+  const conDr = conN160e && colonnePrincipali(p).some((c) => c.id === "I_D"); // Dr in bozza (v0.4, 10/12/2026)
   const t = el("table", {}, el("thead", {}, el("tr", {}, ...cols.map((c) => el("th", {}, intest[c.id])), el("th", {}, "Stato"), el("th", {}, "Strato"),
     ...colTens.map((c) => el("th", { class: "num" }, c.etichetta)),
     ...(conRpd ? [el("th", { class: "num" }, "R_pd (MPa) – bozza")] : []),
-    ...(conN160e ? [el("th", { class: "num" }, "(N1)60,E (bozza)"), el("th", {}, "Avviso")] : []), el("th", {}, ""))));
+    ...(conN160e ? [el("th", { class: "num" }, "(N1)60,E (bozza)"), ...(conDr ? [el("th", { class: "num" }, "Dr (%, bozza)")] : []), el("th", {}, "Avviso")] : []), el("th", {}, ""))));
   const tb = el("tbody");
   const ass = assegnaLetture(p).righe;
   p.letture.forEach((r, i) => {
@@ -141,7 +142,8 @@ function disegnaLetture() {
     tb.append(el("tr", {}, ...cols.map((c) => cella(c.id === "z" ? "z_m" : c.id, c.id !== "z")), el("td", {}, st), cellaStrato(r, ass[i]),
       ...colTens.map((c) => el("td", { class: "tens num", "data-k": c.id })), // riempite da controlla()
       ...(conRpd ? [el("td", { class: "rpd" })] : []), // R_pd riempita da controlla()
-      ...(conN160e ? [el("td", { class: "n160e num" }), el("td", { class: "avviso-n160e" })] : []), el("td", {}, del))); // (N1)60,E e Avviso riempiti da controlla()
+      ...(conN160e ? [el("td", { class: "n160e num" }), ...(conDr ? [el("td", { class: "dr num", title: "Dr = √[(N1)60,E / 60] (Skempton 1986, p. 446)" })] : []),
+        el("td", { class: "avviso-n160e" })] : []), el("td", {}, del))); // (N1)60,E, Dr e Avviso riempiti da controlla()
   });
   t.append(tb); $("letture").replaceChildren(t);
 }
@@ -433,7 +435,7 @@ window.__soilsite = { get prova() { return p; }, get grafico() { return grafico;
 disegnaTutto();
 
 // (N1)60,E = C_N · N60,E (bozza): un decimale, calcolo su valori non arrotondati; mai salvato né stampato.
-// Vista principale (specifica approvata il 10/12/2026): colonna «Avviso» con il motivo del «—» o l'avviso di C_N;
+// Vista principale (specifica approvata il 10/12/2026): colonna «Avviso» con il motivo del «—» o gli avvisi di C_N e di Dr;
 // passaggi N_SPT,eq, N60,E, C_N nel dettaglio (suggerimento della cella); una sola dichiarazione per le tre voci.
 function aggiornaColonnaN160e(r) {
   document.querySelectorAll("#letture tbody tr").forEach((tr, i) => {
@@ -445,6 +447,13 @@ function aggiornaColonnaN160e(r) {
     av.textContent = x ? x.avviso : "dati con errori";
     td.classList.toggle("non-calcolata", v === null);
     td.classList.toggle("cn-avviso", !!x?.avvisoCN);
+    const tdr = tr.querySelector("td.dr"); // Dr in %, un decimale, calcolo sul rapporto non arrotondato; avviso non bloccante
+    if (tdr) {
+      const d = x?.dr ?? null;
+      tdr.textContent = d === null ? "—" : virgola(100 * d, 1);
+      tdr.classList.toggle("non-calcolata", d === null);
+      tdr.classList.toggle("dr-avviso", !!x?.avvisoDr);
+    }
   });
   const vis = colonnePrincipali(p).some((c) => c.id === "N1_60_E");
   $("bozze-dichiarazione").hidden = !vis;

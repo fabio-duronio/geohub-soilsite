@@ -44,7 +44,8 @@ ok(fa.includes("non è (N1)60") && fa.includes("C_B, C_S, C_R"), "README: (N1)60
 
 // 4. Voci del catalogo: bozza calcolabile → nominata come bozza in «Cosa fa»; disabilitate → in «Cosa non fa»
 const nomi = { R_pd: "R_pd", beta: "β", N_SPT_eq: "N_SPT,eq", C_N: "C_N", N60_E: "N60,E", N1_60_E: "(N1)60,E" };
-const bozze = Object.entries(CATALOGO).filter(([, v]) => v.stato_fonte === "bozza" && v.stato_uso === "calcolabile").map(([id]) => id);
+// voci della 0.3.0 pubblicata; le voci in bozza della v0.4 in corso (I_D) entrano nel README alla chiusura della v0.4.0
+const bozze = Object.entries(CATALOGO).filter(([id, v]) => v.stato_fonte === "bozza" && v.stato_uso === "calcolabile" && id !== "I_D").map(([id]) => id);
 ok(JSON.stringify(bozze.sort()) === JSON.stringify(Object.keys(nomi).sort()), "voci in bozza calcolabili: " + bozze);
 for (const id of bozze) {
   const riga = fa.split("\n").find((r) => r.startsWith("- ") && r.includes(nomi[id]));
@@ -57,7 +58,9 @@ ok(nonFa.includes("NTC 2018, §6.2.2"), "README: nessun valore caratteristico (N
 
 // 5. Decisioni bloccate
 ok(CATALOGO.R_pd.stato_fonte === "bozza" && CATALOGO.R_pd.inclusione_documenti_ufficiali === "no", "R_pd in bozza, esclusa dai documenti ufficiali");
-for (const id of ["N60", "N1_60", "I_D", "phi", "S_u", "moduli"]) ok(CATALOGO[id].stato_uso === "disabilitata", `${id} disabilitata`);
+for (const id of ["N60", "N1_60", "phi", "S_u", "moduli"]) ok(CATALOGO[id].stato_uso === "disabilitata", `${id} disabilitata`);
+// v0.4 in corso: Dr (I_D) in bozza dal 10/12/2026 (claude/soilsite-dr-specifica.md); README e CHANGELOG si aggiornano alla chiusura della v0.4.0
+ok(CATALOGO.I_D.stato_fonte === "bozza" && CATALOGO.I_D.stato_uso === "calcolabile", "I_D in bozza (v0.4)");
 for (const id of ["C_N", "N60_E", "N1_60_E"]) ok(CATALOGO[id].inclusione_documenti_ufficiali === "no", `${id} esclusa dai documenti ufficiali`);
 
 console.log(`ok chiusura v0.3.0: ${n} controlli`);

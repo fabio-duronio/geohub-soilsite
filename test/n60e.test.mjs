@@ -83,7 +83,7 @@ assert.equal(v.stato_fonte, "bozza"); assert.ok(calcolabile("N60_E"));
 assert.equal(v.inclusione_documenti_ufficiali, "no"); assert.equal(v.derivazioni_automatiche, "nessuna");
 assert.equal(v.avvertenza_obbligatoria, "si"); assert.equal(v.visibilita, "interfaccia_e_test_interni");
 assert.ok(v.fonte.includes("Skempton 1986") && v.fonte.includes("eq. (8)")); assert.equal(v.unita, "colpi");
-for (const id of ["N60", "N1_60", "I_D", "phi", "S_u", "moduli"]) assert.ok(!calcolabile(id), id);
+for (const id of ["N60", "N1_60", "phi", "S_u", "moduli"]) assert.ok(!calcolabile(id), id);
 p = prova(ER(75), [L(0.2, 10)]);
 const cols = colonneVisibili(p), ids = cols.map((c) => c.id);
 assert.equal(ids.indexOf("N60_E"), ids.indexOf("N_SPT_eq") + 1, "N60,E dopo N_SPT,eq: " + ids);
