@@ -70,7 +70,7 @@ assert.equal(v.stato_fonte, "bozza"); assert.ok(calcolabile("N_SPT_eq"));
 assert.equal(v.inclusione_documenti_ufficiali, "no"); assert.equal(v.derivazioni_automatiche, "nessuna");
 assert.equal(v.visibilita, "interfaccia_e_test_interni"); assert.equal(v.avvertenza_obbligatoria, "si");
 assert.ok(v.fonte.includes("E.3") && v.fonte.includes("AGI 1977"));
-for (const id of ["N60", "N1_60", "phi", "S_u", "moduli"]) assert.ok(!calcolabile(id), id);
+for (const id of ["N60", "N1_60", "moduli"]) assert.ok(!calcolabile(id), id);
 p = prova(DPSH_B, [L(0.2, 10), L(0.4, null, "rifiuto")]);
 assert.ok(colonneVisibili(p).some((c) => c.id === "N_SPT_eq"));
 assert.ok(!colonneVisibili(p).some((c) => ["N60", "N1_60", "beta"].includes(c.id)));

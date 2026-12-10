@@ -39,7 +39,9 @@ const intest = await page.$$eval("#letture thead th", (th) => th.map((x) => x.te
 ok(!intest.includes("N60,E (bozza)") && intest.includes("(N1)60,E (bozza)"), "intestazione: " + intest);
 ok(intestazioniN60NonAmmesse(intest).length === 0, "intestazioni N60 non ammesse: " + intestazioniN60NonAmmesse(intest));
 const dettagli = () => page.$$eval("#letture tbody td.n160e", (td) => td.map((x) => x.title));
-const avvisiCol = () => page.$$eval("#letture tbody td.avviso-n160e", (td) => td.map((x) => x.textContent));
+// dalla v0.4.2 la colonna Avviso contiene in coda anche gli avvisi di φ′, c_u ed E′: qui non si controllano
+const senzaKM = (x) => x.split(" · ").filter((a) => !/^(φ′|c_u|E′)[: ]/.test(a)).join(" · ");
+const avvisiCol = () => page.$$eval("#letture tbody td.avviso-n160e", (td) => td.map((x) => x.dataset.completo)).then((v) => v.map(senzaKM));
 const celle = async () => (await dettagli()).map((d) => passo(d, "N60,E"));
 const titoli = async () => (await avvisiCol()).map((x) => x.replace(/^N60,E non calcolato: /, ""));
 

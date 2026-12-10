@@ -3,8 +3,8 @@
 body{margin:0;font:15px/1.45 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
 header{padding:18px 24px;background:var(--acc);color:#fff}
 h1{margin:0;font-size:22px}.sotto{margin:2px 0 10px;opacity:.85;font-size:13px}
-main{max-width:1000px;margin:18px auto;padding:0 16px;display:grid;gap:14px}
-section{background:var(--card);border:1px solid var(--lin);border-radius:8px;padding:14px 16px}
+main{max-width:1240px;margin:18px auto;padding:0 16px;display:grid;gap:14px}
+section{min-width:0;background:var(--card);border:1px solid var(--lin);border-radius:8px;padding:14px 16px}
 h2{margin:0 0 10px;font-size:16px;color:var(--acc)}
 .griglia{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 14px}
 label{display:grid;gap:3px;font-size:12.5px;color:var(--mut)}
@@ -48,8 +48,16 @@ table.stat{margin-top:12px}table.stat td{padding:5px 6px;font-size:14px}
 td.rpd{font-size:13.5px;text-align:right;white-space:nowrap}td.rpd .valore{display:block}td.rpd .tratto{white-space:normal;max-width:220px;margin-left:auto}
 td.rpd.non-calcolata .valore{color:var(--mut)}
 td.tens{text-align:right;white-space:nowrap;font-size:13.5px}td.tens.non-calcolata{color:var(--mut)}
-td.n160e.non-calcolata,td.dr.non-calcolata{color:var(--mut)}td.n160e.cn-avviso,td.dr.dr-avviso{color:var(--warn)}
-td.avviso-n160e{font-size:12.5px;color:var(--mut);max-width:260px}
+td.n160e.non-calcolata,td.dr.non-calcolata,td.km.non-calcolata{color:var(--mut)}td.n160e.cn-avviso,td.dr.dr-avviso{color:var(--warn)}
+td.avviso-n160e{font-size:12.5px;color:var(--mut);max-width:230px}
+/* tabella delle letture compatta (v0.4.2): scorrimento orizzontale, intestazioni su due righe, avvisi sintetici */
+#letture{overflow-x:auto}#letture th{vertical-align:bottom}#letture th.num{white-space:nowrap}#letture th .u{display:block;font-weight:400;font-size:11px}
+#letture td.n160e,#letture td.dr,#letture td.km{white-space:nowrap;font-size:13.5px}
+#letture td select{min-width:7.5em}#letture td.rpd.non-calcolata .tratto{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:9em}
+.avv-det summary{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;color:var(--warn);list-style:none}
+.avv-det summary::-webkit-details-marker{display:none}.avv-det summary:focus-visible{outline:2px solid #9cc9b3}
+.avv-det summary .n{display:inline-block;min-width:1.5em;padding:0 4px;border:1px solid var(--warn);border-radius:8px;background:#fbf5e6;text-align:center;font-size:11px}
+.avv-det[open] summary{white-space:normal}.avv-det ul{margin:4px 0 2px;padding-left:16px;color:var(--ink);white-space:normal}
 .dichiarazioni{margin:0 0 10px;border-style:solid;border-color:var(--warn);background:#fbf8ef;font-size:13px}
 .dichiarazioni p{margin:0 0 6px;font-weight:600}.dichiarazioni ul{margin:0;padding-left:18px;color:var(--ink)}
 footer{max-width:1000px;margin:0 auto 24px;padding:0 16px;color:var(--mut);font-size:12.5px}

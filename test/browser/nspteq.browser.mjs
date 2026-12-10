@@ -40,7 +40,9 @@ const intest = await page.$$eval("#letture thead th", (th) => th.map((x) => x.te
 ok(!intest.some((h) => h.startsWith("N_SPT,eq")) && intest.includes("(N1)60,E (bozza)"), "intestazione: " + intest);
 ok(intestazioniN60NonAmmesse(intest).length === 0 && !intest.some((h) => /β/.test(h)), "nessuna colonna N60/(N1)60 non ammessa né β: " + intest);
 const dettagli = () => page.$$eval("#letture tbody td.n160e", (td) => td.map((x) => x.title));
-const avvisiCol = () => page.$$eval("#letture tbody td.avviso-n160e", (td) => td.map((x) => x.textContent));
+// dalla v0.4.2 la colonna Avviso contiene in coda anche gli avvisi di φ′, c_u ed E′: qui non si controllano
+const senzaKM = (x) => x.split(" · ").filter((a) => !/^(φ′|c_u|E′)[: ]/.test(a)).join(" · ");
+const avvisiCol = () => page.$$eval("#letture tbody td.avviso-n160e", (td) => td.map((x) => x.dataset.completo)).then((v) => v.map(senzaKM));
 const celle = async () => (await dettagli()).map((d) => passo(d, "N_SPT,eq"));
 const titoli = async () => (await avvisiCol());
 let C = await celle();
@@ -49,7 +51,7 @@ const T = await titoli();
 ok(T[0].includes("preforo") && T[3].includes("rifiuto") && T[4].includes("mancante"), "motivi: " + JSON.stringify(T));
 // dichiarazione unica sotto le letture
 const d = await page.textContent("#bozze-dichiarazione");
-ok(d.includes("EN ISO 22476-2, Allegato E, eq. E.3, con la convenzione C1 sulle masse") && d.includes("(N1)60,E e Dr derivano da una prova DP convertita in SPT e non sono valori misurati"), "dichiarazione unica: " + d);
+ok(d.includes("EN ISO 22476-2, Allegato E, eq. E.3, con la convenzione C1 sulle masse") && d.includes("(N1)60,E, Dr, φ′, c_u ed E′ derivano da una prova DP convertita in SPT e non sono valori misurati"), "dichiarazione unica: " + d);
 ok(!(await page.$("#nspteq-dichiarazione")), "nessuna dicitura separata di N_SPT,eq");
 // la dicitura di β resta quella approvata
 ok((await page.textContent("#beta")).includes("non deve essere utilizzato come N_SPT,eq"), "dicitura di β invariata");
