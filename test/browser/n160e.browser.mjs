@@ -40,7 +40,9 @@ await page.evaluate(() => {
 });
 const intest = await page.$$eval("#letture thead th", (th) => th.map((x) => x.textContent));
 // vista principale (v0.4, specifica approvata il 10/12/2026): σ′v0, (N1)60,E (bozza), Avviso; C_N, N_SPT,eq, N60,E nel dettaglio
-ok(intest.includes("(N1)60,E (bozza)") && intest.indexOf("Avviso") === intest.indexOf("(N1)60,E (bozza)") + 1, "(N1)60,E seguito da Avviso: " + intest);
+// dal 10/12/2026 tra (N1)60,E e Avviso c'è la colonna di Dr (claude/soilsite-dr-specifica.md)
+ok(intest.includes("(N1)60,E (bozza)") && intest.indexOf("Avviso") === intest.indexOf("(N1)60,E (bozza)") + 2
+  && intest[intest.indexOf("(N1)60,E (bozza)") + 1] === "Dr (%, bozza)", "(N1)60,E, Dr, Avviso: " + intest);
 ok(intest.indexOf("σ′v0 (kPa)") >= 0 && intest.indexOf("σ′v0 (kPa)") < intest.indexOf("(N1)60,E (bozza)"), "σ′v0 prima di (N1)60,E: " + intest);
 for (const h of ["C_N (bozza)", "N60,E (bozza)", "N_SPT,eq (energia teorica, bozza)"]) ok(!intest.includes(h), `colonna «${h}» tolta: ` + intest);
 ok(intestazioniN60NonAmmesse(intest).length === 0, "intestazioni N60 non ammesse: " + intestazioniN60NonAmmesse(intest));
@@ -51,7 +53,9 @@ const evidenziate = () => page.$$eval("#letture tbody td.n160e", (td) => td.map(
 let C = await celle(), D = await dettagli(), A = await avvisiCol();
 ok(JSON.stringify(C) === JSON.stringify(["25,7", "—", "21,4", "—", "15,1", "—", "9,6", "—", "—"]), "valori: " + JSON.stringify(C));
 ok(JSON.stringify(await evidenziate()) === JSON.stringify([false, false, false, false, false, false, true, false, false]), "evidenza: " + JSON.stringify(await evidenziate()));
-ok(A[0] === "" && A[6].includes("200 kPa"), "avviso di C_N nella colonna Avviso: " + JSON.stringify(A));
+// dal 10/12/2026 la colonna Avviso riporta anche l'avviso di Dr (claude/soilsite-dr-specifica.md): a 4 kPa quello di σ′v0
+ok(A[0] === "σ′v0 fuori da 49–245 kPa: estensione della correlazione (Skempton 1986, p. 446)" && A[2] === ""
+  && A[6].includes("200 kPa"), "avviso di C_N nella colonna Avviso: " + JSON.stringify(A));
 ok(A[1].startsWith("N60,E non calcolato: ") && A[1].includes("mancante"), "motivo da N60,E: " + A[1]);
 ok(A[8].startsWith("C_N non calcolato: ") && A[8].includes("300 kPa"), "motivo da C_N: " + A[8]);
 ok(D[0] === "N_SPT,eq 15,1 · N60,E 15,1 · C_N 1,700" && D[6] === "N_SPT,eq 15,1 · N60,E 15,1 · C_N 0,632", "dettaglio: " + JSON.stringify(D));

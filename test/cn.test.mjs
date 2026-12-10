@@ -74,7 +74,7 @@ assert.equal(v.stato_fonte, "bozza"); assert.ok(calcolabile("C_N"));
 assert.equal(v.inclusione_documenti_ufficiali, "no"); assert.equal(v.derivazioni_automatiche, "nessuna");
 assert.equal(v.avvertenza_obbligatoria, "si"); assert.equal(v.visibilita, "interfaccia_e_test_interni");
 assert.ok(v.fonte.includes("Youd & Idriss 2001") && v.fonte.includes("eq. 9"));
-for (const id of ["N60", "N1_60", "I_D", "phi", "S_u", "moduli"]) assert.ok(!calcolabile(id), id);
+for (const id of ["N60", "N1_60", "phi", "S_u", "moduli"]) assert.ok(!calcolabile(id), id);
 p = base(); p.letture = [L(5)];
 const ids = colonneVisibili(p).map((c) => c.id);
 assert.equal(ids.indexOf("C_N"), ids.indexOf("sigma_v0_eff") + 1, "C_N dopo σ′v0: " + ids);

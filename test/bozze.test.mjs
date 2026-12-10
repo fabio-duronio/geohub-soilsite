@@ -14,7 +14,8 @@ import * as nspteq from "../moduli/nspteq.js";
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
 
-// 1. Testo esatto della dichiarazione unica (testo di Fabio; «incluse» per accordo grammaticale)
+// 1. Testo esatto della dichiarazione unica (testo di Fabio; «incluse» per accordo grammaticale);
+//    frase su Dr aggiunta prima dell'ultima (specifica approvata il 10/12/2026, claude/soilsite-dr-specifica.md, §5)
 ok(DICHIARAZIONE_BOZZE ===
   "Valori in bozza — solo per diagnostica e confronto. " +
   "N_SPT,eq, N60,E e (N1)60,E derivano da una prova DP convertita in SPT e non sono valori SPT misurati. " +
@@ -23,6 +24,7 @@ ok(DICHIARAZIONE_BOZZE ===
   "(N1)60,E applica la normalizzazione di Youd & Idriss (2001), eq. (9), con C_N ≤ 1,7. " +
   "Non sono incluse correzioni per lunghezza delle aste, campionatore e diametro del foro. " +
   "L'applicazione dell'E_R del penetrometro DP a N_SPT,eq è un'ipotesi di progetto; la validità delle correlazioni SPT per la punta conica non è generalmente provata (AGI 1977, §8.2.1). " +
+  "Dr deriva da (N1)60,E con la relazione di Skempton (1986), (N1)60/Dr² = 60, correlazione media per sabbie naturali normalmente consolidate; fuori da 0,35–0,85 di Dr e da 49–245 kPa di σ′v0 il valore è un'estensione. " +
   "Non usare questi valori come N60 o (N1)60 in una relazione geotecnica.", "testo della dichiarazione unica");
 // le quattro dichiarazioni separate non esistono più
 ok(!("DICHIARAZIONE_CN" in cn) && !("DICHIARAZIONE_N60E" in n60e) && !("DICHIARAZIONE_N160E" in n160e)
@@ -47,15 +49,24 @@ const vis = colonneVisibili(p).map((c) => c.id), pr = colonnePrincipali(p).map((
 for (const id of ["C_N", "N_SPT_eq", "N60_E", "N1_60_E", "sigma_v0_eff"]) ok(vis.includes(id), `${id} calcolabile`);
 for (const id of ["C_N", "N_SPT_eq", "N60_E"]) ok(!pr.includes(id), `${id} fuori dalla vista principale`);
 ok(pr.includes("sigma_v0_eff") && pr.includes("N1_60_E") && pr.includes("R_pd"), "vista principale: σ′v0, (N1)60,E, R_pd");
+ok(pr.includes("I_D") && pr.indexOf("I_D") === pr.indexOf("N1_60_E") + 1, "vista principale: Dr dopo (N1)60,E");
 
 // 4. Righe della vista: valore, avviso (motivo o avviso di C_N), dettaglio con i passaggi
 const r = vistaN160e(p).righe;
 ok(r.length === 7, "una riga per lettura");
-ok(Math.abs(r[0].valore - 1.7 * n60eLetture(p).righe[0].valore) < 1e-12 && r[0].avviso === "" && !r[0].avvisoCN, "σ′v0 = 4 kPa: C_N = 1,7");
+const AV_SV = "σ′v0 fuori da 49–245 kPa: estensione della correlazione (Skempton 1986, p. 446)";
+ok(Math.abs(r[0].valore - 1.7 * n60eLetture(p).righe[0].valore) < 1e-12 && !r[0].avvisoCN, "σ′v0 = 4 kPa: C_N = 1,7");
+ok(Math.abs(r[0].dr - Math.sqrt(r[0].valore / 60)) <= 1e-15 && r[0].avviso === AV_SV, "σ′v0 = 4 kPa: Dr con avviso di σ′v0: " + r[0].avviso);
+ok(r[2].dr !== null && r[2].avviso === "", "σ′v0 = 50 kPa: Dr senza avviso");
 ok(r[0].dettaglio === "N_SPT,eq 15,1 · N60,E 15,1 · C_N 1,700", "dettaglio: " + r[0].dettaglio);
-ok(r[1].valore === null && r[1].avviso.startsWith("N60,E non calcolato: ") && r[1].avviso.includes("mancante"), "motivo: " + r[1].avviso);
+ok(r[1].valore === null && r[1].dr === null && r[1].avviso.startsWith("N60,E non calcolato: ") && r[1].avviso.includes("mancante"), "motivo: " + r[1].avviso);
 ok(r[1].dettaglio.startsWith("N_SPT,eq — · N60,E — · C_N "), "passaggi non calcolati con «—»: " + r[1].dettaglio);
-ok(r[4].valore !== null && r[4].avvisoCN && r[4].avviso.includes("200 kPa"), "σ′v0 = 250 kPa: avviso di C_N");
+ok(r[4].valore !== null && r[4].avvisoCN && r[4].avviso.startsWith("σ′v0 > 200 kPa") && r[4].avviso.endsWith(" · " + AV_SV), "σ′v0 = 250 kPa: avviso di C_N e di σ′v0");
+ok(r[6].dr === null, "σ′v0 = 350 kPa: nessun Dr");
+// Dr e C_N insieme: σ′v0 = 260 kPa (z = 13 m) → avviso di C_N · avviso di σ′v0
+const q = structuredClone(p); q.letture = [L(12.8, null, "mancante"), L(13.0, 10)];
+const rq = vistaN160e(q).righe[1];
+ok(rq.avviso === rq.avviso.split(" · ")[0] + " · " + AV_SV && rq.avviso.startsWith("σ′v0 > 200 kPa"), "due avvisi: " + rq.avviso);
 ok(r[6].valore === null && r[6].avviso.startsWith("C_N non calcolato: ") && r[6].avviso.includes("300 kPa")
   && r[6].dettaglio.endsWith("C_N —"), "σ′v0 = 350 kPa: nessun valore");
 ok(vistaN160e(nuovaProva()).righe.length === 0, "prova vuota");

@@ -48,7 +48,13 @@ export const CATALOGO = Object.freeze({
     unita: "colpi", inclusione_documenti_ufficiali: "no", derivazioni_automatiche: "nessuna",
     avvertenza_obbligatoria: "si", visibilita: "interfaccia_e_test_interni",
   }),
-  I_D: voce("I_D", "Densità relativa I_D", "in_verifica", "disabilitata"),
+  // Dr (v0.4, specifica approvata il 10/12/2026): √[(N1)60,E / 60]; correlazione SPT estesa alla DP per analogia,
+  // (N1)60,E come ingresso per convenzione di modello; fuori da 0,35–0,85 e da 50–250 kPa: avviso, valore calcolato.
+  I_D: voce("I_D", "Densità relativa Dr da (N1)60,E (Skempton 1986)", "bozza", "calcolabile", {
+    fonte: "Skempton 1986, Géotechnique 36(3), p. 444 e p. 446", unita: "%",
+    inclusione_documenti_ufficiali: "no", derivazioni_automatiche: "nessuna",
+    avvertenza_obbligatoria: "si", visibilita: "interfaccia_e_test_interni",
+  }),
   phi: voce("phi", "Angolo di attrito φ′", "in_verifica", "disabilitata"),
   S_u: voce("S_u", "Resistenza non drenata S_u", "in_verifica", "disabilitata"),
   moduli: voce("moduli", "Moduli di deformabilità", "in_verifica", "disabilitata"),

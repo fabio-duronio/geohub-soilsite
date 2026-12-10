@@ -43,7 +43,9 @@ const intest = await page.$$eval("#letture thead th", (th) => th.map((x) => x.te
 ok(!intest.includes("C_N (bozza)") && intest.includes("(N1)60,E (bozza)"), "intestazione: " + intest);
 ok(intestazioniN60NonAmmesse(intest).length === 0, "nessuna colonna N60/(N1)60 non ammessa: " + intest);
 const dettagli = () => page.$$eval("#letture tbody td.n160e", (td) => td.map((x) => x.title));
-const avvisiCol = () => page.$$eval("#letture tbody td.avviso-n160e", (td) => td.map((x) => x.textContent));
+// dal 10/12/2026 la colonna Avviso riporta anche gli avvisi di Dr (claude/soilsite-dr-specifica.md): qui si controlla solo C_N
+const senzaDr = (x) => x.split(" · ").filter((a) => !/^(Dr|σ′v0) fuori da .*\(Skempton 1986, p\. 446\)$/.test(a)).join(" · ");
+const avvisiCol = async () => (await page.$$eval("#letture tbody td.avviso-n160e", (td) => td.map((x) => x.textContent))).map(senzaDr);
 const celle = async () => (await dettagli()).map((d) => passo(d, "C_N"));
 let C = await celle();
 ok(JSON.stringify(C) === JSON.stringify(["1,700", "1,414", "1,000", "0,707", "0,632", "0,577", "—"]), "valori di C_N nel dettaglio: " + JSON.stringify(C));

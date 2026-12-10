@@ -2,9 +2,9 @@
 
 Prova penetrometrica dinamica (DP): inserimento e importazione delle letture, strati e falda, assegnazione delle letture agli strati, statistiche descrittive per strato, profilo N/profondità, tensioni verticali per lettura, normalizzazioni del numero di colpi in bozza e stampa A4 del rapporto di prova.
 
-**Stato: versione 0.3.0** (normalizzazioni DP in bozza: C_N, N60,E e (N1)60,E). Le modifiche sono descritte in CHANGELOG.md. I risultati vanno verificati dal professionista che usa l'app.
+**Stato: versione 0.4.0** (normalizzazioni DP in bozza: C_N, N60,E e (N1)60,E; prima correlazione in bozza: Dr). Le modifiche sono descritte in CHANGELOG.md. I risultati vanno verificati dal professionista che usa l'app.
 
-## Cosa fa la v0.3
+## Cosa fa la v0.4
 - Archivia il numero di colpi N così come registrato in campo, senza correzioni; preforo, rifiuto e letture mancanti sono segnalati ed esclusi dalle statistiche.
 - Assegna ogni lettura a uno strato in base al suo tratto (dalla profondità della riga precedente alla profondità della lettura); le letture a cavallo di un limite restano fuori dalle statistiche finché il geologo non sceglie.
 - Calcola per strato n, media, mediana, deviazione standard campionaria, minimo, massimo e istogramma di N.
@@ -15,10 +15,11 @@ Prova penetrometrica dinamica (DP): inserimento e importazione delle letture, st
 - R_pd (EN ISO 22476-2, Allegato E) è in stato **bozza**, in attesa della verifica sul testo integrale dell'Allegato E: compare solo nell'interfaccia, con avvertenza, ed è esclusa dalla stampa.
 - C_N = min((100/σ′v0)^0,5; 1,7) (Youd & Idriss 2001, p. 300, eq. 9) in stato **bozza**, con avviso oltre 200 kPa e nessun valore oltre 300 kPa; compare solo nell'interfaccia, è applicato solo a N60,E per (N1)60,E ed è escluso dalla stampa.
 - N60,E = N_SPT,eq · E_R / 60 (Skempton 1986, eq. 8) in stato **bozza**, con E_R del penetrometro dichiarato (obbligatorio, senza default, con origine e motivazione, salvato nel file); sola correzione energetica, correzioni per aste, campionatore e foro (Skempton 1986, Tab. 7) non applicate; compare solo nell'interfaccia ed è escluso dalla stampa.
-- (N1)60,E = C_N · N60,E (Skempton 1986, eq. 18) in stato **bozza**; non è (N1)60, perché le correzioni C_B, C_S, C_R (Skempton 1986, Tab. 7) non sono applicate; compare solo nell'interfaccia, non alimenta correlazioni ed è escluso dalla stampa.
+- (N1)60,E = C_N · N60,E (Skempton 1986, eq. 18) in stato **bozza**; non è (N1)60, perché le correzioni C_B, C_S, C_R (Skempton 1986, Tab. 7) non sono applicate; compare solo nell'interfaccia, non alimenta correlazioni salvo Dr ed è escluso dalla stampa.
+- Dr = √[(N1)60,E / 60] (Skempton 1986, p. 444 e p. 446; correlazione media per sabbie naturali normalmente consolidate) in stato **bozza**: correlazione SPT estesa alla DP per analogia, con (N1)60,E come ingresso per convenzione di modello; fuori da 0,35–0,85 di Dr e da 49–245 kPa di σ′v0 compare un avviso e il valore resta calcolato; solo nell'interfaccia, escluso dalla stampa.
 
 ## Cosa non fa
-Non propone valori caratteristici né di progetto (NTC 2018, §6.2.2; Circolare 7/2019, C6.2.2.3 e C6.2.2.4). Non calcola N60 completo, (N1)60 né correlazioni geotecniche (densità relativa, angolo di attrito, resistenza non drenata, moduli): le correlazioni sono previste nella v0.4. Le correzioni della Tab. 7 di Skempton (1986), N60 completo e (N1)60 si valuteranno solo in presenza di dati SPT reali. Non tratta prove CPT.
+Non propone valori caratteristici né di progetto (NTC 2018, §6.2.2; Circolare 7/2019, C6.2.2.3 e C6.2.2.4). Non calcola N60 completo, (N1)60, angolo di attrito, resistenza non drenata né moduli: queste correlazioni sono previste nella v0.4.1. Le correzioni della Tab. 7 di Skempton (1986), N60 completo e (N1)60 si valuteranno solo in presenza di dati SPT reali. Non tratta prove CPT.
 
 ## Dati
 L'app funziona nel browser, senza server: i dati restano sul dispositivo. Il file salvato (JSON) contiene solo i dati inseriti; i risultati si ricalcolano all'apertura. Il lavoro in corso è conservato anche nella memoria del browser e ripristinato alla riapertura della pagina, con un avviso; questa copia non sostituisce il file JSON, che resta il documento della prova. Chiudendo la pagina con modifiche non salvate su file, il browser chiede conferma.
