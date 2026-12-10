@@ -17,6 +17,7 @@ import json
 import math
 import os
 import random
+import re
 import shutil
 import subprocess
 import sys
@@ -29,6 +30,7 @@ GW = 9.81
 A_SPT = math.pi / 4 * 0.051 ** 2
 Q_SPT = 63.5 * 0.76 / (A_SPT * 0.30)  # g si elide nel rapporto
 STATI = ["valida"] * 6 + ["preforo", "rifiuto", "mancante"]
+NATURE = ["", "sabbia", "ghiaia sabbiosa", "sabbia limosa", "argilla", "torba", "limo argilloso"]
 
 
 def prova_casuale():
@@ -47,7 +49,8 @@ def prova_casuale():
     strati = []
     for i in range(len(limiti) - 1):
         g = random.choice([15, 17, 18.5, 19, 20, 22])
-        strati.append({"id": str(i + 1), "z_da_m": limiti[i], "z_a_m": limiti[i + 1], "natura": "",
+        strati.append({"id": str(i + 1), "z_da_m": limiti[i], "z_a_m": limiti[i + 1],
+                       "natura": random.choice(NATURE),
                        "gamma_kN_m3": g, "gamma_sat_kN_m3": g + random.choice([0, 0.5, 1, 2]), "note": ""})
     falda = {"quota_m": None, "non_rilevata": False, "note": ""}
     k = random.random()
@@ -131,12 +134,28 @@ AV_DR = "Dr fuori da 0,35–0,85: estensione della correlazione (Skempton 1986, 
 AV_SV = "σ′v0 fuori da 49–245 kPa: estensione della correlazione (Skempton 1986, p. 446)"
 AV_100 = "Dr > 100 %: oltre il limite fisico, estrapolazione oltre il campo di validità (Skempton 1986, p. 446)"
 AV_N0 = "N = 0: avanzamento senza colpi"
+AV_COE = ("strato con componente coesiva o organica (argilla, limo o torba): C_N, (N1)60,E e Dr "
+          "(Skempton 1986; Liao & Whitman 1986) valgono solo per sabbie")
+COESIVE = re.compile(r"^(lim(o|i|os[oaei])|argill(a|e|os[oaei])|torb(a|e|os[oaei]))$")
+
+
+def coesivo(p):
+    """Per lettura: strato coesivo/organico se il tratto [z riga precedente (o fondo preforo); z] sta in un solo strato."""
+    prefori = [r["z_m"] for r in p["letture"] if r["stato"] == "preforo"]
+    out, prec = [], None
+    for r in p["letture"]:
+        a = max([0.0] + prefori) if prec is None else prec
+        b, prec = r["z_m"], r["z_m"]
+        s = next((s for s in p["strati"] if s["z_da_m"] <= a + 1e-9 and b <= s["z_a_m"] + 1e-9), None)
+        out.append(bool(s) and r["stato"] == "valida" and b > a + 1e-9
+                   and any(COESIVE.match(w) for w in re.split("[^a-z]+", s["natura"].lower())))
+    return out
 
 
 def atteso(p):
     """Per lettura: [Dr | None, avvisi Dr (o None se Dr ai limiti), avviso sigma (o None se ai limiti), motivo presente]."""
     out = []
-    for r, n in zip(p["letture"], n60e(p)):
+    for r, n, co in zip(p["letture"], n60e(p), coesivo(p)):
         s = sigma_eff(p, r["z_m"])
         c, _ = cn(s)
         if n is None or c is None:
@@ -146,7 +165,7 @@ def atteso(p):
         fd = None if min(abs(d - 0.35), abs(d - 0.85)) < 1e-12 else (d < 0.35 or d > 0.85)
         fs = None if min(abs(s - 49), abs(s - 245)) < 1e-9 else (s < 49 or s > 245)
         f100 = None if abs(d - 1) < 1e-12 else d > 1
-        out.append([d, fd, fs, False, r["N"] == 0, f100])
+        out.append([d, fd, fs, False, r["N"] == 0, f100, co])
     return out
 
 
@@ -165,14 +184,14 @@ def confronta(prove, radice_moduli):
             if a[0] is None:
                 uguale = uguale and avviso is None and motivo
             else:
-                uguale = uguale and not motivo and set(parti) <= {AV_N0, AV_DR, AV_100, AV_SV}
+                uguale = uguale and not motivo and set(parti) <= {AV_N0, AV_DR, AV_100, AV_SV, AV_COE}
                 if a[5]:
                     uguale = uguale and AV_100 in parti and AV_DR not in parti
                 elif a[5] is False:
                     uguale = uguale and AV_100 not in parti and (a[1] is None or a[1] == (AV_DR in parti))
                 uguale = uguale and (a[2] is None or a[2] == (AV_SV in parti))
-                uguale = uguale and a[4] == (AV_N0 in parti)
-                uguale = uguale and (not parti or avviso == " · ".join(x for x in (AV_N0, AV_DR, AV_100, AV_SV) if x in parti))
+                uguale = uguale and a[4] == (AV_N0 in parti) and a[6] == (AV_COE in parti)
+                uguale = uguale and (not parti or avviso == " · ".join(x for x in (AV_N0, AV_DR, AV_100, AV_SV, AV_COE) if x in parti))
             if not uguale:
                 differenze.append((a, b))
     return differenze, calc
@@ -193,7 +212,8 @@ n_sv = sum(1 for x in tutti if x[1] and AV_SV in x[1])
 n_ok = sum(1 for x in tutti if x[0] is not None and x[1] is None)
 n_100 = sum(1 for x in tutti if x[1] and AV_100 in x[1])
 n_n0 = sum(1 for x in tutti if x[1] and AV_N0 in x[1])
-assert n_val and n_dr and n_sv and n_ok and n_100 and n_n0, (n_val, n_dr, n_sv, n_ok, n_100, n_n0)
+n_coe = sum(1 for x in tutti if x[1] and AV_COE in x[1])
+assert n_val and n_dr and n_sv and n_ok and n_100 and n_n0 and n_coe, (n_val, n_dr, n_sv, n_ok, n_100, n_n0, n_coe)
 print(f"ok verifica_dr.py: 3000 prove, {len(tutti)} letture ({n_val} con Dr, {n_ok} nel campo, {n_dr} con avviso di Dr, "
       f"{n_sv} con avviso di σ′v0) coincidenti")
 

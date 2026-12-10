@@ -10,6 +10,8 @@
 // A = 60 fisso; fuori campo il valore resta calcolato con avviso. Non si salva, non si stampa, non alimenta altre voci.
 import { n160eLetture } from "./n160e.js";
 import { tensioniLetture } from "./tensioni.js";
+import { assegnaLetture } from "../modello/strati.js";
+import { riconosciNatura } from "../modello/retini.js";
 
 export const A_DR = 60;
 export const DR_MIN = 0.35, DR_MAX = 0.85;
@@ -18,6 +20,11 @@ export const AVVISO_DR = "Dr fuori da 0,35–0,85: estensione della correlazione
 export const AVVISO_SV = "σ′v0 fuori da 49–245 kPa: estensione della correlazione (Skempton 1986, p. 446)";
 export const AVVISO_DR_100 = "Dr > 100 %: oltre il limite fisico, estrapolazione oltre il campo di validità (Skempton 1986, p. 446)";
 export const AVVISO_N0 = "N = 0: avanzamento senza colpi"; // stesso testo del motivo N0 di rpd.js
+export const AVVISO_COESIVO = "strato con componente coesiva o organica (argilla, limo o torba): C_N, (N1)60,E e Dr " +
+  "(Skempton 1986; Liao & Whitman 1986) valgono solo per sabbie";
+// Componenti coesive/organiche di riconosciNatura (modello/retini.js): limo, argilla, torba. Lo strato è quello di
+// assegnaLetture (assegnata o scelta); lettura a cavallo senza scelta: nessun avviso. Il valore non cambia.
+const COESIVE = ["L", "A", "T"];
 
 /** Dr (rapporto) da (N1)60,E e σ′v0 in kPa: { valore, avviso }; avviso = testi uniti da « · », null se nel campo.
  *  Dr > 1: avviso del limite fisico al posto di quello generico 0,35–0,85. */
@@ -31,11 +38,14 @@ export function calcolaDr(n1, s) {
 
 /** Dr per ogni lettura: { righe: [{ valore, avviso, motivo }] }. Senza (N1)60,E: «—» con il motivo, mai 0 inventato. */
 export function drLetture(p) {
-  const ten = tensioniLetture(p).righe;
+  const ten = tensioniLetture(p).righe, ass = assegnaLetture(p).righe;
   const righe = n160eLetture(p).righe.map((x, i) => {
     if (x.valore === null) return { valore: null, avviso: null, motivo: `(N1)60,E non calcolato: ${x.motivo}` };
     const d = calcolaDr(x.valore, ten[i].sigma_v0_eff);
-    if (p.letture[i]?.N === 0) d.avviso = [AVVISO_N0, d.avviso].filter(Boolean).join(" · ");
+    const strato = (p.strati ?? []).find((s) => s.id === ass[i]?.strato);
+    const coesivo = !!strato && riconosciNatura(strato.natura).componenti.some((c) => COESIVE.includes(c));
+    d.avviso = [p.letture[i]?.N === 0 ? AVVISO_N0 : null, d.avviso, coesivo ? AVVISO_COESIVO : null]
+      .filter(Boolean).join(" · ") || null;
     return { ...d, motivo: null };
   });
   return { righe };

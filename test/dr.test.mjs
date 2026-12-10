@@ -62,6 +62,22 @@ ok(r[1].valore > 1 && pct(r[1].valore) === "100,4" && r[1].avviso === AV_100, "D
 r = drLetture(base([L(0.2, 0)])).righe;
 ok(r[0].valore === 0 && r[0].avviso === AV_N0 + " · " + AV_DR + " · " + AV_SV, "N = 0: Dr = 0 con i tre avvisi: " + JSON.stringify(r[0]));
 ok(calcolaDr(60, 100).avviso === AV_DR && calcolaDr(60.1, 100).avviso === AV_100, "Dr = 1 generico, Dr > 1 limite fisico");
+// strato coesivo/organico (riconosciNatura: limo, argilla, torba): avviso in coda, valore invariato
+const AV_COE = "strato con componente coesiva o organica (argilla, limo o torba): C_N, (N1)60,E e Dr (Skempton 1986; Liao & Whitman 1986) valgono solo per sabbie";
+const conNatura = (natura) => { const q = base([L(4.8, null, "mancante"), L(5.0, 10)]); q.strati[0].natura = natura; return drLetture(q).righe[1]; };
+const sab = conNatura("sabbia");
+for (const nat of ["sabbia limosa", "Argilla", "torba", "limo argilloso"]) {
+  const x = conNatura(nat);
+  ok(x.valore === sab.valore && x.avviso === AV_COE, `«${nat}»: ` + JSON.stringify(x));
+}
+for (const nat of ["sabbia", "ghiaia sabbiosa", ""]) ok(conNatura(nat).avviso === null, `«${nat}» senza avviso`);
+p = base([L(0.2, 0)]); p.strati[0].natura = "argilla";
+ok(drLetture(p).righe[0].avviso === AV_N0 + " · " + AV_DR + " · " + AV_SV + " · " + AV_COE, "ordine degli avvisi con strato coesivo");
+p = base([L(4.8, null, "mancante"), L(5.0, 10)]);
+p.strati = [{ ...p.strati[0], z_a_m: 4.9 }, { ...p.strati[0], id: "2", z_da_m: 4.9, natura: "argilla" }];
+ok(drLetture(p).righe[1].avviso === null, "lettura a cavallo senza scelta: nessun avviso");
+p.letture[1].assegnazione = "2";
+ok(drLetture(p).righe[1].avviso === AV_COE, "lettura a cavallo con scelta dello strato argilloso");
 // funzione pura: limiti inclusi
 ok(calcolaDr(0.35 ** 2 * 60, 100).avviso === null && calcolaDr(0.85 ** 2 * 60, 100).avviso === null, "limiti di Dr inclusi");
 ok(calcolaDr(15, 49).avviso === null && calcolaDr(15, 245).avviso === null, "limiti di σ′v0 inclusi");
