@@ -7,6 +7,7 @@ import { createServer } from "node:http";
 import { join, normalize, extname, resolve } from "node:path";
 import { chromium } from "playwright-core";
 import { intestazioniN60NonAmmesse } from "../supporto/intestazioni.mjs";
+import { passo } from "../supporto/vista.mjs";
 
 const radice = resolve(process.argv[2] ?? "."), exe = process.argv[3] ?? "/usr/bin/google-chrome";
 const TIPI = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
@@ -34,11 +35,13 @@ await page.evaluate(() => {
   window.__soilsite.imposta(p);
 });
 const intest = await page.$$eval("#letture thead th", (th) => th.map((x) => x.textContent));
-ok(intest.includes("N60,E (bozza)"), "intestazione: " + intest);
-ok(intest.indexOf("N60,E (bozza)") === intest.indexOf("N_SPT,eq (energia teorica, bozza)") + 1, "N60,E dopo N_SPT,eq: " + intest);
+// v0.4 (10/12/2026): N60,E non è più una colonna della vista principale; compare nel dettaglio di (N1)60,E
+ok(!intest.includes("N60,E (bozza)") && intest.includes("(N1)60,E (bozza)"), "intestazione: " + intest);
 ok(intestazioniN60NonAmmesse(intest).length === 0, "intestazioni N60 non ammesse: " + intestazioniN60NonAmmesse(intest));
-const celle = () => page.$$eval("#letture tbody td.n60e", (td) => td.map((x) => x.textContent));
-const titoli = () => page.$$eval("#letture tbody td.n60e", (td) => td.map((x) => x.title));
+const dettagli = () => page.$$eval("#letture tbody td.n160e", (td) => td.map((x) => x.title));
+const avvisiCol = () => page.$$eval("#letture tbody td.avviso-n160e", (td) => td.map((x) => x.textContent));
+const celle = async () => (await dettagli()).map((d) => passo(d, "N60,E"));
+const titoli = async () => (await avvisiCol()).map((x) => x.replace(/^N60,E non calcolato: /, ""));
 
 // senza E_R: «—» con motivo, mai 0
 let C = await celle(), T = await titoli();
@@ -69,9 +72,10 @@ ok(err.includes("E_R non valido"), "errore E_R > 100: " + err);
 C = await celle(); ok(C.every((x) => x === "—"), "nessun valore con E_R non valido: " + JSON.stringify(C));
 await campoER.fill("75");
 
-const d = await page.textContent("#n60e-dichiarazione");
-ok(await page.isVisible("#n60e-dichiarazione") && d.includes("N60,E in bozza") && d.includes("Skempton 1986, eq. 8")
-  && d.includes("Solo correzione energetica") && d.includes("ipotesi di progetto"), "dichiarazione: " + d);
+const d = await page.textContent("#bozze-dichiarazione");
+ok(await page.isVisible("#bozze-dichiarazione") && d.includes("sola correzione energetica di Skempton (1986), eq. (8)")
+  && d.includes("Non sono incluse correzioni per lunghezza delle aste, campionatore e diametro del foro"), "dichiarazione unica: " + d);
+ok(!(await page.$("#n60e-dichiarazione")), "nessuna dichiarazione separata di N60,E");
 
 if (process.env.SCREENSHOT) await page.locator("#s-letture").screenshot({ path: process.env.SCREENSHOT });
 

@@ -1,0 +1,68 @@
+// Dichiarazione unica e vista principale delle voci in bozza (v0.4, prima PR; specifica approvata il 10/12/2026,
+// claude/soilsite-v04-vista-bozze-specifica.md). Nessuna formula cambia: contratto di presentazione.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { DICHIARAZIONE_BOZZE, vistaN160e } from "../moduli/bozze.js";
+import { colonneVisibili, colonnePrincipali } from "../modello/colonne.js";
+import { nuovaProva } from "../modello/prova.js";
+import * as cn from "../moduli/cn.js";
+import * as n60e from "../moduli/n60e.js";
+import { n60eLetture } from "../moduli/n60e.js";
+import * as n160e from "../moduli/n160e.js";
+import * as nspteq from "../moduli/nspteq.js";
+
+let n = 0;
+const ok = (c, m) => { assert.ok(c, m); n++; };
+
+// 1. Testo esatto della dichiarazione unica (testo di Fabio; «incluse» per accordo grammaticale)
+ok(DICHIARAZIONE_BOZZE ===
+  "Valori in bozza — solo per diagnostica e confronto. " +
+  "N_SPT,eq, N60,E e (N1)60,E derivano da una prova DP convertita in SPT e non sono valori SPT misurati. " +
+  "N_SPT,eq applica la relazione energetica della EN ISO 22476-2, Allegato E, eq. E.3, con la convenzione C1 sulle masse. " +
+  "N60,E applica la sola correzione energetica di Skempton (1986), eq. (8). " +
+  "(N1)60,E applica la normalizzazione di Youd & Idriss (2001), eq. (9), con C_N ≤ 1,7. " +
+  "Non sono incluse correzioni per lunghezza delle aste, campionatore e diametro del foro. " +
+  "L'applicazione dell'E_R del penetrometro DP a N_SPT,eq è un'ipotesi di progetto; la validità delle correlazioni SPT per la punta conica non è generalmente provata (AGI 1977, §8.2.1). " +
+  "Non usare questi valori come N60 o (N1)60 in una relazione geotecnica.", "testo della dichiarazione unica");
+// le quattro dichiarazioni separate non esistono più
+ok(!("DICHIARAZIONE_CN" in cn) && !("DICHIARAZIONE_N60E" in n60e) && !("DICHIARAZIONE_N160E" in n160e)
+  && !("DICITURA_NSPT_EQ" in nspteq) && !("RIFERIMENTI_NSPT_EQ" in nspteq), "vecchie dichiarazioni rimosse");
+const html = readFileSync("index.html", "utf8");
+ok(html.includes('id="bozze-dichiarazione"'), "index.html: paragrafo della dichiarazione unica");
+for (const id of ["cn-dichiarazione", "nspteq-dichiarazione", "n60e-dichiarazione", "n160e-dichiarazione"])
+  ok(!html.includes(`id="${id}"`), `index.html senza #${id}`);
+
+// 2. Prova di esempio: DPSH-B (β = 1,512), E_R 60 % (N60,E = 15,12), γ = 20 kN/m³, falda non rilevata
+const L = (z, N, stato = "valida") => ({ z_m: z, N: stato === "valida" ? N : null, Nr: stato === "valida" ? 0 : null, stato });
+const p = nuovaProva();
+Object.assign(p.strumento, { m_maglio_kg: 63.5, h_caduta_m: 0.75, A_punta_m2: 0.002, passo_m: 0.2,
+  E_R_percento: 60, E_R_origine: "misurato", E_R_motivazione: "certificato di taratura n. 1" });
+p.strati = [{ id: "1", z_da_m: 0, z_a_m: 25, natura: "sabbia", gamma_kN_m3: 20, gamma_sat_kN_m3: 20, note: "" }];
+p.falda.non_rilevata = true;
+p.letture = [L(0.2, 10), L(2.3, null, "mancante"), L(2.5, 10), L(12.3, null, "mancante"), L(12.5, 10),
+  L(17.3, null, "mancante"), L(17.5, 10)];
+
+// 3. Colonne: le tre voci restano calcolabili, ma non sono nella vista principale
+const vis = colonneVisibili(p).map((c) => c.id), pr = colonnePrincipali(p).map((c) => c.id);
+for (const id of ["C_N", "N_SPT_eq", "N60_E", "N1_60_E", "sigma_v0_eff"]) ok(vis.includes(id), `${id} calcolabile`);
+for (const id of ["C_N", "N_SPT_eq", "N60_E"]) ok(!pr.includes(id), `${id} fuori dalla vista principale`);
+ok(pr.includes("sigma_v0_eff") && pr.includes("N1_60_E") && pr.includes("R_pd"), "vista principale: σ′v0, (N1)60,E, R_pd");
+
+// 4. Righe della vista: valore, avviso (motivo o avviso di C_N), dettaglio con i passaggi
+const r = vistaN160e(p).righe;
+ok(r.length === 7, "una riga per lettura");
+ok(Math.abs(r[0].valore - 1.7 * n60eLetture(p).righe[0].valore) < 1e-12 && r[0].avviso === "" && !r[0].avvisoCN, "σ′v0 = 4 kPa: C_N = 1,7");
+ok(r[0].dettaglio === "N_SPT,eq 15,1 · N60,E 15,1 · C_N 1,700", "dettaglio: " + r[0].dettaglio);
+ok(r[1].valore === null && r[1].avviso.startsWith("N60,E non calcolato: ") && r[1].avviso.includes("mancante"), "motivo: " + r[1].avviso);
+ok(r[1].dettaglio.startsWith("N_SPT,eq — · N60,E — · C_N "), "passaggi non calcolati con «—»: " + r[1].dettaglio);
+ok(r[4].valore !== null && r[4].avvisoCN && r[4].avviso.includes("200 kPa"), "σ′v0 = 250 kPa: avviso di C_N");
+ok(r[6].valore === null && r[6].avviso.startsWith("C_N non calcolato: ") && r[6].avviso.includes("300 kPa")
+  && r[6].dettaglio.endsWith("C_N —"), "σ′v0 = 350 kPa: nessun valore");
+ok(vistaN160e(nuovaProva()).righe.length === 0, "prova vuota");
+
+// 5. README e CHANGELOG: la Tab. 7 non è un impegno della v0.4, solo con dati SPT reali
+const rd = readFileSync("README.md", "utf8"), ch = readFileSync("CHANGELOG.md", "utf8");
+ok(!/v0\.4, insieme alle correzioni della Tab\. 7/.test(rd) && /Tab\. 7[^\n]*dati SPT reali/.test(rd), "README: Tab. 7 solo con dati SPT reali");
+ok(!/Rinviati alla v0\.4\*\*: correzioni della Tab\. 7/.test(ch) && /Tab\. 7[^\n]*dati SPT reali/.test(ch), "CHANGELOG: Tab. 7 solo con dati SPT reali");
+
+console.log("ok bozze:", n, "controlli");

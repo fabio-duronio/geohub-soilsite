@@ -3,7 +3,7 @@
 // C_N = min((p_a/σ′v0)^0,5; 1,7), p_a = 100 kPa; avviso per 200 < σ′v0 ≤ 300 kPa; nessun valore oltre 300 kPa.
 // Casi numerici interni, dichiarati tali: controllano il codice, non convalidano la formula.
 import assert from "node:assert/strict";
-import { calcolaCN, cnLetture, DICHIARAZIONE_CN, CN_MAX, PA_KPA, SOGLIA_AVVISO_KPA, SOGLIA_BLOCCO_KPA } from "../moduli/cn.js";
+import { calcolaCN, cnLetture, CN_MAX, PA_KPA, SOGLIA_AVVISO_KPA, SOGLIA_BLOCCO_KPA } from "../moduli/cn.js";
 import { CATALOGO, calcolabile } from "../catalogo/catalogo.js";
 import { colonneVisibili } from "../modello/colonne.js";
 import { nuovaProva, serializza, deserializza, righeCalcolate } from "../modello/prova.js";
@@ -65,10 +65,7 @@ p = base(); p.falda.non_rilevata = false; p.falda.quota_m = 1; p.letture = [L(5)
 close(cnLetture(p).righe[0].valore, Math.sqrt(100 / (100 - 9.81 * 4)), 1e-12);
 assert.deepEqual(cnLetture(nuovaProva()).righe, []);
 
-// 5. dichiarazione
-assert.ok(DICHIARAZIONE_CN.includes("C_N in bozza: applicato solo a N60,E per (N1)60,E; non è un parametro di progetto"));
-assert.ok(DICHIARAZIONE_CN.includes("Youd & Idriss (2001)") && DICHIARAZIONE_CN.includes("eq. 9") && DICHIARAZIONE_CN.includes("Liao & Whitman (1986a)"));
-assert.ok(DICHIARAZIONE_CN.includes("falda al momento della prova"));
+// 5. dichiarazione: sostituita dalla dichiarazione unica (v0.4, 10/12/2026), controllata in test/bozze.test.mjs
 
 // 6. catalogo, colonna e righe calcolate
 const v = CATALOGO.C_N;

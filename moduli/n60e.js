@@ -19,12 +19,7 @@ export const MOTIVI_ER = Object.freeze({
   origine: "E_R senza origine o motivazione",
 });
 
-export const DICHIARAZIONE_N60E =
-  "N60,E in bozza: N_SPT,eq normalizzato al 60 % dell'energia teorica con l'E_R dichiarato (Skempton 1986, eq. 8). " +
-  "Solo correzione energetica: correzioni per lunghezza delle aste, campionatore e foro (Skempton 1986, Tab. 7) non applicate. " +
-  "L'E_R è quello del penetrometro DP: applicarlo a N_SPT,eq è un'ipotesi di progetto, non una regola di Skempton (1986), " +
-  "fondata sul fatto che β confronta le energie teoriche delle due prove; l'ipotesi non stabilisce l'equivalenza " +
-  "dell'energia trasmessa alla punta. Non è (N1)60 e non è un parametro di progetto.";
+// Dichiarazione: unica per N_SPT,eq, N60,E e (N1)60,E, in moduli/bozze.js (v0.4, specifica approvata il 10/12/2026).
 
 /** E_R valido per E_R_percento in (0; 100] (numero) e non valido negli altri casi. */
 export const erNonValido = (e) => typeof e !== "number" || !Number.isFinite(e) || e <= 0 || e > ER_MAX;

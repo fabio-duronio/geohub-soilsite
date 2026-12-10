@@ -13,9 +13,7 @@ export const PA_KPA = 100;
 export const CN_MAX = 1.7;
 export const SOGLIA_AVVISO_KPA = 200;
 export const SOGLIA_BLOCCO_KPA = 300;
-export const DICHIARAZIONE_CN = "C_N in bozza: applicato solo a N60,E per (N1)60,E; non è un parametro di progetto. " +
-  "C_N = min((p_a/σ′v0)^0,5; 1,7), p_a = 100 kPa (Youd & Idriss (2001), p. 300, eq. 9, da Liao & Whitman (1986a)); " +
-  "risultati incerti oltre 200 kPa, nessun valore oltre 300 kPa. σ′v0 calcolata con la falda al momento della prova.";
+// Dichiarazione: unica per N_SPT,eq, N60,E e (N1)60,E, in moduli/bozze.js (v0.4, specifica approvata il 10/12/2026).
 
 const AVVISO = "σ′v0 > 200 kPa: risultati dell'eq. 9 incerti (Youd & Idriss 2001, p. 300)";
 const BLOCCO = "σ′v0 > 300 kPa: oltre 300 kPa l'eq. 9 non va applicata (Youd & Idriss 2001, p. 300)";
@@ -36,5 +34,5 @@ export function cnLetture(p) {
       return { valore: null, avviso: null, motivo: `σ′v0 non calcolata: ${t.motivo ?? "falda non dichiarata"}` };
     return calcolaCN(t.sigma_v0_eff);
   });
-  return { righe, dichiarazioni: [DICHIARAZIONE_CN] };
+  return { righe };
 }
