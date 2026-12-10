@@ -227,6 +227,7 @@ function controlla() {
   const ten = e.length ? null : tensioniLetture(p);
   const a = notifiche.concat(e.length ? [] : assegnaLetture(p).avvisi, e.length ? [] : datiColonna(p).avvisi, ten ? ten.avvisi : [], rpd && colonneVisibili(p).some((c) => c.id === "R_pd") ? rpd.avvisi : []);
   $("avvisi").replaceChildren(...a.map((m) => el("li", {}, m)));
+  notifiche = []; // mostrate una volta: la modifica, l'aggiunta o il caricamento successivi le azzerano
   $("titolo-avvisi").hidden = !a.length;
   if (!e.length && p.letture.length) $("stampa-messaggio").hidden = true;
   disegnaStatistiche(e);

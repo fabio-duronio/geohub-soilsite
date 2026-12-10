@@ -41,4 +41,13 @@ bad.letture[1].N = 2.5; assert.ok(valida(bad).some((e) => e.includes("N non vali
 const b2 = structuredClone(p); b2.strati.push({ ...p.strati[0], id: "B", z_da_m: 0.5, z_a_m: 2 });
 assert.ok(valida(b2).some((e) => e.includes("sovrapposto")));
 const b3 = structuredClone(p); b3.strumento.m_maglio_kg = -1; assert.ok(valida(b3).length);
+// tipi di primo livello errati: errori leggibili, nessuna eccezione
+const tipo = (modifica) => { const q = structuredClone(p); modifica(q); return () => deserializza(JSON.stringify(q)); };
+for (const [modifica, testo] of [
+  [(q) => { q.letture = "x"; }, "letture: deve essere un elenco"], [(q) => { q.strati = {}; }, "strati: deve essere un elenco"],
+  [(q) => { q.letture = [null]; }, "letture[0]: deve essere un oggetto"], [(q) => { q.strati = [5]; }, "strati[0]: deve essere un oggetto"],
+  [(q) => { q.strumento = []; }, "strumento: deve essere un oggetto"], [(q) => { q.falda = "no"; }, "falda: deve essere un oggetto"],
+  [(q) => { q.impostazioni_statistiche = 3; }, "impostazioni_statistiche: deve essere un oggetto"],
+]) assert.throws(tipo(modifica), (e) => e.message === "File non valido: " + testo, testo);
+for (const j of ["null", "[]", "3"]) assert.throws(() => deserializza(j), { message: "File non valido: la prova deve essere un oggetto JSON" }, j);
 console.log("ok modello");
