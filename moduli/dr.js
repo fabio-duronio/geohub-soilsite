@@ -4,7 +4,7 @@
 //
 // Fonte: Skempton A.W. (1986), Géotechnique 36(3), p. 444: per Dr > 0,35, (N1)60/Dr² = 60; p. 446: (N1)60/Dr² ≈ 60 è la
 // migliore correlazione media per depositi naturali di sabbia normalmente consolidati; parametri quasi costanti per
-// 0,35 < Dr < 0,85 e 0,5 < σ′v < 2,5 kg/cm² (σ′v «in ton/ft² o kg/cm² o kPa/100» → 50–250 kPa).
+// 0,35 < Dr < 0,85 e 0,5 < σ′v < 2,5 kg/cm² → 49–245 kPa (1 kg/cm² = 98,07 kPa, arrotondato; decisione del 10/12/2026).
 // Classificazione: correlazione prescritta per la SPT, estesa alla DP per analogia; (N1)60,E come ingresso è convenzione
 // di modello (Skempton usa il suo (N1)60, con C_N delle eq. 20–21 e le correzioni della Tab. 7, p. 431).
 // A = 60 fisso; fuori campo il valore resta calcolato con avviso. Non si salva, non si stampa, non alimenta altre voci.
@@ -13,9 +13,9 @@ import { tensioniLetture } from "./tensioni.js";
 
 export const A_DR = 60;
 export const DR_MIN = 0.35, DR_MAX = 0.85;
-export const SV_MIN_KPA = 50, SV_MAX_KPA = 250;
+export const SV_MIN_KPA = 49, SV_MAX_KPA = 245;
 export const AVVISO_DR = "Dr fuori da 0,35–0,85: estensione della correlazione (Skempton 1986, p. 446)";
-export const AVVISO_SV = "σ′v0 fuori da 50–250 kPa: estensione della correlazione (Skempton 1986, p. 446)";
+export const AVVISO_SV = "σ′v0 fuori da 49–245 kPa: estensione della correlazione (Skempton 1986, p. 446)";
 
 /** Dr (rapporto) da (N1)60,E e σ′v0 in kPa: { valore, avviso }; avviso = testi uniti da « · », null se nel campo. */
 export function calcolaDr(n1, s) {

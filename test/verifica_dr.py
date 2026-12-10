@@ -1,7 +1,7 @@
 """Controllo indipendente di Dr (specifica approvata il 10/12/2026, claude/soilsite-dr-specifica.md).
 
 Ricalcola in Python, senza usare il codice di SoilSite, Dr = sqrt((N1)60,E / 60) per 3000 prove casuali e lo confronta
-con moduli/dr.js, compresi gli avvisi non bloccanti (Dr fuori da 0,35-0,85; sigma'v0 fuori da 50-250 kPa; Skempton 1986,
+con moduli/dr.js, compresi gli avvisi non bloccanti (Dr fuori da 0,35-0,85; sigma'v0 fuori da 49-245 kPa; Skempton 1986,
 Geotechnique 36(3), p. 444 e p. 446) e il motivo quando manca (N1)60,E.
 (N1)60,E = C_N * N60,E. Fonti: Skempton (1986), Geotechnique 36(3), p. 443, eq. (18): N1 = C_N * N; N60,E = N_SPT,eq * E_R / 60
 (Skempton 1986, p. 430, eq. 8); C_N = min((100 / sigma'v0) ** 0,5; 1,7), avviso per 200 < sigma'v0 <= 300 kPa,
@@ -128,7 +128,7 @@ def cn(s):
 
 
 AV_DR = "Dr fuori da 0,35–0,85: estensione della correlazione (Skempton 1986, p. 446)"
-AV_SV = "σ′v0 fuori da 50–250 kPa: estensione della correlazione (Skempton 1986, p. 446)"
+AV_SV = "σ′v0 fuori da 49–245 kPa: estensione della correlazione (Skempton 1986, p. 446)"
 
 
 def atteso(p):
@@ -142,7 +142,7 @@ def atteso(p):
             continue
         d = math.sqrt(c * n / 60)
         fd = None if min(abs(d - 0.35), abs(d - 0.85)) < 1e-12 else (d < 0.35 or d > 0.85)
-        fs = None if min(abs(s - 50), abs(s - 250)) < 1e-9 else (s < 50 or s > 250)
+        fs = None if min(abs(s - 49), abs(s - 245)) < 1e-9 else (s < 49 or s > 245)
         out.append([d, fd, fs, False])
     return out
 

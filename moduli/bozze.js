@@ -16,7 +16,7 @@ export const DICHIARAZIONE_BOZZE = TITOLO_BOZZE + " " +
   "(N1)60,E applica la normalizzazione di Youd & Idriss (2001), eq. (9), con C_N ≤ 1,7. " +
   "Non sono incluse correzioni per lunghezza delle aste, campionatore e diametro del foro. " +
   "L'applicazione dell'E_R del penetrometro DP a N_SPT,eq è un'ipotesi di progetto; la validità delle correlazioni SPT per la punta conica non è generalmente provata (AGI 1977, §8.2.1). " +
-  "Dr deriva da (N1)60,E con la relazione di Skempton (1986), (N1)60/Dr² = 60, correlazione media per sabbie naturali normalmente consolidate; fuori da 0,35–0,85 di Dr e da 50–250 kPa di σ′v0 il valore è un'estensione. " +
+  "Dr deriva da (N1)60,E con la relazione di Skempton (1986), (N1)60/Dr² = 60, correlazione media per sabbie naturali normalmente consolidate; fuori da 0,35–0,85 di Dr e da 49–245 kPa di σ′v0 il valore è un'estensione. " +
   "Non usare questi valori come N60 o (N1)60 in una relazione geotecnica.";
 
 const mostra = (v, c) => (v === null || v === undefined ? "—" : v.toFixed(c).replace(".", ","));

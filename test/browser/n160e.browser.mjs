@@ -54,7 +54,7 @@ let C = await celle(), D = await dettagli(), A = await avvisiCol();
 ok(JSON.stringify(C) === JSON.stringify(["25,7", "—", "21,4", "—", "15,1", "—", "9,6", "—", "—"]), "valori: " + JSON.stringify(C));
 ok(JSON.stringify(await evidenziate()) === JSON.stringify([false, false, false, false, false, false, true, false, false]), "evidenza: " + JSON.stringify(await evidenziate()));
 // dal 10/12/2026 la colonna Avviso riporta anche l'avviso di Dr (claude/soilsite-dr-specifica.md): a 4 kPa quello di σ′v0
-ok(A[0] === "σ′v0 fuori da 50–250 kPa: estensione della correlazione (Skempton 1986, p. 446)" && A[2] === ""
+ok(A[0] === "σ′v0 fuori da 49–245 kPa: estensione della correlazione (Skempton 1986, p. 446)" && A[2] === ""
   && A[6].includes("200 kPa"), "avviso di C_N nella colonna Avviso: " + JSON.stringify(A));
 ok(A[1].startsWith("N60,E non calcolato: ") && A[1].includes("mancante"), "motivo da N60,E: " + A[1]);
 ok(A[8].startsWith("C_N non calcolato: ") && A[8].includes("300 kPa"), "motivo da C_N: " + A[8]);

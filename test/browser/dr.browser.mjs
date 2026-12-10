@@ -38,7 +38,7 @@ await page.evaluate(() => {
   window.__soilsite.imposta(p);
 });
 const AV_DR = "Dr fuori da 0,35–0,85: estensione della correlazione (Skempton 1986, p. 446)";
-const AV_SV = "σ′v0 fuori da 50–250 kPa: estensione della correlazione (Skempton 1986, p. 446)";
+const AV_SV = "σ′v0 fuori da 49–245 kPa: estensione della correlazione (Skempton 1986, p. 446)";
 const intest = await page.$$eval("#letture thead th", (th) => th.map((x) => x.textContent));
 const iN1 = intest.indexOf("(N1)60,E (bozza)");
 ok(iN1 >= 0 && intest[iN1 + 1] === "Dr (%, bozza)" && intest[iN1 + 2] === "Avviso", "Dr tra (N1)60,E e Avviso: " + intest);
@@ -65,7 +65,7 @@ ok(C[4] === "100,4" && A[4] === AV_DR, "Dr > 0,85: " + JSON.stringify([C[4], A[4
 
 // dichiarazione unica con la frase su Dr prima dell'ultima
 const d = await page.textContent("#bozze-dichiarazione");
-ok(d.includes("Dr deriva da (N1)60,E con la relazione di Skempton (1986), (N1)60/Dr² = 60, correlazione media per sabbie naturali normalmente consolidate; fuori da 0,35–0,85 di Dr e da 50–250 kPa di σ′v0 il valore è un'estensione. Non usare questi valori"), "dichiarazione: " + d);
+ok(d.includes("Dr deriva da (N1)60,E con la relazione di Skempton (1986), (N1)60/Dr² = 60, correlazione media per sabbie naturali normalmente consolidate; fuori da 0,35–0,85 di Dr e da 49–245 kPa di σ′v0 il valore è un'estensione. Non usare questi valori"), "dichiarazione: " + d);
 
 // senza E_R: «—» con il motivo, mai 0
 await page.evaluate(() => { const p = window.__soilsite.prova; p.strumento.E_R_percento = null; window.__soilsite.imposta(p); });

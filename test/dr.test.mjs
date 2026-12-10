@@ -1,6 +1,6 @@
 // Dr = √[(N1)60,E / 60] (bozza; specifica approvata il 10/12/2026, claude/soilsite-dr-specifica.md).
 // Fonte: Skempton (1986), Géotechnique 36(3), p. 444 e p. 446: (N1)60/Dr² ≈ 60 per sabbie naturali NC; campo
-// 0,35 < Dr < 0,85 e 0,5 < σ′v < 2,5 kg/cm² (σ′v in kPa/100). Correlazione SPT estesa alla DP per analogia;
+// 0,35 < Dr < 0,85 e 0,5 < σ′v < 2,5 kg/cm² (49–245 kPa). Correlazione SPT estesa alla DP per analogia;
 // (N1)60,E come ingresso è convenzione di modello. Casi numerici interni, dichiarati tali: controllano il codice.
 import assert from "node:assert/strict";
 import { drLetture, calcolaDr, A_DR } from "../moduli/dr.js";
@@ -26,7 +26,7 @@ const base = (letture) => {
   return p;
 };
 const AV_DR = "Dr fuori da 0,35–0,85: estensione della correlazione (Skempton 1986, p. 446)";
-const AV_SV = "σ′v0 fuori da 50–250 kPa: estensione della correlazione (Skempton 1986, p. 446)";
+const AV_SV = "σ′v0 fuori da 49–245 kPa: estensione della correlazione (Skempton 1986, p. 446)";
 
 // 1. formula e valori base: σ′v0 = 4, 50, 100, 250, 350 kPa
 ok(A_DR === 60, "A = 60 fisso");
@@ -37,9 +37,10 @@ ok(r.length === p.letture.length, "una riga per lettura");
 for (const i of [0, 2, 4, 6]) ok(Math.abs(r[i].valore - Math.sqrt(n1[i].valore / 60)) <= 1e-15, `formula riga ${i}`);
 ok(JSON.stringify([0, 2, 4, 6, 8].map((i) => r[i].valore === null ? "—" : pct(r[i].valore))) ===
   JSON.stringify(["65,5", "59,7", "50,2", "39,9", "—"]), "valori in %: " + [0, 2, 4, 6, 8].map((i) => r[i].valore));
-// avvisi: 4 kPa fuori campo; 50 e 250 kPa ai limiti (inclusi); 100 kPa nessuno
+// avvisi: 4 e 250 kPa fuori da 49–245 kPa; 50 e 100 kPa nessuno
 ok(r[0].avviso === AV_SV && r[0].motivo === null, "σ′v0 = 4 kPa: " + r[0].avviso);
-ok(r[2].avviso === null && r[4].avviso === null && r[6].avviso === null, "nessun avviso a 50, 100, 250 kPa");
+ok(r[2].avviso === null && r[4].avviso === null, "nessun avviso a 50 e 100 kPa");
+ok(r[6].avviso === AV_SV, "σ′v0 = 250 kPa: fuori da 49–245 kPa");
 
 // 2. senza valore: «—» con il motivo di (N1)60,E, mai 0
 for (const i of [1, 3, 5, 7]) ok(r[i].valore === null && r[i].avviso === null
@@ -58,8 +59,8 @@ r = drLetture(base([L(0.2, 0)])).righe;
 ok(r[0].valore === 0 && r[0].avviso === AV_DR + " · " + AV_SV, "N = 0: Dr = 0 con i due avvisi: " + JSON.stringify(r[0]));
 // funzione pura: limiti inclusi
 ok(calcolaDr(0.35 ** 2 * 60, 100).avviso === null && calcolaDr(0.85 ** 2 * 60, 100).avviso === null, "limiti di Dr inclusi");
-ok(calcolaDr(15, 50).avviso === null && calcolaDr(15, 250).avviso === null, "limiti di σ′v0 inclusi");
-ok(calcolaDr(15, 49.9).avviso === AV_SV && calcolaDr(15, 250.1).avviso === AV_SV, "σ′v0 appena fuori");
+ok(calcolaDr(15, 49).avviso === null && calcolaDr(15, 245).avviso === null, "limiti di σ′v0 inclusi");
+ok(calcolaDr(15, 48.9).avviso === AV_SV && calcolaDr(15, 245.1).avviso === AV_SV, "σ′v0 appena fuori");
 
 // 4. catalogo e colonne
 const v = CATALOGO.I_D;

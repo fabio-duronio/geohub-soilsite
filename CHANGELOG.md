@@ -1,5 +1,15 @@
 # Changelog
 
+## App 0.4.0 — 2026-12-10
+
+Prima correlazione della prova DP, in stato bozza. Catalogo dei metodi 0.4. Nessun valore caratteristico né di progetto (NTC 2018 §6.2.2; Circolare 7/2019, C6.2.2.3–C6.2.2.4). Nessun formato di file cambia: i file della 0.3 restano validi.
+
+- **Dr** (stato bozza): Dr = √[(N1)60,E / 60] (Skempton 1986, p. 444 e p. 446: (N1)60/Dr² ≈ 60, correlazione media per sabbie naturali normalmente consolidate). Correlazione SPT estesa alla DP per analogia; (N1)60,E come ingresso è una convenzione di modello. A = 60 fisso. Avviso non bloccante fuori da 0,35–0,85 di Dr e da 49–245 kPa di σ′v0: il valore resta calcolato. Colonna «Dr (%, bozza)», un decimale; solo interfaccia, mai salvato né stampato.
+- **Vista delle bozze**: tabella principale con σ′v0, (N1)60,E, Dr e Avviso; C_N, N_SPT,eq e N60,E nel dettaglio della cella di (N1)60,E; una sola dichiarazione sotto la tabella al posto di quelle separate.
+- **Rinviati alla v0.4.1**: angolo di attrito, resistenza non drenata e moduli. Le correzioni della Tab. 7 di Skempton (1986), N60 completo e (N1)60 si valuteranno solo in presenza di dati SPT reali.
+- **R_pd** (EN ISO 22476-2, Allegato E): invariata, resta in stato bozza; solo interfaccia, esclusa dalla stampa. **β**, **N_SPT,eq**, **C_N**, **N60,E** e **(N1)60,E**: invariati, in bozza.
+- **Verifiche**: 25 test in Node.js, 9 controlli indipendenti in Python, 16 controlli nel browser.
+
 ## App 0.3.0 — 2026-12-09
 
 Normalizzazioni del numero di colpi della prova DP, in stato bozza. Catalogo dei metodi 0.3. Nessun valore caratteristico né di progetto (NTC 2018 §6.2.2; Circolare 7/2019, C6.2.2.3–C6.2.2.4). I file della 0.2 restano validi: l'unico dato nuovo, E_R, è facoltativo nel file.
