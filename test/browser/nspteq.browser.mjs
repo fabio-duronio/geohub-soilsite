@@ -49,7 +49,7 @@ const T = await titoli();
 ok(T[0].includes("preforo") && T[3].includes("rifiuto") && T[4].includes("mancante"), "motivi: " + JSON.stringify(T));
 // dichiarazione unica sotto le letture
 const d = await page.textContent("#bozze-dichiarazione");
-ok(d.includes("EN ISO 22476-2, Allegato E, eq. E.3, con la convenzione C1 sulle masse") && d.includes("non sono valori SPT misurati"), "dichiarazione unica: " + d);
+ok(d.includes("EN ISO 22476-2, Allegato E, eq. E.3, con la convenzione C1 sulle masse") && d.includes("(N1)60,E e Dr derivano da una prova DP convertita in SPT e non sono valori misurati"), "dichiarazione unica: " + d);
 ok(!(await page.$("#nspteq-dichiarazione")), "nessuna dicitura separata di N_SPT,eq");
 // la dicitura di β resta quella approvata
 ok((await page.textContent("#beta")).includes("non deve essere utilizzato come N_SPT,eq"), "dicitura di β invariata");

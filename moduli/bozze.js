@@ -10,7 +10,7 @@ import { drLetture } from "./dr.js";
 
 export const TITOLO_BOZZE = "Valori in bozza — solo per diagnostica e confronto.";
 export const DICHIARAZIONE_BOZZE = TITOLO_BOZZE + " " +
-  "N_SPT,eq, N60,E e (N1)60,E derivano da una prova DP convertita in SPT e non sono valori SPT misurati. " +
+  "N_SPT,eq, N60,E, (N1)60,E e Dr derivano da una prova DP convertita in SPT e non sono valori misurati. " +
   "N_SPT,eq applica la relazione energetica della EN ISO 22476-2, Allegato E, eq. E.3, con la convenzione C1 sulle masse. " +
   "N60,E applica la sola correzione energetica di Skempton (1986), eq. (8). " +
   "(N1)60,E applica la normalizzazione di Youd & Idriss (2001), eq. (9), con C_N ≤ 1,7. " +

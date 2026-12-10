@@ -18,7 +18,7 @@ const ok = (c, m) => { assert.ok(c, m); n++; };
 //    frase su Dr aggiunta prima dell'ultima (specifica approvata il 10/12/2026, claude/soilsite-dr-specifica.md, §5)
 ok(DICHIARAZIONE_BOZZE ===
   "Valori in bozza — solo per diagnostica e confronto. " +
-  "N_SPT,eq, N60,E e (N1)60,E derivano da una prova DP convertita in SPT e non sono valori SPT misurati. " +
+  "N_SPT,eq, N60,E, (N1)60,E e Dr derivano da una prova DP convertita in SPT e non sono valori misurati. " +
   "N_SPT,eq applica la relazione energetica della EN ISO 22476-2, Allegato E, eq. E.3, con la convenzione C1 sulle masse. " +
   "N60,E applica la sola correzione energetica di Skempton (1986), eq. (8). " +
   "(N1)60,E applica la normalizzazione di Youd & Idriss (2001), eq. (9), con C_N ≤ 1,7. " +
