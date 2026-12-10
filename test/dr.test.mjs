@@ -27,6 +27,8 @@ const base = (letture) => {
 };
 const AV_DR = "Dr fuori da 0,35–0,85: estensione della correlazione (Skempton 1986, p. 446)";
 const AV_SV = "σ′v0 fuori da 49–245 kPa: estensione della correlazione (Skempton 1986, p. 446)";
+const AV_100 = "Dr > 100 %: oltre il limite fisico, estrapolazione oltre il campo di validità (Skempton 1986, p. 446)";
+const AV_N0 = "N = 0: avanzamento senza colpi";
 
 // 1. formula e valori base: σ′v0 = 4, 50, 100, 250, 350 kPa
 ok(A_DR === 60, "A = 60 fisso");
@@ -53,10 +55,13 @@ ok(drLetture(nuovaProva()).righe.length === 0, "prova vuota");
 // 3. campo di Dr: avviso non bloccante, valore calcolato (σ′v0 = 100 kPa)
 r = drLetture(base([L(4.8, null, "mancante"), L(5.0, 4)])).righe;
 ok(r[1].valore < 0.35 && pct(r[1].valore) === "31,7" && r[1].avviso === AV_DR, "Dr < 0,35: " + JSON.stringify(r[1]));
+r = drLetture(base([L(4.8, null, "mancante"), L(5.0, 33)])).righe;
+ok(r[1].valore > 0.85 && r[1].valore <= 1 && pct(r[1].valore) === "91,2" && r[1].avviso === AV_DR, "0,85 < Dr ≤ 1: " + JSON.stringify(r[1]));
 r = drLetture(base([L(4.8, null, "mancante"), L(5.0, 40)])).righe;
-ok(r[1].valore > 0.85 && pct(r[1].valore) === "100,4" && r[1].avviso === AV_DR, "Dr > 0,85: " + JSON.stringify(r[1]));
+ok(r[1].valore > 1 && pct(r[1].valore) === "100,4" && r[1].avviso === AV_100, "Dr > 1: avviso del limite fisico: " + JSON.stringify(r[1]));
 r = drLetture(base([L(0.2, 0)])).righe;
-ok(r[0].valore === 0 && r[0].avviso === AV_DR + " · " + AV_SV, "N = 0: Dr = 0 con i due avvisi: " + JSON.stringify(r[0]));
+ok(r[0].valore === 0 && r[0].avviso === AV_N0 + " · " + AV_DR + " · " + AV_SV, "N = 0: Dr = 0 con i tre avvisi: " + JSON.stringify(r[0]));
+ok(calcolaDr(60, 100).avviso === AV_DR && calcolaDr(60.1, 100).avviso === AV_100, "Dr = 1 generico, Dr > 1 limite fisico");
 // funzione pura: limiti inclusi
 ok(calcolaDr(0.35 ** 2 * 60, 100).avviso === null && calcolaDr(0.85 ** 2 * 60, 100).avviso === null, "limiti di Dr inclusi");
 ok(calcolaDr(15, 49).avviso === null && calcolaDr(15, 245).avviso === null, "limiti di σ′v0 inclusi");

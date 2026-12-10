@@ -16,13 +16,16 @@ export const DR_MIN = 0.35, DR_MAX = 0.85;
 export const SV_MIN_KPA = 49, SV_MAX_KPA = 245;
 export const AVVISO_DR = "Dr fuori da 0,35–0,85: estensione della correlazione (Skempton 1986, p. 446)";
 export const AVVISO_SV = "σ′v0 fuori da 49–245 kPa: estensione della correlazione (Skempton 1986, p. 446)";
+export const AVVISO_DR_100 = "Dr > 100 %: oltre il limite fisico, estrapolazione oltre il campo di validità (Skempton 1986, p. 446)";
+export const AVVISO_N0 = "N = 0: avanzamento senza colpi"; // stesso testo del motivo N0 di rpd.js
 
-/** Dr (rapporto) da (N1)60,E e σ′v0 in kPa: { valore, avviso }; avviso = testi uniti da « · », null se nel campo. */
+/** Dr (rapporto) da (N1)60,E e σ′v0 in kPa: { valore, avviso }; avviso = testi uniti da « · », null se nel campo.
+ *  Dr > 1: avviso del limite fisico al posto di quello generico 0,35–0,85. */
 export function calcolaDr(n1, s) {
   const d = Math.sqrt(n1 / A_DR);
   const fuoriDr = d < DR_MIN || d > DR_MAX;
   const fuoriSv = s < SV_MIN_KPA || s > SV_MAX_KPA;
-  const avvisi = [fuoriDr ? AVVISO_DR : null, fuoriSv ? AVVISO_SV : null].filter(Boolean);
+  const avvisi = [d > 1 ? AVVISO_DR_100 : fuoriDr ? AVVISO_DR : null, fuoriSv ? AVVISO_SV : null].filter(Boolean);
   return { valore: d, avviso: avvisi.length ? avvisi.join(" · ") : null };
 }
 
@@ -31,7 +34,9 @@ export function drLetture(p) {
   const ten = tensioniLetture(p).righe;
   const righe = n160eLetture(p).righe.map((x, i) => {
     if (x.valore === null) return { valore: null, avviso: null, motivo: `(N1)60,E non calcolato: ${x.motivo}` };
-    return { ...calcolaDr(x.valore, ten[i].sigma_v0_eff), motivo: null };
+    const d = calcolaDr(x.valore, ten[i].sigma_v0_eff);
+    if (p.letture[i]?.N === 0) d.avviso = [AVVISO_N0, d.avviso].filter(Boolean).join(" · ");
+    return { ...d, motivo: null };
   });
   return { righe };
 }

@@ -129,6 +129,8 @@ def cn(s):
 
 AV_DR = "Dr fuori da 0,35–0,85: estensione della correlazione (Skempton 1986, p. 446)"
 AV_SV = "σ′v0 fuori da 49–245 kPa: estensione della correlazione (Skempton 1986, p. 446)"
+AV_100 = "Dr > 100 %: oltre il limite fisico, estrapolazione oltre il campo di validità (Skempton 1986, p. 446)"
+AV_N0 = "N = 0: avanzamento senza colpi"
 
 
 def atteso(p):
@@ -143,7 +145,8 @@ def atteso(p):
         d = math.sqrt(c * n / 60)
         fd = None if min(abs(d - 0.35), abs(d - 0.85)) < 1e-12 else (d < 0.35 or d > 0.85)
         fs = None if min(abs(s - 49), abs(s - 245)) < 1e-9 else (s < 49 or s > 245)
-        out.append([d, fd, fs, False])
+        f100 = None if abs(d - 1) < 1e-12 else d > 1
+        out.append([d, fd, fs, False, r["N"] == 0, f100])
     return out
 
 
@@ -162,10 +165,14 @@ def confronta(prove, radice_moduli):
             if a[0] is None:
                 uguale = uguale and avviso is None and motivo
             else:
-                uguale = uguale and not motivo and set(parti) <= {AV_DR, AV_SV}
-                uguale = uguale and (a[1] is None or a[1] == (AV_DR in parti))
+                uguale = uguale and not motivo and set(parti) <= {AV_N0, AV_DR, AV_100, AV_SV}
+                if a[5]:
+                    uguale = uguale and AV_100 in parti and AV_DR not in parti
+                elif a[5] is False:
+                    uguale = uguale and AV_100 not in parti and (a[1] is None or a[1] == (AV_DR in parti))
                 uguale = uguale and (a[2] is None or a[2] == (AV_SV in parti))
-                uguale = uguale and (not parti or avviso == " · ".join(x for x in (AV_DR, AV_SV) if x in parti))
+                uguale = uguale and a[4] == (AV_N0 in parti)
+                uguale = uguale and (not parti or avviso == " · ".join(x for x in (AV_N0, AV_DR, AV_100, AV_SV) if x in parti))
             if not uguale:
                 differenze.append((a, b))
     return differenze, calc
@@ -184,7 +191,9 @@ n_val = sum(1 for x in tutti if x[0] is not None)
 n_dr = sum(1 for x in tutti if x[1] and AV_DR in x[1])
 n_sv = sum(1 for x in tutti if x[1] and AV_SV in x[1])
 n_ok = sum(1 for x in tutti if x[0] is not None and x[1] is None)
-assert n_val and n_dr and n_sv and n_ok, (n_val, n_dr, n_sv, n_ok)
+n_100 = sum(1 for x in tutti if x[1] and AV_100 in x[1])
+n_n0 = sum(1 for x in tutti if x[1] and AV_N0 in x[1])
+assert n_val and n_dr and n_sv and n_ok and n_100 and n_n0, (n_val, n_dr, n_sv, n_ok, n_100, n_n0)
 print(f"ok verifica_dr.py: 3000 prove, {len(tutti)} letture ({n_val} con Dr, {n_ok} nel campo, {n_dr} con avviso di Dr, "
       f"{n_sv} con avviso di σ′v0) coincidenti")
 

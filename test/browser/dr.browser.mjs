@@ -61,7 +61,7 @@ C = await celle(); A = await avvisi();
 ok(C[4] === "31,7" && A[4] === AV_DR, "Dr < 0,35: " + JSON.stringify([C[4], A[4]]));
 await page.evaluate(() => { const p = window.__soilsite.prova; p.letture[4].N = 40; window.__soilsite.imposta(p); });
 C = await celle(); A = await avvisi();
-ok(C[4] === "100,4" && A[4] === AV_DR, "Dr > 0,85: " + JSON.stringify([C[4], A[4]]));
+ok(C[4] === "100,4" && A[4] === "Dr > 100 %: oltre il limite fisico, estrapolazione oltre il campo di validità (Skempton 1986, p. 446)", "Dr > 1: " + JSON.stringify([C[4], A[4]]));
 
 // dichiarazione unica con la frase su Dr prima dell'ultima
 const d = await page.textContent("#bozze-dichiarazione");
