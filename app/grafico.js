@@ -221,3 +221,31 @@ export function disegnaLegenda(ul) {
   ];
   ul.replaceChildren(...voci.map((v) => { const li = document.createElement("li"); li.append(campione(v), v.label); return li; }));
 }
+
+// Profilo CPTM (v0.5.0): un grafico per pannello (q_c, f_s, R_f) con la stessa scala delle profondità; il primo pannello porta
+// la colonna stratigrafica (stesso disegno del profilo DP). Un punto per ogni lettura valida con il dato, collegati in ordine di quota.
+export function creaGraficoCptm(canvas, conColonna, extra = {}) {
+  return new Chart(canvas, {
+    type: "scatter", plugins: [sfondo],
+    data: { datasets: [{ label: "letture", data: [], showLine: true, borderColor: C.stat, backgroundColor: C.stat, borderWidth: 2, pointRadius: 3.5, pointHoverRadius: 5 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: false, locale: "it-IT", ...extra,
+      layout: { padding: { left: conColonna ? COL_W + COL_SPAZIO : 12, right: 12, bottom: 4 } },
+      scales: {
+        x: { type: "linear", position: "top", min: 0, ticks: { font: { family: FONT, size: 11 } }, title: { display: true, text: "", font: { family: FONT, size: 12 } }, grid: { color: "#dfe4e0" } },
+        y: { type: "linear", reverse: true, min: 0, max: 1, ticks: { stepSize: 1, font: { family: FONT, size: 11 } },
+          title: { display: conColonna, text: "Profondità z (m)", font: { family: FONT, size: 12 } }, grid: { color: "#dfe4e0" } },
+      },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { title: () => "", label: (c) => c.raw.descr ?? "" } } },
+    },
+  });
+}
+/** pannello: elemento di datiProfiloCptm(p).pannelli; col: colonna stratigrafica (solo primo pannello) o null. */
+export function aggiornaGraficoCptm(chart, d, pannello, col = null) {
+  chart.$profilo = { strati: d.strati.map((s) => ({ ...s, etichetta: "" })), asseY: d.asseY, falda: d.falda ? { quota: d.falda.quota, nel_grafico: d.falda.quota <= d.asseY.max } : null, marcatori: [], preforo: null };
+  chart.$stratigrafia = col;
+  chart.data.datasets[0].data = pannello.punti.map((q) => ({ x: q.x, y: q.y, descr: `z ${fmt(q.y)} m · ${pannello.etichetta.split(" – ")[0]} ${fmt(q.x)}` }));
+  const s = chart.options.scales;
+  s.x.title.text = pannello.etichetta; s.y.max = d.asseY.max;
+  chart.update("none");
+}

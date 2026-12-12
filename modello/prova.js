@@ -3,6 +3,7 @@
 // vuote (null) finché la voce non è calcolabile, e non vengono mai salvate.
 import { ORIGINI_ER, erNonValido } from "../moduli/n60e.js";
 import { CASI_E, phiLetture, cuLetture, eLetture } from "../moduli/km1990.js";
+import { validaCptm } from "./cptm.js";
 export const VERSIONE_SCHEMA = 1;
 export const STATI_LETTURA = ["valida", "preforo", "rifiuto", "mancante"];
 // Soglie sul numero di letture per strato (scelte di progetto, modificabili e salvate come dato dichiarato).
@@ -43,6 +44,9 @@ export function valida(p) {
   }
   if (p.impostazioni_statistiche != null && !ogg(p.impostazioni_statistiche)) err.push("impostazioni_statistiche: deve essere un oggetto");
   if (err.length) return err;
+  // v0.5.0: le prove CPTM hanno schema 2 e controlli propri; i file DP non hanno `tipo_prova`
+  if (p.tipo_prova === "CPTM") return validaCptm(p);
+  if (p.tipo_prova !== undefined) return ["tipo_prova non supportato"];
   if (p.versione_schema !== VERSIONE_SCHEMA) err.push("versione_schema non supportata");
   for (const [k, v] of Object.entries(p.strumento ?? {})) {
     if (["classe", "preset", "note"].includes(k)) continue;
