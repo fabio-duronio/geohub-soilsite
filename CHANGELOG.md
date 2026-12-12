@@ -1,5 +1,18 @@
 # Changelog
 
+## App 0.5.0 — 2026-12-12
+
+Archivio della CPT a punta meccanica (CPTM), senza correlazioni; specifica `soilsite-v050-cpt-specifica.md` (decisioni D1–D3). Catalogo dei metodi 0.5. Nessun valore caratteristico né di progetto (NTC 2018 §6.2.2).
+
+- **CPTM**: nuovo tipo di prova, scelto nella sezione «Prova». Letture z, q_c, f_s (unità kPa, MPa o kg/cm² dichiarata; 1 kg/cm² = 98,0665 kPa; calcolo in kPa), stato (valida, preforo, rifiuto, mancante), importazione da Excel/CSV, strati e falda come nella DP, assegnazione per quota (limite comune = a cavallo, con scelta), statistiche per strato su q_c, f_s e R_f, profilo con la colonna stratigrafica, stampa A4.
+- **R_f** = f_s / q_c × 100 (ASTM D3441, §3.1.7, ed. 2005), «rapporto di attrito meccanico»; solo con q_c > 0 e f_s presente, altrimenti «—» con il motivo. Mai salvato. La media di R_f per strato è la media dei valori di riga.
+- **Dichiarazione obbligatoria** a schermo e in stampa: f_s meccanica non confrontabile con quella elettrica (ASTM D3441), separazione punta/attrito non completa, nessuna correlazione useranno f_s senza conversione dichiarata; la coincidenza di quota tra q_c e f_s è una convenzione di modello (f_s è misurata dietro la punta).
+- **D1**: campo informativo «q_c già corretta per il peso delle aste interne» (sì, no, non noto; predefinito non noto); con «no» avviso non bloccante, nessuna correzione automatica. Riferimento della norma ricevuto dall'autore, da verificare sul testo prima del rilascio.
+- **D2**: C_t dichiarabile ma non usato; q_c e f_s sono quelle già ridotte dall'operatore. **D3**: la stessa riga ha la stessa quota, nessuno spostamento di f_s.
+- **File**: le prove CPTM hanno `tipo_prova: "CPTM"` e `versione_schema` 2; i file DP restano alla versione di schema 1 e invariati.
+- **Catalogo 0.5**: voci q_c, f_s e R_f calcolabili; Dr, φ′, S_u, E′ e M da CPT disabilitati.
+- **Rinviato**: modulo edometrico M alla v0.4.3 o successiva (DP: Kulhawy & Mayne 1990, eq. 6-13, con PI facoltativo per strato). Per la CPT meccanica la via sarà Kulhawy & Mayne eq. 6-14 ed eq. 5-29 con α dichiarato.
+
 ## App 0.4.2 — 2026-12-10
 
 Tre correlazioni della prova DP da Kulhawy & Mayne (1990), EPRI EL-6800, in stato bozza, con pa = 101,3 kPa (p. 1-7). Catalogo dei metodi 0.4. Nessun valore caratteristico né di progetto (NTC 2018 §6.2.2; Circolare 7/2019, C6.2.2.3–C6.2.2.4). Correlazioni SPT estese alla DP per analogia; avvisi non bloccanti, valore sempre calcolato; solo interfaccia, mai salvate né stampate.

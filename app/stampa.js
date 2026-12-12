@@ -1,7 +1,7 @@
 // Stampa A4 del rapporto di prova (specifica approvata il 02/12/2026): costruzione del documento dai dati di
 // modello/stampa.js. Ogni testo entra come nodo di testo (mai come HTML). Il profilo si disegna su un grafico
 // temporaneo a misura fissa, si converte in immagine PNG e il grafico si distrugge. Nulla si salva.
-import { creaGrafico, aggiornaGrafico, disegnaLegenda, disegnaLegendaRetini } from "./grafico.js";
+import { creaGrafico, aggiornaGrafico, disegnaLegenda, disegnaLegendaRetini, creaGraficoCptm, aggiornaGraficoCptm } from "./grafico.js";
 
 const el = (t, cls, ...f) => { const e = document.createElement(t); if (cls) e.className = cls; e.append(...f); return e; };
 const tabella = (cls, t) => el("table", cls,
@@ -23,6 +23,22 @@ function immagineProfilo(profilo, colonna) {
   g.destroy(); box.remove();
   const img = el("img", "profilo"); img.alt = "Colonna stratigrafica e profilo di N con la profondità"; img.src = url;
   return { img, geom };
+}
+
+/** Immagini PNG dei tre pannelli CPTM (q_c, f_s, R_f): grafici temporanei, il primo con la colonna stratigrafica, distrutti dopo la conversione. */
+function immaginiProfiloCptm(profilo, colonna) {
+  const k = 2, imgs = []; let geom = null;
+  profilo.pannelli.forEach((pann, i) => {
+    const box = el("div", i === 0 ? "stampa-tela stampa-tela-cptm1" : "stampa-tela stampa-tela-cptm"), tela = el("canvas");
+    box.append(tela); document.body.append(box);
+    const g = creaGraficoCptm(tela, i === 0, { devicePixelRatio: k });
+    aggiornaGraficoCptm(g, profilo, pann, i === 0 ? colonna : null);
+    const url = g.toBase64Image("image/png");
+    if (i === 0) { const c = g.$colonna, f = c.fasce; geom = { x0: c.x0 * k, x1: c.x1 * k, y1m: f[0] ? (f[0].y0 + f[0].y1) : null, y2a: f[1] ? f[1].y0 * k : null, y2b: f[1] ? f[1].y1 * k : null, yFalda: null }; }
+    g.destroy(); box.remove();
+    const img = el("img", "profilo-cptm"); img.alt = `Profilo di ${["q_c", "f_s", "R_f"][i]} con la profondità`; img.src = url; imgs.push(img);
+  });
+  return { imgs, geom };
 }
 
 // Intestazione e piè di pagina su ogni pagina (margini di pagina CSS) con un foglio di stile costruito via CSSOM,
@@ -49,7 +65,13 @@ export function costruisciStampa(contenitore, d) {
   for (const s of d.sezioni) {
     const sez = el("section", "st-sez", el("h2", "st-h", s.titolo));
     if (s.righe) sez.append(coppie(s.righe));
-    if (s.profilo) {
+    if (s.testo) sez.append(el("p", "st-dichiarazione", s.testo));
+    if (s.profilo && s.cptm) {
+      const legR = el("ul", "legenda legenda-retini"); disegnaLegendaRetini(legR, s.colonna.legenda);
+      const im = immaginiProfiloCptm(s.profilo, s.colonna); geom = im.geom;
+      sez.classList.add("st-profilo");
+      sez.append(el("figure", "", el("div", "st-cptm-pannelli", ...im.imgs), legR), el("p", "st-nota", s.dichiarazioneRetini), el("p", "st-nota", s.descrizione));
+    } else if (s.profilo) {
       const leg = el("ul", "legenda"); disegnaLegenda(leg);
       const legR = el("ul", "legenda legenda-retini"); disegnaLegendaRetini(legR, s.colonna.legenda);
       const im = immagineProfilo(s.profilo, s.colonna); geom = im.geom;

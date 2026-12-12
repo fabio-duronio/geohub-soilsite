@@ -1,0 +1,33 @@
+// Chiusura della v0.5.0 (decisione del 12/12/2026: archivio della CPT a punta meccanica, senza correlazioni;
+// specifica claude/soilsite-v050-cpt-specifica.md); sostituisce test/chiusura-v04.test.mjs.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { VERSIONE_APP, VERSIONE_CATALOGO } from "../modello/stampa.js";
+import { CATALOGO } from "../catalogo/catalogo.js";
+
+let n = 0;
+const ok = (c, m) => { assert.ok(c, m); n++; };
+ok(VERSIONE_APP === "0.5.0", "VERSIONE_APP = 0.5.0");
+ok(VERSIONE_CATALOGO === "0.5", "VERSIONE_CATALOGO = 0.5");
+
+const ch = readFileSync("CHANGELOG.md", "utf8").split("\n");
+const titoli = ch.filter((r) => r.startsWith("## "));
+ok(titoli[0] === "## App 0.5.0 — 2026-12-12", "primo titolo del CHANGELOG = App 0.5.0 — 2026-12-12");
+ok(titoli[1] === "## App 0.4.2 — 2026-12-10", "secondo titolo del CHANGELOG = App 0.4.2 — 2026-12-10");
+ok(!titoli.some((t) => /non rilasciato/i.test(t)), "nessuna sezione «Non rilasciato»");
+const s05 = ch.slice(ch.indexOf(titoli[0]) + 1, ch.indexOf(titoli[1])).join("\n");
+ok(/punta meccanica/i.test(s05) && /senza correlazioni/i.test(s05) && /catalogo dei metodi 0\.5/i.test(s05), "CHANGELOG 0.5.0: CPTM, senza correlazioni, catalogo 0.5");
+ok(s05.includes("R_f") && s05.includes("rapporto di attrito meccanico") && s05.includes("ASTM D3441"), "CHANGELOG 0.5.0: R_f, ASTM D3441");
+ok(/versione_schema/.test(s05) && /file DP/.test(s05) && /invariat/.test(s05), "CHANGELOG 0.5.0: schema 2 solo per CPTM, file DP invariati");
+ok(/modulo edometrico/.test(s05) && /v0\.4\.3/.test(s05), "CHANGELOG 0.5.0: M rinviato alla v0.4.3");
+
+const readme = readFileSync("README.md", "utf8");
+ok(/## Cosa fa la v0\.5/.test(readme) && /## Cosa non fa/.test(readme), "README: sezioni «Cosa fa la v0.5» e «Cosa non fa»");
+ok(!/## Cosa fa la v0\.4/.test(readme), "README: nessuna sezione «Cosa fa la v0.4»");
+ok(/CPT a punta meccanica/i.test(readme) && /nessuna correlazione/i.test(readme), "README: CPTM e nessuna correlazione");
+
+for (const id of ["qc", "fs", "Rf"]) ok(CATALOGO[id]?.stato_uso === "calcolabile", `catalogo: ${id} calcolabile`);
+for (const id of ["Dr_cpt", "phi_cpt", "Su_cpt", "E_cpt", "M_cpt"]) ok(CATALOGO[id]?.stato_uso === "disabilitata", `catalogo: ${id} disabilitata`);
+// le voci DP della 0.4 restano
+for (const id of ["I_D", "phi", "S_u", "E_ds"]) ok(CATALOGO[id]?.stato_fonte === "bozza", `catalogo: ${id} in bozza invariata`);
+console.log(`ok chiusura v0.5 (${n} controlli)`);

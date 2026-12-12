@@ -74,5 +74,16 @@ export const CATALOGO = Object.freeze({
   }),
   // Modulo edometrico M (eq. 6-13, p. 6-8; f dalla Fig. 6-9 in funzione di PI): rinviato, PI non è nel modello dati.
   moduli: voce("moduli", "Modulo edometrico M (Kulhawy & Mayne 1990, eq. 6-13; rinviato)", "in_verifica", "disabilitata"),
+  // CPT a punta meccanica (v0.5.0, specifica approvata il 12/12/2026, claude/soilsite-v050-cpt-specifica.md): archivio di q_c e f_s e R_f;
+  // nessuna correlazione. q_c e f_s sono dati forniti dall'operatore (nessuna correzione in app); R_f = f_s / q_c × 100 (ASTM D3441, §3.1.7, ed. 2005).
+  qc: voce("qc", "Resistenza alla punta meccanica q_c (dato fornito)", "documentata", "calcolabile", { unita: "kPa", inclusione_documenti_ufficiali: "si" }),
+  fs: voce("fs", "Attrito laterale meccanico f_s (dato fornito)", "documentata", "calcolabile", { unita: "kPa", inclusione_documenti_ufficiali: "si" }),
+  Rf: voce("Rf", "R_f – rapporto di attrito meccanico, f_s / q_c × 100", "documentata", "calcolabile", {
+    fonte: "ASTM D3441, §3.1.7 (ed. 2005)", unita: "%", inclusione_documenti_ufficiali: "si" }),
+  Dr_cpt: voce("Dr_cpt", "Densità relativa Dr da CPT meccanica", "in_verifica", "disabilitata"),
+  phi_cpt: voce("phi_cpt", "Angolo di attrito φ′ da CPT meccanica", "in_verifica", "disabilitata"),
+  Su_cpt: voce("Su_cpt", "Resistenza non drenata S_u da CPT meccanica", "in_verifica", "disabilitata"),
+  E_cpt: voce("E_cpt", "Modulo di Young E′ da CPT meccanica", "in_verifica", "disabilitata"),
+  M_cpt: voce("M_cpt", "Modulo edometrico M da CPT meccanica (K&M eq. 6-14 e 5-29; fuori dalla v0.5.0)", "in_verifica", "disabilitata"),
 });
 export const calcolabile = (id) => CATALOGO[id]?.stato_uso === "calcolabile";

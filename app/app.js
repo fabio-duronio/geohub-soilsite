@@ -17,6 +17,9 @@ import { statisticheRpdStrati } from "../modello/statistiche.js";
 import { datiStampa } from "../modello/stampa.js";
 import { costruisciStampa } from "./stampa.js";
 import { impostaRivestimento, impostaStato, nuovaLettura } from "../modello/letture.js";
+import { nuovaProvaCptm } from "../modello/cptm.js";
+import { disegnaStrumentoCptm, disegnaLettureCptm, aggiornaCptm } from "./cptm.js";
+import { leggiLettureCptm } from "../importa/incolla-cptm.js";
 import { CHIAVE_BOZZA, scriviBozza, leggiBozza, eVuota } from "../modello/bozza.js";
 
 let p = nuovaProva();
@@ -42,11 +45,26 @@ function numCampo(etichetta, obj, chiave, unita) {
   return campo(`${etichetta}${unita ? " (" + unita + ")" : ""}`, mostra(obj[chiave]), (v) => { obj[chiave] = leggiNum(v); });
 }
 
+const isCptm = () => p.tipo_prova === "CPTM";
+// Cambio del tipo di prova (v0.5.0): nuova prova del tipo scelto; identificazione, strati e falda si conservano (campi comuni),
+// strumento e letture ripartono da zero perché i due modelli non sono compatibili. Il file salvato non cambia.
+function cambiaTipo(tipo) {
+  if ((tipo === "CPTM") === isCptm()) return;
+  const n = tipo === "CPTM" ? nuovaProvaCptm() : nuovaProva();
+  Object.assign(n, { cantiere: p.cantiere, id: p.id, data_prova: p.data_prova, note: p.note, strati: p.strati.map((x) => ({ id: x.id, z_da_m: x.z_da_m, z_a_m: x.z_a_m, natura: x.natura, gamma_kN_m3: x.gamma_kN_m3, gamma_sat_kN_m3: x.gamma_sat_kN_m3, note: x.note, ...(tipo === "CPTM" ? {} : { caso_E: null }) })), falda: p.falda });
+  const aveva = p.letture.length;
+  p = n; chiudiImport();
+  notifiche = aveva ? [`Tipo di prova cambiato: ${aveva === 1 ? "la lettura e lo strumento sono stati azzerati" : `le ${aveva} letture e lo strumento sono stati azzerati`}; identificazione, strati e falda conservati.`] : [];
+  disegnaTutto();
+}
 function disegnaProva() {
+  const tipo = el("select", { id: "tipo-prova" }, el("option", { value: "DP" }, "Prova penetrometrica dinamica (DP)"), el("option", { value: "CPTM" }, "CPT a punta meccanica (CPTM)"));
+  tipo.value = isCptm() ? "CPTM" : "DP"; tipo.addEventListener("change", () => cambiaTipo(tipo.value));
   const c = $("prova"); c.replaceChildren(
     campo("Cantiere", p.cantiere, (v) => (p.cantiere = v), { testo: true }),
     campo("Identificativo prova", p.id, (v) => (p.id = v), { testo: true }),
-    campo("Data della prova", p.data_prova, (v) => (p.data_prova = v), { testo: true }));
+    campo("Data della prova", p.data_prova, (v) => (p.data_prova = v), { testo: true }),
+    el("label", {}, "Tipo di prova", tipo));
 }
 
 function disegnaStrumento() {
@@ -108,6 +126,7 @@ function cellaStrato(r, riga) {
   td.append(sel, tratto()); return td;
 }
 function aggiornaColonnaStrato() {
+  if (isCptm()) return; // la CPTM aggiorna lo strato a ogni controllo
   const righe = assegnaLetture(p).righe;
   document.querySelectorAll("#letture tbody tr").forEach((tr, i) => tr.querySelector("td.strato").replaceWith(cellaStrato(p.letture[i], righe[i])));
 }
@@ -160,7 +179,7 @@ function disegnaLetture() {
 }
 
 function disegnaStrati() {
-  const conE = colonneVisibili(p).some((c) => c.id === "E_ds"); // caso di E′ per strato (v0.4.2), dato salvato nel file
+  const conE = !isCptm() && colonneVisibili(p).some((c) => c.id === "E_ds"); // caso di E′ per strato (v0.4.2), dato salvato nel file
   const t = el("table", {}, el("thead", {}, el("tr", {}, ...["Strato", "Da (m)", "A (m)", "Natura del terreno", "γ (kN/m³)", "γsat (kN/m³)",
     ...(conE ? ["Caso di E′ (Kulhawy & Mayne 1990, eq. 5-26)"] : []), ""].map((h) => el("th", {}, h)))));
   const tb = el("tbody");
@@ -235,7 +254,18 @@ function disegnaStatistiche(errori) {
 }
 
 let notifiche = []; // avvisi di un'azione (es. eliminazione di uno strato), fino all'azione successiva dello stesso tipo
+function controllaCptm() {
+  scriviBozzaLocale();
+  const e = valida(p).concat(p.letture.some((r) => Number.isNaN(r.z_m) || Number.isNaN(r.qc) || Number.isNaN(r.fs)) ? ["valore numerico non leggibile in una lettura"] : []);
+  $("errori").replaceChildren(...(e.length ? e.map((m) => el("li", {}, m)) : [el("li", { class: "ok" }, "Nessun errore nei dati inseriti.")]));
+  $("avvisi").replaceChildren(...notifiche.map((m) => el("li", {}, m))); notifiche = [];
+  $("titolo-avvisi").hidden = !$("avvisi").children.length;
+  if (!e.length && p.letture.length) $("stampa-messaggio").hidden = true;
+  aggiornaCptm(p, e, { controlla, ridisegnaLetture: () => { disegnaLettureCptm(p, cbCptm); } });
+}
+const cbCptm = { controlla: () => controlla(), ridisegnaLetture: () => { disegnaLettureCptm(p, cbCptm); controlla(); } };
 function controlla() {
+  if (isCptm()) return controllaCptm();
   scriviBozzaLocale();
   const e = valida(p).concat(p.letture.some((r) => Number.isNaN(r.z_m) || Number.isNaN(r.N) || Number.isNaN(r.Nr)) ? ["valore numerico non leggibile in una lettura"] : []);
   const ul = $("errori");
@@ -337,6 +367,11 @@ function disegnaProfilo(errori) {
 disegnaLegenda($("profilo-legenda"));
 $("colonna-dichiarazione").textContent = DICHIARAZIONE_RETINI;
 
+function aggiungiLetturaCptm() {
+  p.letture.push({ z_m: p.letture.length ? null : 0, qc: null, fs: null, stato: "valida", assegnazione: null }); // dato da inserire, mai 0 inventato
+  disegnaLettureCptm(p, cbCptm); controlla();
+  document.querySelector("#cptm-letture tbody tr:last-child td:nth-child(1) input")?.focus();
+}
 function aggiungiLettura() {
   p.letture.push(nuovaLettura(p)); // B09: N vuoto da inserire, mai 0 inventato
   disegnaLetture(); controlla();
@@ -348,11 +383,37 @@ function aggiungiStrato() {
   disegnaStrati(); controlla();
 }
 
-function disegnaTutto() { disegnaProva(); disegnaStrumento(); disegnaLetture(); disegnaStrati(); disegnaSoglie(); controlla(); if (!$("import").hidden) anteprima(); }
+const SEZ_DP = ["s-strumento", "s-letture", "s-statistiche", "s-profilo", "s-rpd"], SEZ_CPTM = ["s-cptm-strumento", "s-cptm-letture", "s-cptm-statistiche", "s-cptm-profilo"];
+function mostraSezioni() {
+  for (const id of SEZ_DP) $(id).hidden = isCptm();
+  for (const id of SEZ_CPTM) $(id).hidden = !isCptm();
+  $("controlli-guida-dp").hidden = isCptm();
+}
+function disegnaTutto() {
+  mostraSezioni();
+  if (isCptm()) { disegnaProva(); disegnaStrumentoCptm(p, cbCptm); disegnaLettureCptm(p, cbCptm); disegnaStrati(); controlla(); if (!$("import").hidden) anteprima(); return; }
+  disegnaProva(); disegnaStrumento(); disegnaLetture(); disegnaStrati(); disegnaSoglie(); controlla(); if (!$("import").hidden) anteprima(); }
 
 // Importazione da Excel/CSV (specifica approvata il 02/12/2026): anteprima, poi sostituzione delle letture.
 let esitoImport = null;
+function anteprimaCptm() {
+  $("import-guida").textContent = `Colonne in quest'ordine: profondità z (m), q_c, f_s (nell'unità dichiarata: ${p.strumento.unita ?? "da scegliere nello strumento"}). ` +
+    "Separatore tabulatore (incolla da Excel) o «;»; virgola o punto decimale; prima riga di intestazione facoltativa. " +
+    "Nella colonna q_c: numero ≥ 0, vuoto = mancante, P = preforo, R = rifiuto; f_s facoltativa.";
+  $("import-conferma").hidden = true;
+  const testo = $("import-testo").value;
+  esitoImport = testo.trim() ? leggiLettureCptm(testo, p) : null;
+  const e = esitoImport?.errori ?? [], L = esitoImport?.letture ?? [];
+  $("import-errori").replaceChildren(...e.map((x) => el("li", {}, (x.riga ? `Riga ${x.riga}: ` : "") + x.messaggio)));
+  $("import-anteprima").replaceChildren(...(L.length ? [el("table", {},
+    el("thead", {}, el("tr", {}, ...["z (m)", "q_c", "f_s", "Stato"].map((h) => el("th", {}, h)))),
+    el("tbody", {}, ...L.map((r) => el("tr", {}, el("td", { class: "num" }, mostra(r.z_m)), el("td", { class: "num" }, mostra(r.qc)), el("td", { class: "num" }, mostra(r.fs)), el("td", {}, r.stato)))))] : []));
+  const b = $("import-esegui");
+  b.disabled = !L.length || e.length > 0;
+  b.textContent = L.length && !e.length ? `Importa ${L.length} letture${esitoImport.intestazione ? " (intestazione saltata)" : ""}` : "Importa";
+}
 function anteprima() {
+  if (isCptm()) return anteprimaCptm();
   const riv = p.strumento.rivestimento_usato;
   $("import-guida").textContent = `Colonne in quest'ordine: profondità z (m), ${riv ? "Np (colpi punta), Nr (colpi rivestimento)" : "N (colpi)"}. ` +
     "Separatore tabulatore (incolla da Excel) o «;»; virgola o punto decimale; prima riga di intestazione facoltativa. " +
@@ -382,9 +443,12 @@ function eseguiImport() {
     return;
   }
   p.letture = esitoImport.letture;
-  chiudiImport(); disegnaLetture(); controlla();
+  chiudiImport(); if (isCptm()) disegnaLettureCptm(p, cbCptm); else disegnaLetture(); controlla();
 }
-$("apri-import").addEventListener("click", () => { $("import").hidden = false; anteprima(); $("import-testo").focus(); });
+const apriImport = () => { $("import").hidden = false; anteprima(); $("import-testo").focus(); };
+$("apri-import").addEventListener("click", apriImport);
+$("cptm-apri-import").addEventListener("click", apriImport);
+$("cptm-agg-lettura").addEventListener("click", aggiungiLetturaCptm);
 $("import-testo").addEventListener("input", anteprima);
 $("import-esegui").addEventListener("click", eseguiImport);
 $("import-annulla").addEventListener("click", chiudiImport);

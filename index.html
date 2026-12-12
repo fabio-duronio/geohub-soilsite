@@ -10,7 +10,7 @@
 <body>
 <header>
   <h1>GeoHub-SoilSite</h1>
-  <p class="sotto">Prova penetrometrica dinamica · inserimento dati · versione 0.4.2</p>
+  <p class="sotto">Prove penetrometriche (DP e CPT a punta meccanica) · inserimento dati · versione 0.5.0</p>
   <div class="azioni">
     <button id="apri" type="button">Apri file…</button>
     <button id="salva" type="button">Salva file</button>
@@ -30,17 +30,13 @@
     <p id="bozze-dichiarazione" class="guida" hidden></p>
     <div class="azioni"><button id="agg-lettura" type="button">Aggiungi lettura</button>
       <button id="apri-import" type="button">Importa da Excel/CSV…</button></div>
-    <div id="import" class="riquadro" hidden>
-      <p class="guida" id="import-guida"></p>
-      <textarea id="import-testo" rows="8" spellcheck="false" placeholder="Incolla qui le righe copiate da Excel"></textarea>
-      <div class="azioni"><button id="import-scegli" type="button">Scegli file CSV…</button>
-        <input id="import-file" type="file" accept=".csv,.txt,text/csv,text/plain" hidden></div>
-      <ul id="import-errori"></ul>
-      <div id="import-anteprima"></div>
-      <p id="import-conferma" class="avviso" hidden></p>
-      <div class="azioni"><button id="import-esegui" type="button" disabled>Importa</button>
-        <button id="import-annulla" type="button">Annulla</button></div>
-    </div></section>
+</section>
+  <section id="s-cptm-strumento" hidden><h2>2. Strumento e dichiarazioni dell'operatore (CPT a punta meccanica)</h2><div id="cptm-strumento" class="griglia"></div>
+    <div id="cptm-dichiarazione" class="riquadro dichiarazioni" role="note"></div></section>
+  <section id="s-cptm-letture" hidden><h2>3. Letture q_c e f_s</h2><div id="cptm-letture"></div>
+    <p class="guida">q_c e f_s sono quelle fornite dall'operatore, nell'unità dichiarata, senza correzioni dell'app. R_f = f_s / q_c × 100, calcolata solo con q_c &gt; 0 e f_s inserita; non si salva. Ogni riga ha una sola quota z: q_c e f_s della stessa riga hanno la stessa quota (convenzione di modello).</p>
+    <div class="azioni"><button id="cptm-agg-lettura" type="button">Aggiungi lettura</button>
+      <button id="cptm-apri-import" type="button">Importa da Excel/CSV…</button></div></section>
   <section id="s-strati"><h2>4. Strati e falda</h2><div id="strati"></div>
     <div class="azioni"><button id="agg-strato" type="button">Aggiungi strato</button></div>
     <div id="falda" class="griglia"></div></section>
@@ -63,9 +59,28 @@
     <div id="rpd-tabella"></div>
     <p id="rpd-esclusioni" class="guida"></p>
     <p class="guida">R_pd = q_d (MPa) calcolata lettura per lettura, poi aggregata per strato: entrano solo le letture assegnate a uno strato (automaticamente o per scelta) con R_pd calcolata. Media aritmetica ± s (deviazione standard campionaria, divisore n − 1), mediana, minimo e massimo; stesse soglie di avviso di N. Nessun valore caratteristico. R_pd non entra in stampa, rapporto o quadro.</p></section>
+  <section id="s-cptm-statistiche" hidden><h2>5. Statistiche per strato (q_c e f_s in kPa, R_f in %)</h2>
+    <div id="cptm-statistiche"></div>
+    <p class="guida">Entrano solo le letture valide assegnate a uno strato (automaticamente o per scelta). Media aritmetica; mediana (con n pari, media dei due valori centrali); s = deviazione standard campionaria (divisore n − 1). La media di R_f è la media dei valori di riga, non il rapporto delle medie. Nessun valore caratteristico.</p></section>
+  <section id="s-cptm-profilo" hidden><h2>6. Profilo q_c, f_s e R_f</h2>
+    <p id="cptm-profilo-messaggio" class="avv" hidden>Profilo disponibile quando i dati non hanno errori (vedi Controlli).</p>
+    <div id="cptm-profilo"></div>
+    <ul id="cptm-colonna-legenda" aria-label="Legenda dei retini della colonna stratigrafica"></ul>
+    <h3 id="cptm-titolo-avvisi" class="avv">Avvisi (non bloccanti)</h3><ul id="cptm-avvisi"></ul></section>
+    <div id="s-import"><div id="import" class="riquadro" hidden>
+      <p class="guida" id="import-guida"></p>
+      <textarea id="import-testo" rows="8" spellcheck="false" placeholder="Incolla qui le righe copiate da Excel"></textarea>
+      <div class="azioni"><button id="import-scegli" type="button">Scegli file CSV…</button>
+        <input id="import-file" type="file" accept=".csv,.txt,text/csv,text/plain" hidden></div>
+      <ul id="import-errori"></ul>
+      <div id="import-anteprima"></div>
+      <p id="import-conferma" class="avviso" hidden></p>
+      <div class="azioni"><button id="import-esegui" type="button" disabled>Importa</button>
+        <button id="import-annulla" type="button">Annulla</button></div>
+    </div></div>
   <section id="s-controlli"><h2>Controlli</h2><ul id="errori"></ul>
     <h3 id="titolo-avvisi" hidden>Avvisi (non bloccanti)</h3><ul id="avvisi"></ul>
-    <p class="guida">Tratto: dalla profondità della riga precedente, di qualunque stato (o, per la prima riga, dal fondo del preforo o dal piano campagna), alla profondità z della lettura. Dopo un rifiuto, il conteggio successivo riparte dalla profondità registrata del rifiuto. Il passo dichiarato entra nel calcolo di β e fa da controllo: N_SPT,eq e R_pd si calcolano solo se il tratto della lettura coincide con il passo entro 1 mm. Falda e pesi di volume (γ, γsat) servono a calcolare σv0, u0 e σ′v0 alla profondità di ogni lettura; σ′v0 entra in C_N e quindi in (N1)60,E e Dr, e in φ′ (valori in bozza). Il caso di E′ scelto per ogni strato (sabbie con fini, pulite NC, pulite OC) entra in E′.</p></section>
+    <p id="controlli-guida-dp" class="guida">Tratto: dalla profondità della riga precedente, di qualunque stato (o, per la prima riga, dal fondo del preforo o dal piano campagna), alla profondità z della lettura. Dopo un rifiuto, il conteggio successivo riparte dalla profondità registrata del rifiuto. Il passo dichiarato entra nel calcolo di β e fa da controllo: N_SPT,eq e R_pd si calcolano solo se il tratto della lettura coincide con il passo entro 1 mm. Falda e pesi di volume (γ, γsat) servono a calcolare σv0, u0 e σ′v0 alla profondità di ogni lettura; σ′v0 entra in C_N e quindi in (N1)60,E e Dr, e in φ′ (valori in bozza). Il caso di E′ scelto per ogni strato (sabbie con fini, pulite NC, pulite OC) entra in E′.</p></section>
 </main>
 <footer>Dati sul dispositivo dell'utente: nessun server. Il file salvato contiene solo i dati inseriti.</footer>
 <div id="stampa" aria-hidden="true"></div>
