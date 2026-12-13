@@ -4,6 +4,7 @@
 import { ORIGINI_ER, erNonValido } from "../moduli/n60e.js";
 import { CASI_E, phiLetture, cuLetture, eLetture } from "../moduli/km1990.js";
 import { validaCptm } from "./cptm.js";
+import { sceltaRetinoValida } from "./retini.js";
 export const VERSIONE_SCHEMA = 1;
 export const STATI_LETTURA = ["valida", "preforo", "rifiuto", "mancante"];
 // Soglie sul numero di letture per strato (scelte di progetto, modificabili e salvate come dato dichiarato).
@@ -23,7 +24,7 @@ export function nuovaProva() {
       note: "",
     },
     letture: [],            // { z_m, N (=Np, colpi punta), Nr (colpi rivestimento, 0 se non usato), stato, assegnazione? (null | id strato | "esclusa") }
-    strati: [],             // { id, z_da_m, z_a_m, natura, gamma_kN_m3, gamma_sat_kN_m3, note, caso_E? (v0.4.2: null | con_fini | pulite_NC | pulite_OC) }
+    strati: [],             // { id, z_da_m, z_a_m, natura, retino_carg? (v0.5.1), gamma_kN_m3, gamma_sat_kN_m3, note, caso_E? (v0.4.2: null | con_fini | pulite_NC | pulite_OC) }
     falda: { quota_m: null, non_rilevata: false, note: "" }, // non_rilevata: facoltativo (v0.2), u0 = 0
     parametri_scelti: {},   // scelte motivate dell'utente per voce abilitata; vuoto in v0.1
     impostazioni_statistiche: { ...SOGLIE_PREDEFINITE }, // facoltativo nei file: se assente valgono le predefinite
@@ -88,6 +89,8 @@ export function valida(p) {
     // caso di E′ (v0.4.2, facoltativo nel file): dato di ingresso senza default
     if (s.caso_E !== undefined && s.caso_E !== null && !CASI_E.includes(s.caso_E))
       err.push(`strati[${i}].caso_E: ammessi solo «con_fini», «pulite_NC», «pulite_OC» o vuoto`);
+    // retino CARG scelto (v0.5.1, facoltativo): assente/null = automatico dalla natura
+    if (!sceltaRetinoValida(s.retino_carg)) err.push(`strati[${i}].retino_carg: retino non previsto (sigla CARG dello Strato 18, «nessuno» o vuoto)`);
   });
   const q = p.falda?.quota_m;
   if (q !== null && !(num(q) && q >= 0)) err.push("falda.quota_m non valida");

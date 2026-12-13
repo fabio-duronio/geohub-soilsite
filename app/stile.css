@@ -114,3 +114,8 @@ header #stampa-messaggio,header #bozza{color:var(--ink)}header #bozza button{bor
 #cptm-statistiche{overflow-x:auto}#cptm-avvisi{margin:0 0 8px;padding-left:18px;color:var(--warn);font-size:13.5px}
 .stampa-tela-cptm1{width:300px;height:860px}.stampa-tela-cptm{width:240px;height:860px}
 @media print{.st-cptm-pannelli{display:flex;justify-content:center;gap:1mm}img.profilo-cptm{display:block;height:auto;width:50mm}img.profilo-cptm:first-child{width:62mm}.st-dichiarazione{font-size:9pt;margin:2mm 0}}
+
+/* retino CARG per strato (v0.5.1) */
+#strati .retino-esito{display:block;margin-top:2px;font-size:.8em;color:#555}
+#strati .retino-esito:empty{display:none}
+#strati select.retino-carg{min-width:14.5em}

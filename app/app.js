@@ -6,6 +6,7 @@ import { assegnaLetture, eliminaStrato, nuovoIdStrato, fmt } from "../modello/st
 import { datiProfilo } from "../modello/profilo.js";
 import { creaGrafico, aggiornaGrafico, disegnaLegenda, disegnaLegendaRetini } from "./grafico.js";
 import { datiColonna, DICHIARAZIONE_RETINI } from "../modello/colonna.js";
+import { RETINI, RETINO_NESSUNO, riconosciNatura } from "../modello/retini.js";
 import { rpdLetture, AVVERTENZA, DICHIARAZIONI } from "../moduli/rpd.js";
 import { tensioniLetture } from "../moduli/tensioni.js";
 import { calcolaBeta, DICITURA_BETA, RIFERIMENTI_BETA } from "../moduli/beta.js";
@@ -51,7 +52,7 @@ const isCptm = () => p.tipo_prova === "CPTM";
 function cambiaTipo(tipo) {
   if ((tipo === "CPTM") === isCptm()) return;
   const n = tipo === "CPTM" ? nuovaProvaCptm() : nuovaProva();
-  Object.assign(n, { cantiere: p.cantiere, id: p.id, data_prova: p.data_prova, note: p.note, strati: p.strati.map((x) => ({ id: x.id, z_da_m: x.z_da_m, z_a_m: x.z_a_m, natura: x.natura, gamma_kN_m3: x.gamma_kN_m3, gamma_sat_kN_m3: x.gamma_sat_kN_m3, note: x.note, ...(tipo === "CPTM" ? {} : { caso_E: null }) })), falda: p.falda });
+  Object.assign(n, { cantiere: p.cantiere, id: p.id, data_prova: p.data_prova, note: p.note, strati: p.strati.map((x) => ({ id: x.id, z_da_m: x.z_da_m, z_a_m: x.z_a_m, natura: x.natura, ...(x.retino_carg ? { retino_carg: x.retino_carg } : {}), gamma_kN_m3: x.gamma_kN_m3, gamma_sat_kN_m3: x.gamma_sat_kN_m3, note: x.note, ...(tipo === "CPTM" ? {} : { caso_E: null }) })), falda: p.falda });
   const aveva = p.letture.length;
   p = n; chiudiImport();
   notifiche = aveva ? [`Tipo di prova cambiato: ${aveva === 1 ? "la lettura e lo strumento sono stati azzerati" : `le ${aveva} letture e lo strumento sono stati azzerati`}; identificazione, strati e falda conservati.`] : [];
@@ -180,12 +181,27 @@ function disegnaLetture() {
 
 function disegnaStrati() {
   const conE = !isCptm() && colonneVisibili(p).some((c) => c.id === "E_ds"); // caso di E′ per strato (v0.4.2), dato salvato nel file
-  const t = el("table", {}, el("thead", {}, el("tr", {}, ...["Strato", "Da (m)", "A (m)", "Natura del terreno", "γ (kN/m³)", "γsat (kN/m³)",
+  const t = el("table", {}, el("thead", {}, el("tr", {}, ...["Strato", "Da (m)", "A (m)", "Natura del terreno", "Retino CARG (colonna)", "γ (kN/m³)", "γsat (kN/m³)",
     ...(conE ? ["Caso di E′ (Kulhawy & Mayne 1990, eq. 5-26)"] : []), ""].map((h) => el("th", {}, h)))));
   const tb = el("tbody");
   p.strati.forEach((s, i) => {
     const n = (k) => { const inp = el("input", { type: "text", inputmode: "decimal", class: "num", value: mostra(s[k]) }); inp.addEventListener("input", () => { s[k] = leggiNum(inp.value); aggiornaColonnaStrato(); controlla(); }); return el("td", {}, inp); };
-    const nat = el("input", { type: "text", value: s.natura }); nat.addEventListener("input", () => { s.natura = nat.value; aggiornaColonnaStrato(); controlla(); });
+    // Retino CARG (v0.5.1): «Automatico» lascia il campo assente nel file (riconoscimento dalla natura); la scelta prevale sulla natura.
+    const ret = el("select", { class: "retino-carg", title: "Retino della colonna stratigrafica (Libreria dei simboli CARG, Strato 18)" },
+      el("option", { value: "" }, "Automatico (dalla natura)"),
+      ...Object.entries(RETINI).map(([k, x]) => el("option", { value: k }, `${k} – ${x.nome}`)),
+      el("option", { value: RETINO_NESSUNO }, "Nessuno (fascia bianca)"));
+    ret.value = s.retino_carg && (Object.hasOwn(RETINI, s.retino_carg) || s.retino_carg === RETINO_NESSUNO) ? s.retino_carg : "";
+    const esito = el("span", { class: "retino-esito" });
+    const aggiornaEsito = () => {
+      if (ret.value) { esito.textContent = ""; return; }
+      const r = riconosciNatura(s.natura);
+      esito.textContent = r.retino ? `→ ${r.retino.id}` : "→ non riconosciuto";
+      esito.title = r.retino ? `${r.retino.id} – ${r.retino.nome}, riconosciuto dalla natura` : `Natura non associata a un retino: ${r.motivo}`;
+    };
+    ret.addEventListener("change", () => { if (ret.value) s.retino_carg = ret.value; else delete s.retino_carg; aggiornaEsito(); controlla(); });
+    aggiornaEsito();
+    const nat = el("input", { type: "text", value: s.natura }); nat.addEventListener("input", () => { s.natura = nat.value; aggiornaEsito(); aggiornaColonnaStrato(); controlla(); });
     const del = el("button", { type: "button", class: "x", title: "Elimina strato" }, "×");
     del.addEventListener("click", () => {
       const k = eliminaStrato(p, s.id);
@@ -196,7 +212,7 @@ function disegnaStrati() {
       ...CASI_E.map((k) => el("option", { value: k }, ETICHETTE_CASO_E[k])));
     caso.value = CASI_E.includes(s.caso_E) ? s.caso_E : "";
     caso.addEventListener("change", () => { s.caso_E = caso.value || null; controlla(); });
-    tb.append(el("tr", {}, el("td", { class: "id" }, s.id), n("z_da_m"), n("z_a_m"), el("td", {}, nat), n("gamma_kN_m3"), n("gamma_sat_kN_m3"),
+    tb.append(el("tr", {}, el("td", { class: "id" }, s.id), n("z_da_m"), n("z_a_m"), el("td", {}, nat), el("td", { class: "retino" }, ret, esito), n("gamma_kN_m3"), n("gamma_sat_kN_m3"),
       ...(conE ? [el("td", {}, caso)] : []), el("td", {}, del)));
   });
   t.append(tb); $("strati").replaceChildren(t);
