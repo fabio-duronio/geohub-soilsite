@@ -119,3 +119,5 @@ header #stampa-messaggio,header #bozza{color:var(--ink)}header #bozza button{bor
 #strati .retino-esito{display:block;margin-top:2px;font-size:.8em;color:#555}
 #strati .retino-esito:empty{display:none}
 #strati select.retino-carg{min-width:14.5em}
+/* massimo di classe accanto a incudine e aste (13/12/2026) */
+#strumento .max-classe{display:block;font-size:.8em;color:#555;margin-top:2px}

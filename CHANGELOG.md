@@ -2,13 +2,16 @@
 
 ## App 0.5.1 — 2026-12-13
 
-Scelta esplicita del retino CARG per ogni strato, accanto alla natura del terreno (DP e CPTM). Nessun calcolo cambia.
+Scelta esplicita del retino CARG per ogni strato, accanto alla natura del terreno (DP e CPTM); valori nominali delle classi DP applicabili con un pulsante. Nessuna formula cambia.
 
 - **Menu «Retino CARG (colonna)»** nella tabella degli strati: «Automatico (dalla natura)» (predefinito), i 16 retini dello Strato 18 della Libreria dei simboli CARG (sigla e nome, es. «LA/AL – limo e argilla»), «Nessuno (fascia bianca)». Motivo: la natura è una descrizione libera (es. «Coltre eluvio-colluviale») e spesso non contiene le parole della tessitura; il riconoscimento automatico resta, ma il retino si può ora scegliere.
 - **Precedenza**: il retino scelto prevale sulla natura; con «Automatico» sotto il menu compare il retino riconosciuto o «non riconosciuto». L'avviso «natura non associata a un retino CARG» compare solo in automatico e ora indica che il retino si può scegliere; «Nessuno» lascia la fascia bianca senza avviso e in legenda compare «nessun retino (scelta)».
 - **File**: nuovo campo facoltativo dello strato `retino_carg` (sigla del retino o `nessuno`), scritto solo se scelto; in automatico il campo è assente, quindi i file della 0.5.0 restano validi e invariati. Valori non previsti sono errori di validazione (DP e CPTM).
 - **Dichiarazione dei retini** (schermo e stampa): «Retino scelto per lo strato o riconosciuto in automatico dalla natura: convenzione di visualizzazione, non classificazione geologica».
 - **Invariato**: gli avvisi di φ′, c_u, E′ e Dr sugli strati coesivi o senza sabbia continuano a leggere la sola natura; la scelta del retino è solo grafica.
+- **Valori nominali di classe** (DP; supera la decisione del 30/11 «classe = etichetta»): pulsante «Applica valori nominali della classe» che compila solo massa del maglio, altezza di caduta e area della punta da EN ISO 22476-2:2005+A1:2011, Tab. 1 (DPL 10 kg, 0,50 m, 0,0010 m²; DPM 30 kg, 0,50 m, 0,0015 m²; DPH 50 kg, 0,50 m, 0,0015 m²; DPSH-A 63,5 kg, 0,50 m, 0,0016 m²; DPSH-B 63,5 kg, 0,75 m, 0,0020 m²). Il cambio di classe da solo non modifica i campi; il preset AGI 1977 resta distinto e la sua etichetta si azzera applicando la classe. Incudine e guida, aste per metro: mai compilati, con il massimo di classe accanto al campo. Angolo della punta, lunghezza delle aste e passo esclusi.
+- **Avviso di tolleranza** (non bloccante, interfaccia e sezione 7 della stampa): massa del maglio o altezza di caduta fuori dalla tolleranza della classe (limiti compresi); nessun avviso con il preset AGI 1977.
+- **CPTM**: l'avviso su q_c non corretta per il peso delle aste interne cita ASTM D3441, §5.11.
 
 ## App 0.5.0 — 2026-12-12
 

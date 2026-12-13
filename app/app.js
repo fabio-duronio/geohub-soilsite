@@ -7,6 +7,7 @@ import { datiProfilo } from "../modello/profilo.js";
 import { creaGrafico, aggiornaGrafico, disegnaLegenda, disegnaLegendaRetini } from "./grafico.js";
 import { datiColonna, DICHIARAZIONE_RETINI } from "../modello/colonna.js";
 import { RETINI, RETINO_NESSUNO, riconosciNatura } from "../modello/retini.js";
+import { CLASSI_DP, valoriNominali, avvisiClasse, RIF_CLASSI } from "../modello/classi.js";
 import { rpdLetture, AVVERTENZA, DICHIARAZIONI } from "../moduli/rpd.js";
 import { tensioniLetture } from "../moduli/tensioni.js";
 import { calcolaBeta, DICITURA_BETA, RIFERIMENTI_BETA } from "../moduli/beta.js";
@@ -71,7 +72,13 @@ function disegnaProva() {
 function disegnaStrumento() {
   const s = p.strumento, c = $("strumento");
   const sel = el("select", {}, ...CLASSI.map((k) => el("option", { value: k }, k || "— non indicata —")));
-  sel.value = s.classe ?? ""; sel.addEventListener("change", () => { s.classe = sel.value || null; controlla(); });
+  sel.value = s.classe ?? ""; sel.addEventListener("change", () => { s.classe = sel.value || null; disegnaStrumento(); controlla(); });
+  // Valori nominali di classe (specifica approvata il 13/12/2026): solo con il pulsante, solo maglio, caduta e area.
+  const k = s.classe && Object.hasOwn(CLASSI_DP, s.classe) ? CLASSI_DP[s.classe] : null;
+  const nom = el("button", { type: "button", id: "applica-classe", title: `Massa del maglio, altezza di caduta e area della punta (${RIF_CLASSI})` }, "Applica valori nominali della classe");
+  nom.disabled = !k;
+  nom.addEventListener("click", () => { const v = valoriNominali(s.classe); if (v) { Object.assign(s, v); disegnaTutto(); } });
+  const conMax = (lab, max, u) => { if (k) lab.append(el("span", { class: "max-classe" }, `max classe ${s.classe}: ${String(max).replace(".", ",")} ${u}`)); return lab; };
   const pre = el("button", { type: "button" }, "Applica preset AGI 1977");
   pre.addEventListener("click", () => { Object.assign(s, PRESET_AGI); disegnaTutto(); }); // B07: classe «non indicata» (PRESET_AGI.classe = null)
   const chk = el("input", { type: "checkbox" }); chk.checked = s.rivestimento_usato;
@@ -86,13 +93,13 @@ function disegnaStrumento() {
     numCampo("Area della punta", s, "A_punta_m2", "m²"),
     numCampo("Angolo della punta", s, "angolo_punta_deg", "°"),
     numCampo("Passo di misura", s, "passo_m", "m"),
-    numCampo("Massa aste per metro", s, "m_aste_per_m_kg_m", "kg/m"),
+    conMax(numCampo("Massa aste per metro", s, "m_aste_per_m_kg_m", "kg/m"), k?.max_aste_kg_m, "kg/m"),
     numCampo("Lunghezza di un'asta", s, "lunghezza_aste_m", "m"), // nome interno invariato (decisione del 02/12/2026)
-    numCampo("Massa incudine e guida", s, "m_incudine_guida_kg", "kg"),
+    conMax(numCampo("Massa incudine e guida", s, "m_incudine_guida_kg", "kg"), k?.max_incudine_kg, "kg"),
     ...campiER(s),
     el("label", { class: "chk" }, chk, "Prova eseguita con rivestimento"),
     ...(s.rivestimento_usato ? [numCampo("Caduta sul rivestimento H′", s, "H_rivestimento_m", "m")] : []),
-    el("div", {}, pre));
+    el("div", {}, nom, " ", pre));
   const av = $("avviso-preset"); av.hidden = s.preset !== "AGI 1977"; av.textContent = AVVISO_AGI;
 }
 
@@ -289,7 +296,7 @@ function controlla() {
   // avvisi su strati e assegnazione: non bloccanti, mostrati quando i dati sono senza errori
   const rpd = e.length ? null : rpdLetture(p);
   const ten = e.length ? null : tensioniLetture(p);
-  const a = notifiche.concat(e.length ? [] : assegnaLetture(p).avvisi, e.length ? [] : datiColonna(p).avvisi, ten ? ten.avvisi : [], rpd && colonneVisibili(p).some((c) => c.id === "R_pd") ? rpd.avvisi : []);
+  const a = notifiche.concat(avvisiClasse(p.strumento), e.length ? [] : assegnaLetture(p).avvisi, e.length ? [] : datiColonna(p).avvisi, ten ? ten.avvisi : [], rpd && colonneVisibili(p).some((c) => c.id === "R_pd") ? rpd.avvisi : []);
   $("avvisi").replaceChildren(...a.map((m) => el("li", {}, m)));
   notifiche = []; // mostrate una volta: la modifica, l'aggiunta o il caricamento successivi le azzerano
   $("titolo-avvisi").hidden = !a.length;
