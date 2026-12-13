@@ -24,10 +24,13 @@ ok(s05.includes("R_f") && s05.includes("rapporto di attrito meccanico") && s05.i
 ok(/versione_schema/.test(s05) && /file DP/.test(s05) && /invariat/.test(s05), "CHANGELOG 0.5.0: schema 2 solo per CPTM, file DP invariati");
 ok(/modulo edometrico/.test(s05) && /v0\.4\.3/.test(s05), "CHANGELOG 0.5.0: M rinviato alla v0.4.3");
 
-const readme = readFileSync("README.md", "utf8");
-ok(/## Cosa fa la v0\.5/.test(readme) && /## Cosa non fa/.test(readme), "README: sezioni «Cosa fa la v0.5» e «Cosa non fa»");
-ok(!/## Cosa fa la v0\.4/.test(readme), "README: nessuna sezione «Cosa fa la v0.4»");
-ok(/CPT a punta meccanica/i.test(readme) && /nessuna correlazione/i.test(readme), "README: CPTM e nessuna correlazione");
+// dal 13/12/2026 il dettaglio tecnico è in METODI.md; il README è la presentazione breve con il collegamento
+const readme = readFileSync("METODI.md", "utf8");
+ok(/## Cosa fa la v0\.5/.test(readme) && /## Cosa non fa/.test(readme), "METODI: sezioni «Cosa fa la v0.5» e «Cosa non fa»");
+ok(!/## Cosa fa la v0\.4/.test(readme), "METODI: nessuna sezione «Cosa fa la v0.4»");
+ok(/CPT a punta meccanica/i.test(readme) && /nessuna correlazione/i.test(readme), "METODI: CPTM e nessuna correlazione");
+const rdm = readFileSync("README.md", "utf8");
+ok(rdm.includes("](METODI.md)") && rdm.includes("https://fabio-duronio.github.io/geohub-soilsite/") && /NTC 2018, §6\.2\.2/.test(rdm), "README: collegamenti all'app e a METODI.md, dicitura sui valori caratteristici");
 
 for (const id of ["qc", "fs", "Rf"]) ok(CATALOGO[id]?.stato_uso === "calcolabile", `catalogo: ${id} calcolabile`);
 for (const id of ["Dr_cpt", "phi_cpt", "Su_cpt", "E_cpt", "M_cpt"]) ok(CATALOGO[id]?.stato_uso === "disabilitata", `catalogo: ${id} disabilitata`);
