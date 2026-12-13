@@ -77,8 +77,9 @@ ok(r[6].valore === null && r[6].avviso.startsWith("C_N non calcolato: ") && r[6]
 ok(vistaN160e(nuovaProva()).righe.length === 0, "prova vuota");
 
 // 5. README e CHANGELOG: la Tab. 7 non è un impegno della v0.4, solo con dati SPT reali
-const rd = readFileSync("README.md", "utf8"), ch = readFileSync("CHANGELOG.md", "utf8");
-ok(!/v0\.4, insieme alle correzioni della Tab\. 7/.test(rd) && /Tab\. 7[^\n]*dati SPT reali/.test(rd), "README: Tab. 7 solo con dati SPT reali");
+const rd = readFileSync("METODI.md", "utf8"), // dettaglio tecnico spostato dal README il 13/12/2026
+  ch = readFileSync("CHANGELOG.md", "utf8");
+ok(!/v0\.4, insieme alle correzioni della Tab\. 7/.test(rd) && /Tab\. 7[^\n]*dati SPT reali/.test(rd), "METODI: Tab. 7 solo con dati SPT reali");
 ok(!/Rinviati alla v0\.4\*\*: correzioni della Tab\. 7/.test(ch) && /Tab\. 7[^\n]*dati SPT reali/.test(ch), "CHANGELOG: Tab. 7 solo con dati SPT reali");
 
 console.log("ok bozze:", n, "controlli");
