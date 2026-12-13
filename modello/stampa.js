@@ -8,6 +8,7 @@ import { assegnaLetture, fmt, DICHIARAZIONE_RIFIUTO } from "./strati.js";
 import { statisticheStrati } from "./statistiche.js";
 import { datiProfilo } from "./profilo.js";
 import { datiColonna, DICHIARAZIONE_RETINI } from "./colonna.js";
+import { avvisiClasse } from "./classi.js";
 import { tensioniLetture, DICHIARAZIONE_TENSIONI } from "../moduli/tensioni.js";
 
 export const TITOLO = "GeoHub-SoilSite – Prova penetrometrica dinamica";
@@ -103,7 +104,7 @@ export function datiStampa(p, opz = {}) {
   const mancanti = [...(s.classe ? [] : ["classe"]), ...STRUMENTO.filter(([k]) => !num(s[k])).map(([, , nome]) => nome),
     ...(riv && !num(s.H_rivestimento_m) ? ["caduta sul rivestimento H′"] : [])];
   const avvisi = [...(opz.avvisoPreset ? [opz.avvisoPreset] : []),
-    ...(mancanti.length ? [`Strumento: campi non forniti: ${mancanti.join(", ")}.`] : []), ...ass.avvisi, ...colonna.avvisi, ...ten.avvisi];
+    ...(mancanti.length ? [`Strumento: campi non forniti: ${mancanti.join(", ")}.`] : []), ...avvisiClasse(s), ...ass.avvisi, ...colonna.avvisi, ...ten.avvisi];
   const note = [...(p.note?.trim() ? [`Prova: ${p.note.trim()}`] : []), ...(s.note?.trim() ? [`Strumento: ${s.note.trim()}`] : [])];
 
   return esito(null, [

@@ -131,7 +131,7 @@ export function righeCptm(p) {
 export function avvisiCptm(p) {
   const av = [], s = p.strumento ?? {};
   if (s.qc_corretta_aste_interne === "no")
-    av.push("q_c dichiarata non corretta per il peso delle aste interne (ASTM D3441): l'app non applica alcuna correzione; verificare i valori con chi ha eseguito la prova.");
+    av.push("q_c dichiarata non corretta per il peso delle aste interne (ASTM D3441, §5.11): l'app non applica alcuna correzione; verificare i valori con chi ha eseguito la prova.");
   if (num(s.passo_nominale_m)) {
     const L = (p.letture ?? []).filter((r) => r.stato === "valida" && num(r.z_m));
     for (let i = 1; i < L.length; i++) {

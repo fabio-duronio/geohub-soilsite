@@ -85,7 +85,7 @@ await page.evaluate(() => {
 const classe = "#strumento select";
 await page.selectOption(classe, "DPSH-A");
 ok((await page.evaluate(() => window.__soilsite.prova.strumento.classe)) === "DPSH-A", "classe scelta");
-await page.click("#strumento button");
+await page.click("#strumento button:has-text(\"Applica preset AGI 1977\")"); // dal 13/12/2026 nella sezione ci sono due pulsanti
 const s7 = await page.evaluate(() => window.__soilsite.prova.strumento);
 ok(s7.classe === null && (await page.inputValue(classe)) === "", "preset: classe «non indicata»");
 ok(s7.preset === "AGI 1977" && s7.m_maglio_kg === 73 && s7.h_caduta_m === 0.75 && s7.angolo_punta_deg === 60 && s7.passo_m === 0.3 && s7.m_aste_per_m_kg_m === 4.6
