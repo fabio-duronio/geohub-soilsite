@@ -7,15 +7,18 @@ import { CATALOGO } from "../catalogo/catalogo.js";
 
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
-ok(VERSIONE_APP === "0.5.0", "VERSIONE_APP = 0.5.0");
+ok(/^0\.5\.\d+$/.test(VERSIONE_APP), "VERSIONE_APP della serie 0.5 (0.5.1 dal 13/12/2026)");
 ok(VERSIONE_CATALOGO === "0.5", "VERSIONE_CATALOGO = 0.5");
 
 const ch = readFileSync("CHANGELOG.md", "utf8").split("\n");
 const titoli = ch.filter((r) => r.startsWith("## "));
-ok(titoli[0] === "## App 0.5.0 — 2026-12-12", "primo titolo del CHANGELOG = App 0.5.0 — 2026-12-12");
-ok(titoli[1] === "## App 0.4.2 — 2026-12-10", "secondo titolo del CHANGELOG = App 0.4.2 — 2026-12-10");
+// dalla 0.5.1 (13/12/2026) la sezione 0.5.0 non è più la prima: la si cerca per titolo
+const i05 = titoli.indexOf("## App 0.5.0 — 2026-12-12");
+ok(titoli[0] === "## App 0.5.1 — 2026-12-13", "primo titolo del CHANGELOG = App 0.5.1 — 2026-12-13");
+ok(i05 === 1, "titolo App 0.5.0 — 2026-12-12 subito dopo la 0.5.1");
+ok(titoli[i05 + 1] === "## App 0.4.2 — 2026-12-10", "titolo successivo = App 0.4.2 — 2026-12-10");
 ok(!titoli.some((t) => /non rilasciato/i.test(t)), "nessuna sezione «Non rilasciato»");
-const s05 = ch.slice(ch.indexOf(titoli[0]) + 1, ch.indexOf(titoli[1])).join("\n");
+const s05 = ch.slice(ch.indexOf(titoli[i05]) + 1, ch.indexOf(titoli[i05 + 1])).join("\n");
 ok(/punta meccanica/i.test(s05) && /senza correlazioni/i.test(s05) && /catalogo dei metodi 0\.5/i.test(s05), "CHANGELOG 0.5.0: CPTM, senza correlazioni, catalogo 0.5");
 ok(s05.includes("R_f") && s05.includes("rapporto di attrito meccanico") && s05.includes("ASTM D3441"), "CHANGELOG 0.5.0: R_f, ASTM D3441");
 ok(/versione_schema/.test(s05) && /file DP/.test(s05) && /invariat/.test(s05), "CHANGELOG 0.5.0: schema 2 solo per CPTM, file DP invariati");

@@ -1,5 +1,15 @@
 # Changelog
 
+## App 0.5.1 — 2026-12-13
+
+Scelta esplicita del retino CARG per ogni strato, accanto alla natura del terreno (DP e CPTM). Nessun calcolo cambia.
+
+- **Menu «Retino CARG (colonna)»** nella tabella degli strati: «Automatico (dalla natura)» (predefinito), i 16 retini dello Strato 18 della Libreria dei simboli CARG (sigla e nome, es. «LA/AL – limo e argilla»), «Nessuno (fascia bianca)». Motivo: la natura è una descrizione libera (es. «Coltre eluvio-colluviale») e spesso non contiene le parole della tessitura; il riconoscimento automatico resta, ma il retino si può ora scegliere.
+- **Precedenza**: il retino scelto prevale sulla natura; con «Automatico» sotto il menu compare il retino riconosciuto o «non riconosciuto». L'avviso «natura non associata a un retino CARG» compare solo in automatico e ora indica che il retino si può scegliere; «Nessuno» lascia la fascia bianca senza avviso e in legenda compare «nessun retino (scelta)».
+- **File**: nuovo campo facoltativo dello strato `retino_carg` (sigla del retino o `nessuno`), scritto solo se scelto; in automatico il campo è assente, quindi i file della 0.5.0 restano validi e invariati. Valori non previsti sono errori di validazione (DP e CPTM).
+- **Dichiarazione dei retini** (schermo e stampa): «Retino scelto per lo strato o riconosciuto in automatico dalla natura: convenzione di visualizzazione, non classificazione geologica».
+- **Invariato**: gli avvisi di φ′, c_u, E′ e Dr sugli strati coesivi o senza sabbia continuano a leggere la sola natura; la scelta del retino è solo grafica.
+
 ## App 0.5.0 — 2026-12-12
 
 Archivio della CPT a punta meccanica (CPTM), senza correlazioni; specifica `soilsite-v050-cpt-specifica.md` (decisioni D1–D3). Catalogo dei metodi 0.5. Nessun valore caratteristico né di progetto (NTC 2018 §6.2.2).

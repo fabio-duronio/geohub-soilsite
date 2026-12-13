@@ -2,7 +2,7 @@
 
 Prova penetrometrica dinamica (DP) e CPT a punta meccanica (CPTM): inserimento e importazione delle letture, strati e falda, assegnazione delle letture agli strati, statistiche descrittive per strato, profilo N/profondità, tensioni verticali per lettura, normalizzazioni del numero di colpi in bozza e stampa A4 del rapporto di prova.
 
-**Stato: versione 0.5.0** (nuova: archivio della CPT a punta meccanica, senza correlazioni; prova DP invariata: normalizzazioni in bozza C_N, N60,E e (N1)60,E; correlazioni in bozza Dr, φ′, c_u ed E′). Le modifiche sono descritte in CHANGELOG.md. I risultati vanno verificati dal professionista che usa l'app.
+**Stato: versione 0.5.1** (nuova: archivio della CPT a punta meccanica, senza correlazioni; prova DP invariata: normalizzazioni in bozza C_N, N60,E e (N1)60,E; correlazioni in bozza Dr, φ′, c_u ed E′). Le modifiche sono descritte in CHANGELOG.md. I risultati vanno verificati dal professionista che usa l'app.
 
 ## Cosa fa la v0.5
 **CPT a punta meccanica (CPTM), novità della v0.5.0** (tipo di prova da scegliere nella sezione «Prova»; nessuna correlazione):
@@ -11,6 +11,7 @@ Prova penetrometrica dinamica (DP) e CPT a punta meccanica (CPTM): inserimento e
 - Dichiarazione obbligatoria, a schermo e in stampa: la f_s della punta meccanica non è confrontabile con quella elettrica (ASTM D3441), la separazione punta/attrito non è completa e nessuna correlazione di SoilSite userà f_s senza conversione dichiarata.
 - Campo informativo «q_c già corretta per il peso delle aste interne» (sì, no, non noto): con «no» compare un avviso, mai una correzione automatica. C_t si può dichiarare ma non entra nei calcoli.
 - Profilo q_c, f_s e R_f con la colonna stratigrafica, assegnazione agli strati per quota, statistiche per strato, stampa A4 con la dicitura NTC 2018, §6.2.2.
+- Colonna stratigrafica (DP e CPTM) con i retini CARG: per ogni strato il retino si sceglie da un menu (16 retini dello Strato 18 o «nessuno») oppure si riconosce in automatico dalla natura del terreno.
 - Nessuna correlazione (Dr, φ′, S_u, E′, M) e nessuna tensione verticale per la CPTM. I file DP restano alla versione di schema 1; solo i file CPTM scrivono la versione 2.
 
 **Prova DP** (invariata rispetto alla v0.4.2):

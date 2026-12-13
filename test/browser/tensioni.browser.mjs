@@ -51,13 +51,13 @@ ok((await page.textContent("#avvisi")).includes("oltre l'ultimo strato"), "avvis
 ok((await page.textContent("#s-letture")).includes("9,81 kN/m³"), "dichiarazione della convenzione sotto le letture");
 
 // γsat modificato in tabella: valori aggiornati
-await page.fill("#strati tbody tr:nth-child(2) td:nth-child(6) input", "21");
+await page.fill("#strati tbody tr:nth-child(2) td:nth-child(7) input", "21");
 C = await celle(); ok(C[3][0] === "57,5", "σv0 aggiornata: " + C[3]);
 // γsat < γ: errore bloccante del calcolo
-await page.fill("#strati tbody tr:nth-child(2) td:nth-child(6) input", "16");
+await page.fill("#strati tbody tr:nth-child(2) td:nth-child(7) input", "16");
 C = await celle(); ok(C.every((c) => c.join() === "—,—,—"), "nessun valore con γsat < γ: " + JSON.stringify(C));
 ok((await page.textContent("#avvisi")).includes("γsat < γ"), "motivo del blocco tra gli avvisi");
-await page.fill("#strati tbody tr:nth-child(2) td:nth-child(6) input", "20");
+await page.fill("#strati tbody tr:nth-child(2) td:nth-child(7) input", "20");
 
 // falda non dichiarata, poi «non rilevata»
 await page.fill("#falda input[type=text]", "");

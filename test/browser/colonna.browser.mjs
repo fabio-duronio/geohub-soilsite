@@ -89,6 +89,24 @@ ok(M.strato2 > 0.01, "strato 2 riconosciuto dopo la modifica: " + M.strato2);
 ok(JSON.stringify(await page.$$eval("#colonna-legenda li", (li) => li.map((x) => x.textContent))) === JSON.stringify(["LA/AL – limo e argilla", "S – sabbia", "GS/SG – ghiaia e sabbia"]), "legenda aggiornata");
 await page.fill("#strati tbody tr:nth-child(2) td:nth-child(4) input", "terreno di riporto");
 
+// retino CARG scelto per strato (v0.5.1): menu con automatico, 16 retini e «nessuno»; la scelta prevale sulla natura
+const sel2 = "#strati tbody tr:nth-child(2) select.retino-carg";
+const voci = await page.$$eval(`${sel2} option`, (o) => o.map((x) => x.value));
+ok(voci.length === 18 && voci[0] === "" && voci.includes("LA/AL") && voci.at(-1) === "nessuno", "voci del menu: " + voci);
+ok((await page.textContent("#strati tbody tr:nth-child(2) .retino-esito")) === "→ non riconosciuto", "esito automatico accanto al menu");
+await page.selectOption(sel2, "GS/SG");
+M = await misura();
+ok(M.strato2 > 0.01, "strato 2 con il retino scelto: " + M.strato2);
+ok(!(await page.textContent("#avvisi")).includes("Strato 2: natura"), "nessun avviso con il retino scelto");
+ok(await page.evaluate(() => window.__soilsite.prova.strati[1].retino_carg) === "GS/SG", "scelta salvata nello strato");
+await page.selectOption(sel2, "nessuno");
+M = await misura();
+ok(M.strato2 < 0.005 && !(await page.textContent("#avvisi")).includes("Strato 2: natura"), "«nessuno»: fascia bianca senza avviso");
+ok((await page.$$eval("#colonna-legenda li", (li) => li.map((x) => x.textContent))).includes("nessun retino (scelta)"), "legenda con «nessun retino»");
+await page.selectOption(sel2, "");
+ok(await page.evaluate(() => !("retino_carg" in window.__soilsite.prova.strati[1])), "automatico: campo assente dal file");
+ok((await page.textContent("#avvisi")).includes("Strato 2: natura «terreno di riporto» non associata"), "automatico: avviso di nuovo presente");
+
 // stampa: colonna nell'immagine del profilo, legenda dei retini e dichiarazione
 await page.evaluate(() => { window.print = () => {}; });
 await page.click("#stampa-avvia");

@@ -2,6 +2,7 @@
 // Archivio delle letture q_c e f_s con R_f e statistiche per strato; nessuna correlazione. Il file JSON contiene SOLO dati
 // di input; R_f, le unità convertite e le statistiche si ricalcolano a ogni chiamata e non si salvano.
 // Modulo autonomo (nessuna dipendenza dal modello DP): i file DP restano alla versione di schema 1.
+import { sceltaRetinoValida } from "./retini.js"; // retini condivisi con la DP (colonna stratigrafica)
 export const VERSIONE_SCHEMA_CPTM = 2;
 export const STATI_CPTM = ["valida", "preforo", "rifiuto", "mancante"];
 export const TIPI_PUNTA = ["con_manicotto", "senza_manicotto"];
@@ -35,7 +36,7 @@ export function nuovaProvaCptm() {
       note: "",
     },
     letture: [],   // { z_m, qc, fs, stato, assegnazione? (null | id strato | "esclusa") } – qc e fs nell'unità dichiarata
-    strati: [],    // { id, z_da_m, z_a_m, natura, gamma_kN_m3, gamma_sat_kN_m3, note }
+    strati: [],    // { id, z_da_m, z_a_m, natura, retino_carg? (v0.5.1), gamma_kN_m3, gamma_sat_kN_m3, note }
     falda: { quota_m: null, non_rilevata: false, note: "" },
   };
 }
@@ -83,6 +84,8 @@ export function validaCptm(p) {
     if (!(num(x.z_da_m) && num(x.z_a_m) && x.z_da_m >= 0 && x.z_a_m > x.z_da_m)) err.push(`strati[${i}]: intervallo non valido`);
     if (i > 0 && x.z_da_m < st[i - 1].z_a_m) err.push(`strati[${i}]: sovrapposto al precedente`);
     for (const g of ["gamma_kN_m3", "gamma_sat_kN_m3"]) if (x[g] !== null && x[g] !== undefined && !(num(x[g]) && x[g] > 0)) err.push(`strati[${i}].${g}: non valido`);
+    // retino CARG scelto (v0.5.1, facoltativo): assente/null = automatico dalla natura
+    if (!sceltaRetinoValida(x.retino_carg)) err.push(`strati[${i}].retino_carg: retino non previsto (sigla CARG dello Strato 18, «nessuno» o vuoto)`);
   });
   const q = p.falda?.quota_m;
   if (q !== null && q !== undefined && !(num(q) && q >= 0)) err.push("falda.quota_m non valida");

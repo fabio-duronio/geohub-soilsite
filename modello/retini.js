@@ -57,3 +57,18 @@ export function riconosciNatura(natura) {
   if (!id) return { componenti, retino: null, motivo: "combinazione non prevista nella libreria CARG" };
   return { componenti, retino: { id, nome: RETINI[id].nome }, motivo: null };
 }
+
+// Scelta del retino per strato (v0.5.1, campo facoltativo `retino_carg` del file): assente o null = automatico dalla natura;
+// «nessuno» = fascia bianca senza avviso; una sigla di RETINI = retino scelto dal geologo, che prevale sulla natura.
+export const RETINO_NESSUNO = "nessuno";
+export const SCELTE_RETINO = Object.freeze([...Object.keys(RETINI), RETINO_NESSUNO]);
+export const sceltaRetinoValida = (v) => v === undefined || v === null || SCELTE_RETINO.includes(v);
+
+/** Retino di uno strato: { retino, motivo, origine } con origine «scelto», «nessuno» o «natura» (riconoscimento automatico). */
+export function retinoStrato(s) {
+  const v = s?.retino_carg;
+  if (v === RETINO_NESSUNO) return { retino: null, motivo: null, origine: "nessuno" };
+  if (v && Object.hasOwn(RETINI, v)) return { retino: { id: v, nome: RETINI[v].nome }, motivo: null, origine: "scelto" };
+  const r = riconosciNatura(s?.natura);
+  return { retino: r.retino, motivo: r.motivo, origine: "natura" };
+}
