@@ -1,5 +1,18 @@
 # Changelog
 
+## App 0.5.2 — 2026-12-14
+
+Prima correlazione della CPT a punta meccanica: c_u in stato bozza; tensioni verticali anche per la CPTM. Specifica `soilsite-v052-cu-cptm-specifica.md`. Catalogo dei metodi 0.5. Nessun valore caratteristico né di progetto (NTC 2018 §6.2.2).
+
+- **Tensioni (CPTM)**: σv0, u0, σ′v0 per lettura con le formule e i controlli della DP (AGI 1977, pp. 93 e 95); colonne σv0 e σ′v0 nella tabella delle letture, tutte e tre nella stampa con la dichiarazione della convenzione.
+- **c_u (bozza)** = (q_c − σv0)/N_k (Kulhawy & Mayne 1990, EPRI EL-6800, eq. 4-61, p. 4-55). Relazione prescritta dalla fonte per la CPT senza distinzione di cono, applicata alla punta meccanica con N_k dichiarato. Non usa f_s. Colonne «c_u (kPa, bozza)» e «Avviso c_u»; «—» con il motivo (N_k mancante, origine o motivazione mancanti, q_c ≤ σv0, lettura non assegnata). Mai salvata, mai stampata.
+- **N_k per strato** (tabella degli strati, solo CPTM): N_k, N_k,max facoltativo (≥ N_k, mostra c_u come intervallo), origine («tarato in sito» o «da letteratura») e motivazione, obbligatorie perché c_u sia calcolata; nessun default. Avviso non bloccante fuori da 7–18 (campi teorici riportati alle pp. 4-55 e 4-56) e per strati senza limo, argilla o torba. Pulsante «Copia N_k» sugli strati con lo stesso retino CARG.
+- **Dichiarazione** sotto la tabella: N_k scelto dall'utente; valori empirici di N_k da coni elettrici e meccanici mescolati (p. 4-56); q_c meccanica nelle argille tendenzialmente maggiore di quella elettrica (App. B, p. B-4), quindi possibile sovrastima con N_k tarato su cono elettrico; nessuna correzione per le pressioni interstiziali.
+- **Statistiche di c_u per strato** (n, media, mediana, s, min, max), c_u dalle mediane di q_c e σv0, media con N_k,max e riepilogo in una riga; nota: per la media i percorsi «correla → aggrega» e «aggrega → correla» coincidono (relazione lineare).
+- **Profilo**: quarto pannello «c_u (kPa, bozza)», con la serie tratteggiata per N_k,max. Gli strati coesivi senza N_k sono segnalati in testa alla tabella delle letture, con il collegamento al campo.
+- **File**: campi facoltativi dello strato CPTM `N_k`, `N_k_max`, `N_k_origine`, `N_k_motivazione`, scritti solo se inseriti; i file della 0.5.1 restano validi e invariati.
+- **Catalogo**: voce Su_cpt in bozza; Dr, φ′, E′ e M da CPT restano disabilitati.
+
 ## App 0.5.1 — 2026-12-13
 
 Scelta esplicita del retino CARG per ogni strato, accanto alla natura del terreno (DP e CPTM); valori nominali delle classi DP applicabili con un pulsante. Nessuna formula cambia.

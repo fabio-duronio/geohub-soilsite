@@ -3,14 +3,16 @@
 Dettaglio tecnico della versione 0.5.1: cosa calcola l'app, con quali formule e fonti, e in quale stato (le voci in **bozza** compaiono solo nell'interfaccia, con avvertenza, e sono escluse dalla stampa salvo dove indicato). Presentazione generale: [README.md](README.md). Modifiche per versione: [CHANGELOG.md](CHANGELOG.md).
 
 ## Cosa fa la v0.5
-**CPT a punta meccanica (CPTM), novità della v0.5.0** (tipo di prova da scegliere nella sezione «Prova»; nessuna correlazione):
+**CPT a punta meccanica (CPTM), novità della v0.5.0** (tipo di prova da scegliere nella sezione «Prova»; dalla v0.5.2 una sola correlazione, c_u in bozza):
 - Archivia le letture q_c e f_s così come fornite dall'operatore (unità kPa, MPa o kg/cm² dichiarata, senza correzioni dell'app) con la quota di misura; preforo, rifiuto e letture mancanti sono segnalati.
 - Calcola R_f = f_s / q_c × 100 (ASTM D3441, §3.1.7, ed. 2005), etichettato «rapporto di attrito meccanico»; «—» con il motivo se q_c è nulla o f_s manca.
 - Dichiarazione obbligatoria, a schermo e in stampa: la f_s della punta meccanica non è confrontabile con quella elettrica (ASTM D3441), la separazione punta/attrito non è completa e nessuna correlazione di SoilSite userà f_s senza conversione dichiarata.
 - Campo informativo «q_c già corretta per il peso delle aste interne» (sì, no, non noto): con «no» compare un avviso, mai una correzione automatica. C_t si può dichiarare ma non entra nei calcoli.
 - Profilo q_c, f_s e R_f con la colonna stratigrafica, assegnazione agli strati per quota, statistiche per strato, stampa A4 con la dicitura NTC 2018, §6.2.2.
 - Colonna stratigrafica (DP e CPTM) con i retini CARG: per ogni strato il retino si sceglie da un menu (16 retini dello Strato 18 o «nessuno») oppure si riconosce in automatico dalla natura del terreno.
-- Nessuna correlazione (Dr, φ′, S_u, E′, M) e nessuna tensione verticale per la CPTM. I file DP restano alla versione di schema 1; solo i file CPTM scrivono la versione 2.
+- Tensioni verticali σv0, u0, σ′v0 per lettura (dalla v0.5.2), con le stesse formule e gli stessi controlli della DP (AGI 1977, pp. 93 e 95); in tabella e in stampa.
+- c_u = (q_c − σv0)/N_k (Kulhawy & Mayne 1990, EPRI EL-6800, eq. 4-61, p. 4-55) in stato **bozza**, dalla v0.5.2: N_k si dichiara per strato, senza default, con origine («tarato in sito» o «da letteratura») e motivazione; N_k,max facoltativo dà un intervallo. Avvisi non bloccanti per N_k fuori da 7–18 (campi teorici riportati alle pp. 4-55 e 4-56) e per strati senza limo, argilla o torba. q_c ≤ σv0: «—». Non usa f_s. Dichiarazione: i valori empirici di N_k mescolano coni elettrici e meccanici (p. 4-56); nelle argille la q_c meccanica tende a superare quella elettrica (App. B, p. B-4), quindi con un N_k tarato su cono elettrico c_u può risultare sovrastimata; q_c non è corretta per le pressioni interstiziali. Statistiche per strato, riepilogo in una riga e quarto pannello del profilo; solo nell'interfaccia, esclusa dalla stampa.
+- Nessun'altra correlazione per la CPTM (Dr, φ′, E′, M disabilitati). I file DP restano alla versione di schema 1; solo i file CPTM scrivono la versione 2.
 
 **Prova DP**:
 - Classe dello strumento (DPL, DPM, DPH, DPSH-A, DPSH-B) con il pulsante «Applica valori nominali della classe», che compila solo massa del maglio, altezza di caduta e area della punta (EN ISO 22476-2:2005+A1:2011, Tab. 1); incudine e guida, aste per metro mai compilati, con il massimo di classe accanto al campo; avviso non bloccante se maglio o caduta escono dalla tolleranza della classe (interfaccia e stampa). Il preset storico AGI 1977 resta distinto.
@@ -31,7 +33,7 @@ Dettaglio tecnico della versione 0.5.1: cosa calcola l'app, con quali formule e 
 - E′ = k·pa·N60,E con k = 5, 10 o 15 (sabbie con fini, pulite NC, pulite OC; Kulhawy & Mayne 1990, eq. 5-26a–c, pp. 5-17 e 5-18) in stato **bozza**: stima di primo ordine; il caso si sceglie per ogni strato (obbligatorio, senza default, salvato nel file); avviso non bloccante per strati senza sabbia; solo nell'interfaccia, escluso dalla stampa.
 
 ## Cosa non fa
-Non propone valori caratteristici né di progetto (NTC 2018, §6.2.2; Circolare 7/2019, C6.2.2.3 e C6.2.2.4). Non calcola N60 completo, (N1)60 né il modulo edometrico M (Kulhawy & Mayne 1990, eq. 6-13: richiede l'indice di plasticità, non presente nei dati della prova). Le correzioni della Tab. 7 di Skempton (1986), N60 completo e (N1)60 si valuteranno solo in presenza di dati SPT reali. Per la CPT a punta meccanica non calcola correlazioni.
+Non propone valori caratteristici né di progetto (NTC 2018, §6.2.2; Circolare 7/2019, C6.2.2.3 e C6.2.2.4). Non calcola N60 completo, (N1)60 né il modulo edometrico M (Kulhawy & Mayne 1990, eq. 6-13: richiede l'indice di plasticità, non presente nei dati della prova). Le correzioni della Tab. 7 di Skempton (1986), N60 completo e (N1)60 si valuteranno solo in presenza di dati SPT reali. Per la CPT a punta meccanica non calcola Dr, φ′, E′ né M e non converte q_c meccanica in elettrica.
 
 ## Dati
 L'app funziona nel browser, senza server: i dati restano sul dispositivo. Il file salvato (JSON) contiene solo i dati inseriti; i risultati si ricalcolano all'apertura. Il lavoro in corso è conservato anche nella memoria del browser e ripristinato alla riapertura della pagina, con un avviso; questa copia non sostituisce il file JSON, che resta il documento della prova. Chiudendo la pagina con modifiche non salvate su file, il browser chiede conferma.
