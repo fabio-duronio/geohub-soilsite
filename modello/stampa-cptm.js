@@ -1,10 +1,11 @@
 // Stampa A4 della prova CPTM (v0.5.0, specifica 12/12/2026). Funzione pura: prepara testi e tabelle; nulla si salva.
 // Ordine: identificazione, strumento, strati e falda, dichiarazione, profilo, statistiche, letture, avvisi e dicitura.
-// Nessuna correlazione, nessuna tensione verticale, nessuna voce DP.
+// Dalla v0.5.2 le letture riportano le tensioni verticali σv0, u0, σ′v0 (come la DP); c_u (bozza) e N_k non si stampano. Nessuna voce DP.
 import { validaCptm, righeCptm, avvisiCptm, statisticheCptm, datiProfiloCptm, DICHIARAZIONE_CPTM } from "./cptm.js";
 import { datiColonna, DICHIARAZIONE_RETINI } from "./colonna.js";
 import { fmt } from "./strati.js";
 import { DICITURA, VERSIONE_APP, VERSIONE_CATALOGO } from "./stampa.js";
+import { tensioniLetture } from "../moduli/tensioni.js";
 
 export const TITOLO_CPTM = "GeoHub-SoilSite – Prova penetrometrica statica con punta meccanica (CPTM)";
 const NF = "non fornito";
@@ -24,7 +25,7 @@ export function datiStampaCptm(p, opz = {}) {
   if (validaCptm(p).length) return esito("Stampa non disponibile: i dati hanno errori (vedi Controlli).");
   if (!(p.letture ?? []).length) return esito("Stampa non disponibile: nessuna lettura inserita.");
 
-  const s = p.strumento, R = righeCptm(p), S = statisticheCptm(p), prof = datiProfiloCptm(p), colonna = datiColonna(p), av = avvisiCptm(p);
+  const s = p.strumento, ten = tensioniLetture(p), R = righeCptm(p), S = statisticheCptm(p), prof = datiProfiloCptm(p), colonna = datiColonna(p), av = avvisiCptm(p);
   const id = [["Cantiere", testo(p.cantiere)], ["Identificativo prova", testo(p.id)], ["Data della prova", testo(p.data_prova)],
     ["Data di stampa", dataStampa], ["Versione dell'app", VERSIONE_APP], ["Versione del catalogo", VERSIONE_CATALOGO]];
   if (typeof opz.allegato === "string" && opz.allegato.trim()) id.push(["Allegato n.", opz.allegato.trim()]);
@@ -44,9 +45,10 @@ export function datiStampaCptm(p, opz = {}) {
       ...["q_c", "f_s", "R_f"].flatMap((g) => [`${g} media`, `${g} mediana`, `${g} s`, `${g} min`, `${g} max`])], righe: S.map(riga) },
     descrizione: "Entrano solo le letture valide assegnate a uno strato (automaticamente o per scelta). Media aritmetica; mediana (con n pari, " +
       "media dei due valori centrali); s = deviazione standard campionaria (divisore n − 1). La media di R_f è la media dei valori di riga, non il rapporto delle medie. Nessun valore caratteristico." };
-  const letture = { intestazione: ["z (m)", "Stato", "q_c (kPa)", "f_s (kPa)", "R_f (%) – rapporto di attrito meccanico", "Strato"],
-    righe: R.map((r) => [fmt(r.z_m), r.stato, f1(r.qc_kPa), f1(r.fs_kPa), r.rf === null ? "—" : f1(r.rf), cella(r)]) };
-  const avvisi = [...av, ...colonna.avvisi];
+  const letture = { intestazione: ["z (m)", "Stato", "q_c (kPa)", "f_s (kPa)", "R_f (%) – rapporto di attrito meccanico", "Strato", "σv0 (kPa)", "u0 (kPa)", "σ′v0 (kPa)"],
+    righe: R.map((r, i) => [fmt(r.z_m), r.stato, f1(r.qc_kPa), f1(r.fs_kPa), r.rf === null ? "—" : f1(r.rf), cella(r),
+      f1(ten.righe[i].sigma_v0), f1(ten.righe[i].u0), f1(ten.righe[i].sigma_v0_eff)]) };
+  const avvisi = [...av, ...colonna.avvisi, ...ten.avvisi];
   const note = [...(p.note?.trim() ? [`Prova: ${p.note.trim()}`] : []), ...(s.note?.trim() ? [`Strumento: ${s.note.trim()}`] : [])];
   return esito(null, [
     { titolo: "1. Identificazione", righe: id },
@@ -57,7 +59,7 @@ export function datiStampaCptm(p, opz = {}) {
     { titolo: "5. Profilo q_c, f_s e R_f", profilo: prof, cptm: true, colonna, dichiarazioneRetini: DICHIARAZIONE_RETINI,
       descrizione: "Un punto per ogni lettura valida, alla quota z della riga; R_f è il rapporto di attrito meccanico f_s / q_c × 100." },
     stat,
-    { titolo: "7. Letture", tabella: letture, descrizione: "q_c e f_s sono convertite in kPa dall'unità dichiarata; R_f è calcolata solo con q_c > 0 e f_s inserita." },
+    { titolo: "7. Letture", tabella: letture, descrizione: "q_c e f_s sono convertite in kPa dall'unità dichiarata; R_f è calcolata solo con q_c > 0 e f_s inserita. " + ten.dichiarazioni.join(" ") },
     { titolo: "8. Avvisi, note e dicitura", avvisi, note, dicitura: DICITURA },
   ]);
 }
