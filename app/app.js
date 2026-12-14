@@ -19,7 +19,9 @@ import { statisticheRpdStrati } from "../modello/statistiche.js";
 import { datiStampa } from "../modello/stampa.js";
 import { costruisciStampa } from "./stampa.js";
 import { impostaRivestimento, impostaStato, nuovaLettura } from "../modello/letture.js";
-import { nuovaProvaCptm } from "../modello/cptm.js";
+import { nuovaProvaCptm, ORIGINI_NK } from "../modello/cptm.js";
+import { ETICHETTE_ORIGINE_NK, copiaNk } from "../moduli/cu-cptm.js";
+import { retinoStrato } from "../modello/retini.js";
 import { disegnaStrumentoCptm, disegnaLettureCptm, aggiornaCptm } from "./cptm.js";
 import { leggiLettureCptm } from "../importa/incolla-cptm.js";
 import { CHIAVE_BOZZA, scriviBozza, leggiBozza, eVuota } from "../modello/bozza.js";
@@ -189,7 +191,8 @@ function disegnaLetture() {
 function disegnaStrati() {
   const conE = !isCptm() && colonneVisibili(p).some((c) => c.id === "E_ds"); // caso di E′ per strato (v0.4.2), dato salvato nel file
   const t = el("table", {}, el("thead", {}, el("tr", {}, ...["Strato", "Da (m)", "A (m)", "Natura del terreno", "Retino CARG (colonna)", "γ (kN/m³)", "γsat (kN/m³)",
-    ...(conE ? ["Caso di E′ (Kulhawy & Mayne 1990, eq. 5-26)"] : []), ""].map((h) => el("th", {}, h)))));
+    ...(conE ? ["Caso di E′ (Kulhawy & Mayne 1990, eq. 5-26)"] : []),
+    ...(isCptm() ? ["N_k (c_u, bozza)", "N_k,max (facoltativo)", "Origine di N_k", "Motivazione di N_k", ""] : []), ""].map((h) => el("th", {}, h)))));
   const tb = el("tbody");
   p.strati.forEach((s, i) => {
     const n = (k) => { const inp = el("input", { type: "text", inputmode: "decimal", class: "num", value: mostra(s[k]) }); inp.addEventListener("input", () => { s[k] = leggiNum(inp.value); aggiornaColonnaStrato(); controlla(); }); return el("td", {}, inp); };
@@ -220,7 +223,7 @@ function disegnaStrati() {
     caso.value = CASI_E.includes(s.caso_E) ? s.caso_E : "";
     caso.addEventListener("change", () => { s.caso_E = caso.value || null; controlla(); });
     tb.append(el("tr", {}, el("td", { class: "id" }, s.id), n("z_da_m"), n("z_a_m"), el("td", {}, nat), el("td", { class: "retino" }, ret, esito), n("gamma_kN_m3"), n("gamma_sat_kN_m3"),
-      ...(conE ? [el("td", {}, caso)] : []), el("td", {}, del)));
+      ...(conE ? [el("td", {}, caso)] : []), ...(isCptm() ? celleNk(s) : []), el("td", {}, del)));
   });
   t.append(tb); $("strati").replaceChildren(t);
   // «Falda non rilevata» (v0.2, 08/12/2026): u0 = 0 su tutta la verticale; esclude la quota.
@@ -230,6 +233,25 @@ function disegnaStrati() {
   quota.querySelector("input").disabled = nr.checked;
   nr.addEventListener("change", () => { p.falda.non_rilevata = nr.checked; if (nr.checked) p.falda.quota_m = null; disegnaStrati(); controlla(); });
   $("falda").replaceChildren(quota, el("label", { class: "chk" }, nr, " Falda non rilevata entro la profondità della prova"));
+}
+
+// N_k per strato della CPTM (v0.5.2, specifica approvata il 14/12/2026): facoltativo, senza default; origine e motivazione
+// obbligatorie perché c_u sia calcolata. Il pulsante copia i quattro campi sugli strati con lo stesso retino CARG.
+function celleNk(s) {
+  const n = (k, cls) => { const inp = el("input", { type: "text", inputmode: "decimal", class: `num ${cls}`, "data-strato": s.id, value: mostra(s[k]) });
+    inp.addEventListener("input", () => { const v = leggiNum(inp.value); if (v === null) delete s[k]; else s[k] = v; controlla(); }); return el("td", {}, inp); };
+  const ori = el("select", { class: "nk-origine", "data-strato": s.id }, el("option", { value: "" }, "— scegliere"), ...ORIGINI_NK.map((k) => el("option", { value: k }, ETICHETTE_ORIGINE_NK[k])));
+  ori.value = ORIGINI_NK.includes(s.N_k_origine) ? s.N_k_origine : "";
+  ori.addEventListener("change", () => { if (ori.value) s.N_k_origine = ori.value; else delete s.N_k_origine; controlla(); });
+  const mot = el("input", { type: "text", class: "nk-motivazione", "data-strato": s.id, value: s.N_k_motivazione ?? "", placeholder: "testo libero" });
+  mot.addEventListener("input", () => { if (mot.value) s.N_k_motivazione = mot.value; else delete s.N_k_motivazione; controlla(); });
+  const r = retinoStrato(s).retino;
+  const cp = el("button", { type: "button", class: "copia-nk", title: r ? `Copia N_k, N_k,max, origine e motivazione sugli strati con retino ${r.id}` : "Retino dello strato non riconosciuto: copia non disponibile" }, "Copia N_k");
+  cp.disabled = !r;
+  cp.addEventListener("click", () => { if (s.N_k == null) { notifiche = [`Strato ${s.id}: inserire prima N_k.`]; controlla(); return; }
+    const f = copiaNk(p, s.id, retinoStrato);
+    notifiche = [f.length ? `N_k dello strato ${s.id} copiato sugli strati ${f.join(", ")} (stesso retino ${r.id}).` : `Nessun altro strato con retino ${r.id}.`]; disegnaStrati(); controlla(); });
+  return [n("N_k", "nk"), n("N_k_max", "nk-max"), el("td", {}, ori), el("td", {}, mot), el("td", {}, cp)];
 }
 
 // Statistiche per strato (specifica approvata il 02/12/2026): solo visualizzazione, nulla si salva.

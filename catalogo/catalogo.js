@@ -82,7 +82,12 @@ export const CATALOGO = Object.freeze({
     fonte: "ASTM D3441, §3.1.7 (ed. 2005)", unita: "%", inclusione_documenti_ufficiali: "si" }),
   Dr_cpt: voce("Dr_cpt", "Densità relativa Dr da CPT meccanica", "in_verifica", "disabilitata"),
   phi_cpt: voce("phi_cpt", "Angolo di attrito φ′ da CPT meccanica", "in_verifica", "disabilitata"),
-  Su_cpt: voce("Su_cpt", "Resistenza non drenata S_u da CPT meccanica", "in_verifica", "disabilitata"),
+  // c_u da CPTM (v0.5.2, specifica approvata il 14/12/2026, claude/soilsite-v052-cu-cptm-specifica.md): (q_c − σv0)/N_k con N_k dichiarato per strato.
+  Su_cpt: voce("Su_cpt", "Resistenza non drenata c_u da CPT meccanica, (q_c − σv0)/N_k (Kulhawy & Mayne 1990)", "bozza", "calcolabile", {
+    fonte: "Kulhawy & Mayne 1990, EPRI EL-6800, eq. 4-61, p. 4-55; N_k: pp. 4-55 e 4-56; cono meccanico: App. B, p. B-4", unita: "kPa",
+    inclusione_documenti_ufficiali: "no", derivazioni_automatiche: "nessuna",
+    avvertenza_obbligatoria: "si", visibilita: "interfaccia_e_test_interni",
+  }),
   E_cpt: voce("E_cpt", "Modulo di Young E′ da CPT meccanica", "in_verifica", "disabilitata"),
   M_cpt: voce("M_cpt", "Modulo edometrico M da CPT meccanica (K&M eq. 6-14 e 5-29; fuori dalla v0.5.0)", "in_verifica", "disabilitata"),
 });

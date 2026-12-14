@@ -2,13 +2,13 @@
 
 Elaborazione di prove penetrometriche dinamiche (DP) e CPT a punta meccanica, direttamente nel browser.
 
-**[Apri l'app](https://fabio-duronio.github.io/geohub-soilsite/)** · versione 0.5.1 · gratuita e open source
+**[Apri l'app](https://fabio-duronio.github.io/geohub-soilsite/)** · versione 0.5.2 · gratuita e open source
 
 ## A cosa serve
 - Inserisci le letture di una prova DP o CPT meccanica, oppure incollale da Excel o CSV.
 - Definisci strati e falda: l'app assegna le letture agli strati e calcola le statistiche per strato.
 - Ottieni il profilo con la colonna stratigrafica (retini CARG) e il rapporto di prova A4 da stampare.
-- Consulti, in bozza e con le avvertenze del caso, alcune grandezze derivate della DP (N60,E, Dr, φ′, c_u, E′).
+- Consulti, in bozza e con le avvertenze del caso, alcune grandezze derivate della DP (N60,E, Dr, φ′, c_u, E′) e c_u della CPT meccanica.
 
 ## Come si usa
 1. Scegli il tipo di prova e compila i dati dello strumento (per la DP puoi applicare i valori nominali della classe).

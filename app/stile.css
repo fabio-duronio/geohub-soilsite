@@ -121,3 +121,7 @@ header #stampa-messaggio,header #bozza{color:var(--ink)}header #bozza button{bor
 #strati select.retino-carg{min-width:14.5em}
 /* massimo di classe accanto a incudine e aste (13/12/2026) */
 #strumento .max-classe{display:block;font-size:.8em;color:#555;margin-top:2px}
+/* c_u da CPTM e N_k per strato (v0.5.2) */
+#cptm-letture td.cu{white-space:nowrap}#cptm-letture td.avviso-cu{font-size:12.5px;color:var(--mut);max-width:200px}#cptm-letture select{min-width:6.5em}
+#strati{overflow-x:auto}#strati input.nk,#strati input.nk-max{width:4em}#strati select.nk-origine{min-width:8.5em}#strati input.nk-motivazione{min-width:6.5em}#strati tbody td:nth-child(4) input{min-width:8.5em}#strati tbody td:nth-child(2) input,#strati tbody td:nth-child(3) input{min-width:3.4em}
+#strati button.copia-nk{white-space:nowrap}#cptm-cu-segnalazioni button.collegamento{margin-left:6px;padding:1px 8px;font-size:12.5px}

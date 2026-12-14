@@ -10,7 +10,7 @@
 <body>
 <header>
   <h1>GeoHub-SoilSite</h1>
-  <p class="sotto">Prove penetrometriche (DP e CPT a punta meccanica) · inserimento dati · versione 0.5.1</p>
+  <p class="sotto">Prove penetrometriche (DP e CPT a punta meccanica) · inserimento dati · versione 0.5.2</p>
   <div class="azioni">
     <button id="apri" type="button">Apri file…</button>
     <button id="salva" type="button">Salva file</button>
@@ -33,8 +33,10 @@
 </section>
   <section id="s-cptm-strumento" hidden><h2>2. Strumento e dichiarazioni dell'operatore (CPT a punta meccanica)</h2><div id="cptm-strumento" class="griglia"></div>
     <div id="cptm-dichiarazione" class="riquadro dichiarazioni" role="note"></div></section>
-  <section id="s-cptm-letture" hidden><h2>3. Letture q_c e f_s</h2><div id="cptm-letture"></div>
+  <section id="s-cptm-letture" hidden><h2>3. Letture q_c e f_s</h2><ul id="cptm-cu-segnalazioni" class="avv" aria-label="Strati coesivi senza N_k"></ul><div id="cptm-letture"></div>
     <p class="guida">q_c e f_s sono quelle fornite dall'operatore, nell'unità dichiarata, senza correzioni dell'app. R_f = f_s / q_c × 100, calcolata solo con q_c &gt; 0 e f_s inserita; non si salva. Ogni riga ha una sola quota z: q_c e f_s della stessa riga hanno la stessa quota (convenzione di modello).</p>
+    <p id="cptm-tensioni-dichiarazione" class="guida"></p>
+    <div id="cptm-cu-dichiarazione" class="riquadro dichiarazioni" role="note"></div>
     <div class="azioni"><button id="cptm-agg-lettura" type="button">Aggiungi lettura</button>
       <button id="cptm-apri-import" type="button">Importa da Excel/CSV…</button></div></section>
   <section id="s-strati"><h2>4. Strati e falda</h2><div id="strati"></div>
@@ -61,8 +63,12 @@
     <p class="guida">R_pd = q_d (MPa) calcolata lettura per lettura, poi aggregata per strato: entrano solo le letture assegnate a uno strato (automaticamente o per scelta) con R_pd calcolata. Media aritmetica ± s (deviazione standard campionaria, divisore n − 1), mediana, minimo e massimo; stesse soglie di avviso di N. Nessun valore caratteristico. R_pd non entra in stampa, rapporto o quadro.</p></section>
   <section id="s-cptm-statistiche" hidden><h2>5. Statistiche per strato (q_c e f_s in kPa, R_f in %)</h2>
     <div id="cptm-statistiche"></div>
-    <p class="guida">Entrano solo le letture valide assegnate a uno strato (automaticamente o per scelta). Media aritmetica; mediana (con n pari, media dei due valori centrali); s = deviazione standard campionaria (divisore n − 1). La media di R_f è la media dei valori di riga, non il rapporto delle medie. Nessun valore caratteristico.</p></section>
-  <section id="s-cptm-profilo" hidden><h2>6. Profilo q_c, f_s e R_f</h2>
+    <p class="guida">Entrano solo le letture valide assegnate a uno strato (automaticamente o per scelta). Media aritmetica; mediana (con n pari, media dei due valori centrali); s = deviazione standard campionaria (divisore n − 1). La media di R_f è la media dei valori di riga, non il rapporto delle medie. Nessun valore caratteristico.</p>
+    <h3>c_u per strato (bozza, kPa)</h3>
+    <div id="cptm-cu-statistiche"></div>
+    <ul id="cptm-cu-riepilogo" aria-label="Riepilogo di c_u per strato"></ul>
+    <p id="cptm-cu-nota" class="guida"></p></section>
+  <section id="s-cptm-profilo" hidden><h2>6. Profilo q_c, f_s, R_f e c_u (bozza)</h2>
     <p id="cptm-profilo-messaggio" class="avv" hidden>Profilo disponibile quando i dati non hanno errori (vedi Controlli).</p>
     <div id="cptm-profilo"></div>
     <ul id="cptm-colonna-legenda" aria-label="Legenda dei retini della colonna stratigrafica"></ul>

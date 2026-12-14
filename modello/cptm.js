@@ -10,6 +10,8 @@ export const ASTE_INTERNE = ["si", "no", "non_noto"];
 // Fattori di conversione in kPa (1 kg/cm² = 98,0665 kPa); il calcolo avviene in kPa.
 export const UNITA_KPA = Object.freeze({ kPa: 1, MPa: 1000, "kg/cm2": 98.0665 });
 export const TOLLERANZA_PASSO_M = 0.001;
+// v0.5.2 (c_u da CPTM, specifica del 14/12/2026): origini ammesse del fattore di cono N_k dichiarato per strato.
+export const ORIGINI_NK = Object.freeze(["tarato_in_sito", "da_letteratura"]);
 
 export const DICHIARAZIONE_CPTM =
   "Prova penetrometrica statica con punta meccanica (CPTM): q_c e f_s sono i valori forniti dall'operatore, senza correzioni dell'app. " +
@@ -36,7 +38,8 @@ export function nuovaProvaCptm() {
       note: "",
     },
     letture: [],   // { z_m, qc, fs, stato, assegnazione? (null | id strato | "esclusa") } – qc e fs nell'unità dichiarata
-    strati: [],    // { id, z_da_m, z_a_m, natura, retino_carg? (v0.5.1), gamma_kN_m3, gamma_sat_kN_m3, note }
+    strati: [],    // { id, z_da_m, z_a_m, natura, retino_carg? (v0.5.1), gamma_kN_m3, gamma_sat_kN_m3, note,
+                   //   N_k?, N_k_max?, N_k_origine?, N_k_motivazione? (v0.5.2, facoltativi, senza default) }
     falda: { quota_m: null, non_rilevata: false, note: "" },
   };
 }
@@ -86,6 +89,16 @@ export function validaCptm(p) {
     for (const g of ["gamma_kN_m3", "gamma_sat_kN_m3"]) if (x[g] !== null && x[g] !== undefined && !(num(x[g]) && x[g] > 0)) err.push(`strati[${i}].${g}: non valido`);
     // retino CARG scelto (v0.5.1, facoltativo): assente/null = automatico dalla natura
     if (!sceltaRetinoValida(x.retino_carg)) err.push(`strati[${i}].retino_carg: retino non previsto (sigla CARG dello Strato 18, «nessuno» o vuoto)`);
+    // fattore di cono N_k (v0.5.2, facoltativo): numero > 0; N_k,max ≥ N_k e solo con N_k; origine tra quelle ammesse
+    const vuoto = (v) => v === null || v === undefined;
+    if (!vuoto(x.N_k) && !(num(x.N_k) && x.N_k > 0)) err.push(`strati[${i}].N_k: non valido (numero > 0)`);
+    if (!vuoto(x.N_k_max)) {
+      if (!(num(x.N_k_max) && x.N_k_max > 0)) err.push(`strati[${i}].N_k_max: non valido (numero > 0)`);
+      else if (vuoto(x.N_k)) err.push(`strati[${i}].N_k_max: ammesso solo con N_k`);
+      else if (num(x.N_k) && x.N_k_max < x.N_k) err.push(`strati[${i}].N_k_max: deve essere ≥ N_k`);
+    }
+    if (!vuoto(x.N_k_origine) && !ORIGINI_NK.includes(x.N_k_origine)) err.push(`strati[${i}].N_k_origine: ammessi solo «tarato_in_sito» o «da_letteratura»`);
+    if (!vuoto(x.N_k_motivazione) && typeof x.N_k_motivazione !== "string") err.push(`strati[${i}].N_k_motivazione: deve essere un testo`);
   });
   const q = p.falda?.quota_m;
   if (q !== null && q !== undefined && !(num(q) && q >= 0)) err.push("falda.quota_m non valida");
