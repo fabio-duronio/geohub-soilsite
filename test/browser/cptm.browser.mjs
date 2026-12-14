@@ -48,7 +48,8 @@ await page.evaluate(() => {
 const intest = await page.$$eval("#cptm-letture thead th", (th) => th.map((x) => x.textContent));
 ok(["z (m)", "q_c", "f_s", "Stato"].every((h) => intest.some((x) => x.startsWith(h))), "colonne di input: " + intest);
 ok(intest.some((x) => x.includes("R_f") && x.includes("rapporto di attrito meccanico")), "colonna R_f etichettata: " + intest);
-ok(!intest.some((x) => /N60|Nr|R_pd|σ|φ′|c_u|Dr|E′|\bN\b/.test(x)), "nessuna colonna DP o correlazione: " + intest);
+// dalla v0.5.2 (14/12/2026) compaiono σv0, σ′v0 e c_u (bozza), controllati in test/browser/cu-cptm.browser.mjs
+ok(!intest.some((x) => /N60|Nr|R_pd|φ′|Dr|E′|\bN\b/.test(x)), "nessuna colonna DP: " + intest);
 const col = (cls) => page.$$eval(`#cptm-letture tbody td.${cls}`, (td) => td.map((x) => x.textContent));
 ok(JSON.stringify(await col("rf")) === JSON.stringify(["2,0", "3,0", "2,0", "—", "—"]), "R_f: " + await col("rf"));
 const tit = await page.$$eval("#cptm-letture tbody td.rf", (td) => td.map((x) => x.title));
