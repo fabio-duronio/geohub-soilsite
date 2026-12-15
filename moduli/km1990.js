@@ -16,7 +16,7 @@ import { n60eLetture } from "./n60e.js";
 import { tensioniLetture } from "./tensioni.js";
 import { assegnaLetture } from "../modello/strati.js";
 import { riconosciNatura } from "../modello/retini.js";
-import { AVVISO_N0 } from "./dr.js";
+import { MOTIVO_N0_CORR } from "./dr.js";
 
 export const PA_KM = 101.3; // kPa, p. 1-7
 export const Z_MIN_PHI_M = 2; // m, p. 4-14 («less than 1 to 2 m»)
@@ -49,18 +49,20 @@ function base(p) {
   return n60.map((x, i) => {
     const strato = (p.strati ?? []).find((s) => s.id === ass[i]?.strato) ?? null;
     return { n60: x, ten: ten[i], strato, comp: strato ? riconosciNatura(strato.natura).componenti : [],
-      n0: p.letture[i]?.N === 0 ? AVVISO_N0 : null, z: p.letture[i]?.z_m };
+      n0: p.letture[i]?.N === 0, z: p.letture[i]?.z_m };
   });
 }
 const motivoN60 = (x) => `N60,E non calcolato: ${x.motivo}`;
+// v1.0.2 (audit 4, D1): N = 0 → «—» con motivo per φ′, c_u, E′ e M (stessa regola di Dr e R_pd).
 
 /** φ′ per lettura: { righe: [{ valore (°), avviso, motivo }] }. */
 export function phiLetture(p) {
   return { righe: base(p).map((b) => {
     if (b.n60.valore === null) return senza(motivoN60(b.n60));
+    if (b.n0) return senza(MOTIVO_N0_CORR);
     const s = b.ten.sigma_v0_eff;
     if (s === null) return senza(`σ′v0 non calcolata: ${b.ten.motivo ?? "falda non dichiarata"}`);
-    return { valore: calcolaPhi(b.n60.valore, s), motivo: null, avviso: unisci([b.n0, b.z < Z_MIN_PHI_M ? AVVISO_PHI_Z : null,
+    return { valore: calcolaPhi(b.n60.valore, s), motivo: null, avviso: unisci([b.z < Z_MIN_PHI_M ? AVVISO_PHI_Z : null,
       b.comp.some((c) => COESIVE.includes(c)) ? AVVISO_PHI_COESIVO : null]) };
   }) };
 }
@@ -69,8 +71,9 @@ export function phiLetture(p) {
 export function cuLetture(p) {
   return { righe: base(p).map((b) => {
     if (b.n60.valore === null) return senza(motivoN60(b.n60));
+    if (b.n0) return senza(MOTIVO_N0_CORR);
     const granulare = b.comp.length > 0 && !b.comp.some((c) => COESIVE.includes(c));
-    return { valore: calcolaCu(b.n60.valore), motivo: null, avviso: unisci([b.n0, granulare ? AVVISO_CU_GRANULARE : null]) };
+    return { valore: calcolaCu(b.n60.valore), motivo: null, avviso: unisci([granulare ? AVVISO_CU_GRANULARE : null]) };
   }) };
 }
 
@@ -78,10 +81,11 @@ export function cuLetture(p) {
 export function eLetture(p) {
   return { righe: base(p).map((b) => {
     if (b.n60.valore === null) return senza(motivoN60(b.n60));
+    if (b.n0) return senza(MOTIVO_N0_CORR);
     if (!b.strato) return senza(MOTIVO_NON_ASSEGNATA);
     if (!CASI_E.includes(b.strato.caso_E)) return senza(`caso di E′ non scelto per lo strato ${b.strato.id}`);
     const sabbia = b.comp.length > 0 && !b.comp.includes("S");
-    return { valore: calcolaE(b.n60.valore, b.strato.caso_E), motivo: null, avviso: unisci([b.n0, sabbia ? AVVISO_E_SABBIA : null]) };
+    return { valore: calcolaE(b.n60.valore, b.strato.caso_E), motivo: null, avviso: unisci([sabbia ? AVVISO_E_SABBIA : null]) };
   }) };
 }
 
@@ -115,12 +119,13 @@ export const MOTIVO_M_SABBIE = "strato senza limo, argilla o torba: l'eq. 6-13 �
 export function mLetture(p) {
   return { righe: base(p).map((b) => {
     if (b.n60.valore === null) return { ...senza(motivoN60(b.n60)), f: null };
+    if (b.n0) return { ...senza(MOTIVO_N0_CORR), f: null };
     if (!b.strato) return { ...senza(MOTIVO_NON_ASSEGNATA), f: null };
     if (!b.comp.some((c) => COESIVE.includes(c))) return { ...senza(b.comp.length ? MOTIVO_M_SABBIE : "natura dello strato non riconosciuta"), f: null };
     const pi = b.strato.PI;
     if (pi === null || pi === undefined) return { valore: null, f: null, motivo: `PI non dichiarato per lo strato ${b.strato.id}`, avviso: AVVISO_M_PI_MANCANTE(b.strato.id) };
     const f = fDaPI(pi);
     if (f === null) return { ...senza(motivoPiFuori(pi)), f: null };
-    return { valore: calcolaMdp(f, b.n60.valore), f, motivo: null, avviso: b.n0 };
+    return { valore: calcolaMdp(f, b.n60.valore), f, motivo: null, avviso: null };
   }) };
 }

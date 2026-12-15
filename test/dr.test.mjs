@@ -60,7 +60,8 @@ ok(r[1].valore > 0.85 && r[1].valore <= 1 && pct(r[1].valore) === "91,2" && r[1]
 r = drLetture(base([L(4.8, null, "mancante"), L(5.0, 40)])).righe;
 ok(r[1].valore > 1 && pct(r[1].valore) === "100,4" && r[1].avviso === AV_100, "Dr > 1: avviso del limite fisico: " + JSON.stringify(r[1]));
 r = drLetture(base([L(0.2, 0)])).righe;
-ok(r[0].valore === 0 && r[0].avviso === AV_N0 + " · " + AV_DR + " · " + AV_SV, "N = 0: Dr = 0 con i tre avvisi: " + JSON.stringify(r[0]));
+// v1.0.2 (audit 4, D1): con N = 0 nessun Dr, «—» con il motivo
+ok(r[0].valore === null && r[0].avviso === null && r[0].motivo === "N = 0: correlazione non applicabile", "N = 0: Dr «—» con il motivo: " + JSON.stringify(r[0]));
 ok(calcolaDr(60, 100).avviso === AV_DR && calcolaDr(60.1, 100).avviso === AV_100, "Dr = 1 generico, Dr > 1 limite fisico");
 // strato coesivo/organico (riconosciNatura: limo, argilla, torba): avviso in coda, valore invariato
 const AV_COE = "strato con componente coesiva o organica (argilla, limo o torba): C_N, (N1)60,E e Dr (Skempton 1986; Liao & Whitman 1986) valgono solo per sabbie";
@@ -71,8 +72,9 @@ for (const nat of ["sabbia limosa", "Argilla", "torba", "limo argilloso"]) {
   ok(x.valore === sab.valore && x.avviso === AV_COE, `«${nat}»: ` + JSON.stringify(x));
 }
 for (const nat of ["sabbia", "ghiaia sabbiosa", ""]) ok(conNatura(nat).avviso === null, `«${nat}» senza avviso`);
-p = base([L(0.2, 0)]); p.strati[0].natura = "argilla";
-ok(drLetture(p).righe[0].avviso === AV_N0 + " · " + AV_DR + " · " + AV_SV + " · " + AV_COE, "ordine degli avvisi con strato coesivo");
+p = base([L(0.2, 1)]); p.strati[0].natura = "argilla";
+ok(drLetture(p).righe[0].avviso === AV_DR + " · " + AV_SV + " · " + AV_COE, "ordine degli avvisi con strato coesivo: " + drLetture(p).righe[0].avviso);
+ok(!String(drLetture(base([L(0.2, 1)])).righe[0].avviso).includes(AV_N0), "N ≠ 0: nessun avviso N = 0");
 p = base([L(4.8, null, "mancante"), L(5.0, 10)]);
 p.strati = [{ ...p.strati[0], z_a_m: 4.9 }, { ...p.strati[0], id: "2", z_da_m: 4.9, natura: "argilla" }];
 ok(drLetture(p).righe[1].avviso === null, "lettura a cavallo senza scelta: nessun avviso");

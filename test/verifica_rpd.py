@@ -82,7 +82,7 @@ def atteso(p):
         m, h, A, q, La, mig = (s[k] for k in CAMPI)
         n = math.floor(z / La + 1e-9) + 1
         m1 = q * n * La + mig
-        e = delta / r["N"]
+        e = (s["passo_m"] if s["passo_m"] is not None else delta) / r["N"]  # v1.0.2 (D2): passo entro 1 mm
         rd = (m * G * h) / (A * e)
         out.append(["calcolata", (m / (m + m1)) * rd])
     return out
@@ -114,6 +114,7 @@ print(f"ok verifica_rpd.py: 3000 prove, {righe} righe ({calcolate} con R_pd) coi
 # prove di mutazione su copie temporanee: ogni errore introdotto apposta deve essere rilevato
 MUTAZIONI = [
     ("n = ceil(z/L)", "moduli/rpd.js", "Math.floor(z / L + 1e-9) + 1", "Math.ceil(z / L)"),
+    ("e da Δ invece che dal passo entro 1 mm", "moduli/rpd.js", "(passo ?? Delta) / r.N", "Delta / r.N"),
     ("tratto dalla lettura valida precedente", "modello/strati.js",
      "if (num(r.z_m)) zRigaPrec = r.z_m; // riga non valida: il tratto successivo parte da qui", ""),
 ]

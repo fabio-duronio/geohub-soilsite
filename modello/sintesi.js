@@ -32,7 +32,7 @@ export const PARAMETRI_CPTM = Object.freeze([
 // Quadro delle correlazioni (D1 c): grandezza, formula, fonte con equazione e pagina, ingressi, limiti e avvisi.
 const KM = "Kulhawy & Mayne (1990), EPRI EL-6800";
 export const QUADRO_DP = Object.freeze([
-  ["Dr", "Dr = √[(N1)60,E / 60]", "Skempton (1986), Géotechnique 36(3), p. 444 e p. 446", "(N1)60,E = C_N·N60,E; C_N di Youd & Idriss (2001), eq. 9", "sabbie NC; avviso fuori da 0,35–0,85 e da 49–245 kPa"],
+  ["Dr", "Dr = √[(N1)60,E / 60]", "Skempton (1986), Géotechnique 36(3), p. 444 e p. 446", "(N1)60,E = C_N·N60,E; C_N di Youd, Idriss et al. (2001), eq. 9", "sabbie NC; avviso fuori da 0,35–0,85 e da 49–245 kPa"],
   ["φ′", "φ′ = tan⁻¹[N60,E / (12,2 + 20,3·σ′v0/pa)]^0,34", `${KM}, eq. 4-11, p. 4-14`, "N60,E, σ′v0", "terreni granulari; avviso sotto 2 m"],
   ["c_u", "c_u = 0,06·pa·N60,E", `${KM}, eq. 4-59, p. 4-53`, "N60,E", "terreni coesivi; correlazione debole"],
   ["E′", "E′ = k·pa·N60,E (k = 5, 10, 15)", `${KM}, eq. 5-26a–c, pp. 5-17 e 5-18`, "N60,E, caso dello strato", "sabbie; stima di primo ordine"],

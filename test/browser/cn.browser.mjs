@@ -52,10 +52,10 @@ const celle = async () => (await dettagli()).map((d) => passo(d, "C_N"));
 let C = await celle();
 ok(JSON.stringify(C) === JSON.stringify(["1,700", "1,414", "1,000", "0,707", "0,632", "0,577", "—"]), "valori di C_N nel dettaglio: " + JSON.stringify(C));
 let A = await avvisiCol();
-ok(A[2] === "" && A[4].includes("200 kPa") && A[4].includes("Youd & Idriss 2001, p. 300"), "avviso di C_N: " + JSON.stringify(A));
+ok(A[2] === "" && A[4].includes("200 kPa") && A[4].includes("Youd, Idriss et al. 2001, p. 820"), "avviso di C_N: " + JSON.stringify(A));
 ok(A[6].startsWith("C_N non calcolato: ") && A[6].includes("300 kPa") && A[6].includes("eq. 9"), "motivo oltre 300 kPa: " + A[6]);
 const d = await page.textContent("#bozze-dichiarazione");
-ok(d.includes("Youd & Idriss (2001), eq. (9), con C_N ≤ 1,7"), "dichiarazione unica: " + d);
+ok(d.includes("Youd, Idriss et al. (2001), eq. (9), con C_N ≤ 1,7"), "dichiarazione unica: " + d);
 ok(!(await page.$("#cn-dichiarazione")), "nessuna dichiarazione separata di C_N");
 
 // falda non dichiarata: «—» con motivo, mai 0

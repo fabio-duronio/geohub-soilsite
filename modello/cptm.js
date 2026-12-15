@@ -10,13 +10,14 @@ export const TIPI_PUNTA = ["con_manicotto", "senza_manicotto"];
 export const ASTE_INTERNE = ["si", "no", "non_noto"];
 // Fattori di conversione in kPa (1 kg/cm² = 98,0665 kPa); il calcolo avviene in kPa.
 export const UNITA_KPA = Object.freeze({ kPa: 1, MPa: 1000, "kg/cm2": 98.0665 });
-export const TOLLERANZA_PASSO_M = 0.001;
+import { TOLLERANZA_PASSO_M, entroTolleranza } from "./tolleranze.js";
+export { TOLLERANZA_PASSO_M };
 // v0.5.2 (c_u da CPTM, specifica del 14/12/2026): origini ammesse del fattore di cono N_k dichiarato per strato.
 export const ORIGINI_NK = Object.freeze(["tarato_in_sito", "da_letteratura"]);
 
 export const DICHIARAZIONE_CPTM =
   "Prova penetrometrica statica con punta meccanica (CPTM): q_c e f_s sono i valori forniti dall'operatore, senza correzioni dell'app. " +
-  "L'attrito laterale f_s della punta meccanica non è confrontabile con quello del cono elettrico (ASTM D3441): è misurato dietro la punta " +
+  "L'attrito laterale f_s della punta meccanica non è confrontabile con quello del cono elettrico (ASTM D3441-98, Nota 1 e §1.3): è misurato dietro la punta " +
   "e la separazione tra resistenza di punta e attrito laterale risulta non completa. " +
   "Il rapporto R_f è un rapporto di attrito meccanico e non si usa con grafici o correlazioni del cono elettrico. " +
   "Nessuna correlazione di SoilSite userà f_s senza una conversione dichiarata. " +
@@ -114,7 +115,7 @@ export function validaCptm(p) {
   return err;
 }
 
-/** R_f (%) = f_s / q_c × 100 (ASTM D3441, §3.1.7); solo con q_c > 0 e f_s presente, altrimenti null (mai 0). */
+/** R_f (%) = f_s / q_c × 100 (ASTM D3441-98, §3.1.7); solo con q_c > 0 e f_s presente, altrimenti null (mai 0). */
 export function rf(qc, fs) {
   if (!num(qc) || !num(fs) || qc <= 0 || fs < 0) return null;
   return (fs / qc) * 100;
@@ -125,13 +126,15 @@ function assegna(p, r) {
   const st = [...(p.strati ?? [])].sort((a, b) => a.z_da_m - b.z_da_m), ultimo = st.at(-1);
   if (r.stato !== "valida") return { strato: null, assegnazione_stato: "non_applicabile" };
   const a = r.assegnazione ?? null;
-  const limite = st.some((x) => x.z_a_m === r.z_m && x !== ultimo);
+  // v1.0.2 (audit 4, D2/M7): quota sul limite tra due strati entro 1 mm (stessa tolleranza del passo)
+  const limite = num(r.z_m) && st.some((x) => x !== ultimo && entroTolleranza(x.z_a_m, r.z_m));
   if (limite) {
     if (a === "esclusa") return { strato: null, assegnazione_stato: "esclusa" };
     if (a !== null) return { strato: a, assegnazione_stato: "scelta" };
     return { strato: null, assegnazione_stato: "a_cavallo" };
   }
-  const x = st.find((y) => y.z_da_m < r.z_m && r.z_m <= y.z_a_m) ?? (st[0] && st[0].z_da_m === 0 && r.z_m === 0 ? st[0] : null);
+  const x = st.find((y) => y.z_da_m < r.z_m && (r.z_m <= y.z_a_m || (y === ultimo && entroTolleranza(y.z_a_m, r.z_m))))
+    ?? (st[0] && st[0].z_da_m === 0 && num(r.z_m) && entroTolleranza(r.z_m, 0) ? st[0] : null);
   if (a === "esclusa") return { strato: null, assegnazione_stato: "esclusa" };
   return x ? { strato: x.id, assegnazione_stato: "assegnata" } : { strato: null, assegnazione_stato: "non_assegnata" };
 }
@@ -153,12 +156,12 @@ export function righeCptm(p) {
 export function avvisiCptm(p) {
   const av = [], s = p.strumento ?? {};
   if (s.qc_corretta_aste_interne === "no")
-    av.push("q_c dichiarata non corretta per il peso delle aste interne (ASTM D3441, §5.11): l'app non applica alcuna correzione; verificare i valori con chi ha eseguito la prova.");
+    av.push("q_c dichiarata non corretta per il peso delle aste interne (ASTM D3441-98, §7.8.2): l'app non applica alcuna correzione; verificare i valori con chi ha eseguito la prova.");
   if (num(s.passo_nominale_m)) {
     const L = (p.letture ?? []).filter((r) => r.stato === "valida" && num(r.z_m));
     for (let i = 1; i < L.length; i++) {
       const d = L[i].z_m - L[i - 1].z_m;
-      if (Math.abs(d - s.passo_nominale_m) > TOLLERANZA_PASSO_M + 1e-9)
+      if (!entroTolleranza(d, s.passo_nominale_m))
         av.push(`passo nominale ${virgola(s.passo_nominale_m)} m: tra le quote ${virgola(L[i - 1].z_m)} e ${virgola(L[i].z_m)} m la differenza è ${virgola(d)} m.`);
     }
   }

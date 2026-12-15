@@ -105,9 +105,9 @@ if diff:
 print(f"ok verifica_nspteq.py: 2000 prove, {letture} letture ({calcolate} con N_SPT,eq) coincidenti")
 
 MUTAZIONI = [
-    ("tolleranza 1 cm invece di 1 mm", "moduli/nspteq.js", "TOLLERANZA_PASSO_M + EPS", "0.01"),
+    ("tolleranza 1 cm invece di 1 mm", "modello/tolleranze.js", "TOLLERANZA_PASSO_M = 0.001", "TOLLERANZA_PASSO_M = 0.01"),
     ("fattore 0,6 inventato", "moduli/nspteq.js", "b.beta * r.N", "b.beta * r.N * 0.6"),
-    ("controllo del tratto tolto", "moduli/nspteq.js", "Math.abs(Delta - passo) > TOLLERANZA_PASSO_M + EPS", "false"),
+    ("controllo del tratto tolto", "moduli/nspteq.js", "!entroTolleranza(Delta, passo)", "false"),
 ]
 for nome, file, originale, mutato in MUTAZIONI:
     with tempfile.TemporaryDirectory() as tmp:

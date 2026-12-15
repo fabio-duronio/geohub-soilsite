@@ -4,7 +4,7 @@
 //
 // Fonti: Skempton A.W. (1986), Géotechnique 36(3), p. 443, eq. (18): N1 = C_N · N; p. 425: (N1)60 è N60 normalizzato
 // alla pressione efficace di 1 kg/cm² ≈ 100 kPa. N60,E: Skempton (1986), p. 430, eq. (8), sola correzione energetica
-// (moduli/n60e.js). C_N: Youd & Idriss (2001), p. 300, eq. 9 (moduli/cn.js); le espressioni di C_N di Skempton (p. 443,
+// (moduli/n60e.js). C_N: Youd, Idriss et al. (2001), p. 820, eq. 9 (moduli/cn.js); le espressioni di C_N di Skempton (p. 443,
 // eq. 19–21) non sono usate.
 // Grandezza distinta da (N1)60: le correzioni C_B, C_S, C_R (Skempton 1986, Tab. 7, p. 431) non sono applicate.
 // Calcolo sui valori non arrotondati; senza valore c'è sempre un motivo (prima N60,E, poi C_N), mai 0 inventato.

@@ -3,7 +3,7 @@
 Ricalcola in Python, senza usare il codice di SoilSite, (N1)60,E = C_N * N60,E per 3000 prove casuali e lo confronta
 con moduli/n160e.js. Fonti: Skempton (1986), Geotechnique 36(3), p. 443, eq. (18): N1 = C_N * N; N60,E = N_SPT,eq * E_R / 60
 (Skempton 1986, p. 430, eq. 8); C_N = min((100 / sigma'v0) ** 0,5; 1,7), avviso per 200 < sigma'v0 <= 300 kPa,
-nessun valore oltre 300 kPa (Youd & Idriss 2001, p. 300, eq. 9). Ricostruiti qui in modo indipendente:
+nessun valore oltre 300 kPa (Youd, Idriss et al. 2001, p. 820, eq. 9). Ricostruiti qui in modo indipendente:
 sigma'v0 (gamma sopra la falda, gamma_sat sotto, u0 = 9,81 * (z - z_w)), beta (EN ISO 22476-2, Allegato E, eq. E.3, m' = 0;
 SPT di riferimento AGI 1977, par. 8.1), tratto unico del 03/12/2026, D6 (|Delta - passo| <= 1 mm), E_R valido con origine
 e motivazione. Senza valore c'e' sempre un motivo, mai 0 inventato.

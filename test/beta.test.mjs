@@ -1,5 +1,5 @@
 // Coefficiente β di normalizzazione energetica DP/SPT (specifica approvata il 08/12/2026, claude/soilsite-beta-specifica.md).
-// Fonte: EN ISO 22476-2, Allegato E (informativo), eq. E.3, p. 29, con m′ = 0 in entrambe le prove (convenzione C1);
+// Fonte: EN ISO 22476-2:2005, Allegato E (informativo), eq. E.3, p. 26, con m′ = 0 in entrambe le prove (convenzione C1);
 // prova SPT di riferimento: AGI 1977, §8.1 (63,5 kg; 0,76 m; Ø 51 mm; 0,30 m). Caso numerico interno, dichiarato tale.
 import assert from "node:assert/strict";
 import { calcolaBeta, SPT_RIFERIMENTO, DICITURA_BETA, RIFERIMENTI_BETA } from "../moduli/beta.js";

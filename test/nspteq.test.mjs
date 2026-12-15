@@ -1,5 +1,5 @@
 // N_SPT,eq dichiarato da β, riferito all'energia teorica (specifica approvata il 08/12/2026, claude/soilsite-nspteq-specifica.md).
-// Fonte: EN ISO 22476-2, Allegato E (informativo), eq. E.3, p. 29, con m′ = 0 nella DP e nella SPT (convenzione C1):
+// Fonte: EN ISO 22476-2:2005, Allegato E (informativo), eq. E.3, p. 26, con m′ = 0 nella DP e nella SPT (convenzione C1):
 // a parità di q_d, N_SPT,eq = β·N. SPT di riferimento AGI 1977, §8.1; limite d'uso AGI 1977, §8.2.1, p. 81.
 // Caso numerico interno, dichiarato tale: controlla il codice, non convalida la formula.
 import assert from "node:assert/strict";

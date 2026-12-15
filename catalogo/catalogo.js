@@ -15,9 +15,9 @@ export const CATALOGO = Object.freeze({
     fonte: "AGI 1977, Simboli e definizioni, p. 95 (h = u/γw + z)", unita: "kPa", inclusione_documenti_ufficiali: "si" }),
   sigma_v0_eff: voce("sigma_v0_eff", "Tensione verticale efficace σ′v0", "documentata", "calcolabile", {
     fonte: "AGI 1977, Simboli e definizioni, p. 93 (σ′ = σ − u)", unita: "kPa", inclusione_documenti_ufficiali: "si" }),
-  // C_N (v0.3, specifica approvata il 09/12/2026): Youd & Idriss 2001, p. 300, eq. 9 (da Liao & Whitman 1986a); non applicato a N.
+  // C_N (v0.3, specifica approvata il 09/12/2026): Youd, Idriss et al. 2001, p. 820, eq. 9 (Liao & Whitman 1986a: citazione indiretta); non applicato a N.
   C_N: voce("C_N", "Fattore di normalizzazione C_N per la tensione verticale efficace", "bozza", "calcolabile", {
-    fonte: "Youd & Idriss 2001, J. Geotech. Geoenviron. Eng. 127(4), p. 300, eq. 9 (da Liao & Whitman 1986a)", unita: "–",
+    fonte: "Youd, Idriss et al. 2001, J. Geotech. Geoenviron. Eng. 127(10), p. 820, eq. 9 (Liao & Whitman 1986a: citazione indiretta)", unita: "–",
     inclusione_documenti_ufficiali: "no", derivazioni_automatiche: "nessuna",
     avvertenza_obbligatoria: "si", visibilita: "interfaccia_e_test_interni",
   }),
@@ -44,7 +44,7 @@ export const CATALOGO = Object.freeze({
   }),
   // (N1)60,E (v0.3, specifica approvata il 09/12/2026): C_N · N60,E; non è (N1)60 (senza C_B, C_S, C_R).
   N1_60_E: voce("N1_60_E", "(N1)60,E – sola correzione energetica, normalizzato a 100 kPa", "bozza", "calcolabile", {
-    fonte: "Skempton 1986, Géotechnique 36(3), p. 443, eq. (18); N60,E da eq. (8), p. 430; C_N da Youd & Idriss 2001, p. 300, eq. 9",
+    fonte: "Skempton 1986, Géotechnique 36(3), p. 443, eq. (18); N60,E da eq. (8), p. 430; C_N da Youd, Idriss et al. 2001, p. 820, eq. 9",
     unita: "colpi", inclusione_documenti_ufficiali: "no", derivazioni_automatiche: "nessuna",
     avvertenza_obbligatoria: "si", visibilita: "interfaccia_e_test_interni",
   }),
@@ -80,11 +80,11 @@ export const CATALOGO = Object.freeze({
     avvertenza_obbligatoria: "si", visibilita: "interfaccia_test_e_rapporto_facoltativo",
   }),
   // CPT a punta meccanica (v0.5.0, specifica approvata il 12/12/2026, claude/soilsite-v050-cpt-specifica.md): archivio di q_c e f_s e R_f;
-  // nessuna correlazione. q_c e f_s sono dati forniti dall'operatore (nessuna correzione in app); R_f = f_s / q_c × 100 (ASTM D3441, §3.1.7, ed. 2005).
+  // nessuna correlazione. q_c e f_s sono dati forniti dall'operatore (nessuna correzione in app); R_f = f_s / q_c × 100 (ASTM D3441-98, §3.1.7).
   qc: voce("qc", "Resistenza alla punta meccanica q_c (dato fornito)", "documentata", "calcolabile", { unita: "kPa", inclusione_documenti_ufficiali: "si" }),
   fs: voce("fs", "Attrito laterale meccanico f_s (dato fornito)", "documentata", "calcolabile", { unita: "kPa", inclusione_documenti_ufficiali: "si" }),
   Rf: voce("Rf", "R_f – rapporto di attrito meccanico, f_s / q_c × 100", "documentata", "calcolabile", {
-    fonte: "ASTM D3441, §3.1.7 (ed. 2005)", unita: "%", inclusione_documenti_ufficiali: "si" }),
+    fonte: "ASTM D3441-98, §3.1.7", unita: "%", inclusione_documenti_ufficiali: "si" }),
   // Dr, φ′ e M da CPTM (v1.0, scheda approvata il 15/12/2026, A1–A5): q_c meccanica → elettrica (Fig. B-5) solo per Dr, φ′ e M delle sabbie.
   Dr_cpt: voce("Dr_cpt", "Densità relativa Dr da CPT meccanica convertita (Kulhawy & Mayne 1990)", "bozza", "calcolabile", {
     fonte: "Kulhawy & Mayne 1990, EPRI EL-6800, eq. 2-21c, p. 2-33; conversione App. B, Fig. B-5, p. B-5", unita: "%",

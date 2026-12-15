@@ -17,6 +17,9 @@ export function impostazioni(p) {
     ["Unità dei dati", cptm ? (p.strumento.unita === "kg/cm2" ? "kg/cm²" : p.strumento.unita ?? "da scegliere") : "colpi, m, kg"],
     ["Unità dei risultati", "kPa, MPa, °, %"], ["pa", `${String(PA).replace(".", ",")} kPa (Kulhawy & Mayne 1990, p. 1-7)`],
     ["Tensioni", "AGI 1977, pp. 93 e 95"],
+    // v1.0.2 (audit 4, M2/M3): i due valori di pa e la tolleranza unica sul passo
+    ...(cptm ? [] : [["pa di C_N", "100 kPa (Youd, Idriss et al. 2001, p. 820)"]]),
+    ["Tolleranza su passo e quote", "1 mm (convenzione dell'app)"],
     ...sintesiParametri(p).quadro.map(([g, , fonte]) => [g, fonte])];
 }
 

@@ -1,5 +1,5 @@
 // Fattore C_N per la tensione verticale efficace (specifica approvata il 09/12/2026, claude/soilsite-n1-specifica.md).
-// Fonte operativa: Youd & Idriss (2001), J. Geotech. Geoenviron. Eng. 127(4), p. 300, eq. 9 (da Liao & Whitman 1986a, non consultata):
+// Fonte operativa: Youd, Idriss et al. (2001), J. Geotech. Geoenviron. Eng. 127(10), 817–833, p. 820, eq. 9 (Liao & Whitman 1986a: citazione indiretta):
 // C_N = min((p_a/σ′v0)^0,5; 1,7), p_a = 100 kPa; avviso per 200 < σ′v0 ≤ 300 kPa; nessun valore oltre 300 kPa.
 // Casi numerici interni, dichiarati tali: controllano il codice, non convalidano la formula.
 import assert from "node:assert/strict";
@@ -22,11 +22,11 @@ for (const [s, atteso, avviso] of casi) {
   assert.equal(r.avviso !== null, avviso, `avviso a σ′v0 = ${s}: ${r.avviso}`);
 }
 for (const s of [0.5, 10, 34.6, 34.7, 77, 199.999, 200.001, 299.999]) close(calcolaCN(s).valore, Math.min(Math.sqrt(100 / s), 1.7), 1e-12);
-assert.ok(calcolaCN(200.001).avviso.includes("200 kPa") && calcolaCN(200.001).avviso.includes("Youd & Idriss 2001, p. 300"));
+assert.ok(calcolaCN(200.001).avviso.includes("200 kPa") && calcolaCN(200.001).avviso.includes("Youd, Idriss et al. 2001, p. 820"));
 assert.equal(calcolaCN(200).avviso, null); // 200 kPa esatti: nessun avviso
 let r = calcolaCN(350);
 assert.equal(r.valore, null); assert.equal(r.avviso, null);
-assert.ok(r.motivo.includes("300 kPa") && r.motivo.includes("eq. 9") && r.motivo.includes("Youd & Idriss 2001, p. 300"), r.motivo);
+assert.ok(r.motivo.includes("300 kPa") && r.motivo.includes("eq. 9") && r.motivo.includes("Youd, Idriss et al. 2001, p. 821"), r.motivo);
 assert.equal(calcolaCN(300.0001).valore, null);
 // mai valori sopra il tetto
 for (let s = 0.01; s <= 300; s += 0.37) assert.ok(calcolaCN(s).valore <= 1.7, `σ′v0 = ${s}`);
@@ -73,7 +73,7 @@ assert.ok(v, "voce C_N nel catalogo");
 assert.equal(v.stato_fonte, "bozza"); assert.ok(calcolabile("C_N"));
 assert.equal(v.inclusione_documenti_ufficiali, "no"); assert.equal(v.derivazioni_automatiche, "nessuna");
 assert.equal(v.avvertenza_obbligatoria, "si"); assert.equal(v.visibilita, "interfaccia_e_test_interni");
-assert.ok(v.fonte.includes("Youd & Idriss 2001") && v.fonte.includes("eq. 9"));
+assert.ok(v.fonte.includes("Youd, Idriss et al. 2001") && v.fonte.includes("eq. 9"));
 for (const id of ["N60", "N1_60"]) assert.ok(!calcolabile(id), id); // M (moduli) calcolabile in bozza dalla v1.0
 p = base(); p.letture = [L(5)];
 const ids = colonneVisibili(p).map((c) => c.id);

@@ -1,5 +1,21 @@
 # Changelog
 
+## App 1.0.2 — 2026-12-15
+
+Correzioni dell'audit tecnico-scientifico del 15/12/2026 (scheda 1.0.2 approvata il 15/12/2026). Formule invariate; i valori cambiano solo dove prima comparivano zeri con N = 0. Catalogo 1.0 invariato; i file della 1.0.1 restano validi.
+
+- **N = 0** (D1): Dr, φ′, c_u, E′ e M della DP non sono più calcolati come 0 ma mostrano «—» con il motivo «N = 0: correlazione non applicabile», come già R_pd. Nella sintesi per strato queste letture sono contate tra i motivi e non entrano in media, s, min e max. N_SPT,eq, N60,E e (N1)60,E valgono 0 e N = 0 resta nelle statistiche di N.
+- **Tolleranza unica di 1 mm** (D2) per avviso e calcolo, prima 1 µm per l'avviso e 1 mm per il calcolo. Passo di calcolo: con classe EN, il passo della classe se il dichiarato è entro 1 mm, altrimenti il dichiarato. Per lettura, con Δ entro 1 mm dal passo, β e N_SPT,eq usano il passo e R_pd usa e = passo/N; oltre, avviso e nessun valore. CPTM: la stessa tolleranza per le quote sul limite di strato (prima uguaglianza esatta) e per il passo nominale.
+- **Controlli di classe** (D4, M8; EN ISO 22476-2:2005, §5.3, p. 7 e Tab. 1, p. 6): avvisi non bloccanti per passo diverso dall'intervallo di conteggio della classe, angolo della punta diverso da 90° e letture fuori dal campo normale (N10 3–50, N20 5–100), solo con classe EN dichiarata e senza preset AGI 1977.
+- **Importazione e coerenza sintattica CPTM** (D3): con unità kPa, «1.500» è letto con il punto decimale e segnalato come possibile separatore delle migliaia. Nessun controllo di plausibilità geotecnica: nelle fonti consultate non c'è una soglia applicabile. Righe separate da spazi: «Separatore non riconosciuto» (M4).
+- **Citazioni** (N1–N3), con l'edizione consultata:
+  - EN ISO 22476-2:2005: Allegato E a p. 26 (prima «p. 29»), def. 3.11 a p. 2 (prima «p. 5»), Tab. 1 a p. 6. A1:2011 non consultato; nessun valore di calcolo o riferimento di test della release dipende dall'emendamento. Il test di coerenza delle classi usa ora il lavoro specifico per colpo della Tab. 1 del 2005 (50, 100, 167, 194, 238 kJ/m², tolleranza ±3 %) al posto dei valori attribuiti all'A1 (49, 98, 164, 195, 234).
+  - Youd, Idriss et al. (2001), J. Geotech. Geoenviron. Eng. 127(10), 817–833, edizione consultata, con nota di equivalenza con 127(4), 297–313: C_N a p. 820, soglie di 200 e 300 kPa a pp. 820–821 (prima «p. 300»).
+  - Liao & Whitman (1986): citazione indiretta dichiarata, tramite Youd, Idriss et al. (2001).
+  - ASTM D3441-98: §3.1.7 (R_f), Nota 1 e §1.3 (f_s meccanica), §7.8.2 per il peso delle aste interne (prima «§5.11», ed. 2005 non consultata).
+- **Dichiarazioni e metodi** (M2, M3, M6): attrito sulle aste non considerato (EN ISO 22476-2:2005, §6); due valori di pa (100 kPa in C_N, 101,3 kPa in Kulhawy & Mayne) nel riquadro «Impostazioni e metodi»; tolleranza, N = 0 e ripresa del tratto dopo una lettura mancante in METODI.md.
+- **Test**: nuova suite di riferimento con tolleranze numeriche esplicite (β con passo 0,30 m, Dr e φ′ della DP, R_pd con la massa delle aste, CPTM in kg/cm², caso completo P2 con stato della fixture dichiarato) e casi limite di D1–D4.
+
 ## App 1.0.1 — 2026-12-15
 
 Solo impaginazione: nessuna formula, nessun valore e nessun testo delle dichiarazioni cambiato. Catalogo 1.0 invariato.

@@ -1,5 +1,5 @@
 // R_pd – resistenza dinamica alla punta. STATO: bozza (solo interfaccia e test interni).
-// Fonte: EN ISO 22476-2:2005, Allegato E (informativo), eq. E.1 ed E.3, p. 29; E_theor = m·g·h (def. 3.11, p. 5).
+// Fonte: EN ISO 22476-2:2005, Allegato E (informativo), eq. E.1 ed E.3, p. 26; E_theor = m·g·h (def. 3.11, p. 2).
 export const G = 9.81; // m/s²
 
 export const AVVERTENZA =
@@ -32,9 +32,13 @@ export function calcolaRpd({ m, mPrime, h, A, e, g = G }) {
 // m′(z) = m_aste/m · n · L_asta + m_incudine+guida, n = ⌊z/L_asta⌋ + 1: aste intere, parte fuori terra compresa.
 // Mai e = 0 né R_pd = 0: le righe non calcolate hanno e, r_d e q_d nulli e un motivo.
 import { assegnaLetture, fmt } from "../modello/strati.js";
+import { passoDiCalcolo } from "../modello/classi.js";
+import { TOLLERANZA_PASSO_M, entroTolleranza } from "../modello/tolleranze.js";
+// v1.0.2 (audit 4, D2): tolleranza unica di 1 mm. Con |Δ − passo| ≤ 1 mm, e = passo/N con il passo di calcolo (passo della
+// classe se il dichiarato è entro 1 mm, altrimenti il dichiarato); oltre, nessun valore con il motivo. Senza passo, e = Δ/N.
 
 const EPS = 1e-9;
-export const TOLLERANZA_PASSO_M = 0.001;
+export { TOLLERANZA_PASSO_M };
 export const MOTIVI = Object.freeze({
   preforo: "preforo", rifiuto: "rifiuto: N non misurato", mancante: "lettura mancante",
   tratto: "tratto nullo o non definito", N0: "N = 0: avanzamento senza colpi",
@@ -49,7 +53,7 @@ export const DICHIARAZIONI = [
   "Test numerico interno: controlla il codice, non convalida la formula.",
   "R_pd non è un parametro di progetto e non deriva automaticamente D_r, φ′, c_u o moduli.",
   "m′ = massa delle aste per metro × n × lunghezza di un'asta + massa di incudine e guida, con n = ⌊z / lunghezza di un'asta⌋ + 1: ipotesi di aste intere, inclusa la parte fuori terra.",
-  "e = Δ / N, con Δ = profondità della lettura meno profondità della riga precedente. Con Δ diverso da 0,1 o 0,2 m il calcolo è una generalizzazione rispetto all'Allegato E.",
+  "e = passo / N quando l'intervallo Δ tra la lettura e la riga precedente coincide con il passo entro 1 mm; e = Δ / N se il passo non è dichiarato. Con passo diverso da 0,1 o 0,2 m il calcolo è una generalizzazione rispetto all'Allegato E.",
   "g = 9,81 m/s².",
 ];
 
@@ -57,7 +61,7 @@ export const DICHIARAZIONI = [
 export function rpdLetture(p) {
   const s = p.strumento ?? {}, letture = p.letture ?? [];
   const { righe: ass } = assegnaLetture(p);
-  const passo = Number.isFinite(s.passo_m) ? s.passo_m : null;
+  const passo = passoDiCalcolo(s);
   const mancanti = DATI.filter(([k]) => !pos(s[k])).map(([, nome]) => nome);
   const avvisi = [];
   if (passo === null && letture.some((r) => r.stato === "valida")) avvisi.push(AVVISO_PASSO);
@@ -69,13 +73,13 @@ export function rpdLetture(p) {
     const Delta = a.z_inizio === null ? null : a.z_fine - a.z_inizio; // tratto unico
     if (Delta === null || !(Delta > EPS)) return no("tratto");
     if (r.N === 0) return no("N0");
-    if (passo !== null && Math.abs(Delta - passo) > TOLLERANZA_PASSO_M + EPS)
+    if (passo !== null && !entroTolleranza(Delta, passo))
       return { ...no("passo", `${MOTIVI.passo} (Δ ${fmt(Delta)} m, passo ${fmt(passo)} m)`), Delta };
     if (mancanti.length) return { ...no("dati", `manca: ${mancanti.join(", ")}`), Delta };
     const z = r.z_m, L = s.lunghezza_aste_m;
     const n_aste = Math.floor(z / L + 1e-9) + 1;
     const mPrime = s.m_aste_per_m_kg_m * n_aste * L + s.m_incudine_guida_kg;
-    const e = Delta / r.N;
+    const e = (passo ?? Delta) / r.N;
     const c = calcolaRpd({ m: s.m_maglio_kg, mPrime, h: s.h_caduta_m, A: s.A_punta_m2, e });
     return { ...base, codice: "calcolata", Delta, n_aste, mPrime, e, rd: c.rd, qd: c.qd };
   });

@@ -2,7 +2,7 @@
 
 Ricalcola in Python, senza usare il codice di SoilSite, per 2000 prove casuali:
   q_c, f_s in kPa (kPa = 1; MPa = 1000; kg/cm2 = 98,0665),
-  R_f = f_s / q_c * 100 (ASTM D3441, par. 3.1.7, ed. 2005, anteprima) solo con lettura valida, q_c > 0 e f_s presente,
+  R_f = f_s / q_c * 100 (ASTM D3441-98, par. 3.1.7) solo con lettura valida, q_c > 0 e f_s presente,
   assegnazione allo strato per quota (limite comune = a cavallo; fondo dell'ultimo strato = ultimo strato),
   statistiche per strato (n, media, mediana, s con n-1, min, max) su q_c, f_s e R_f delle letture valide assegnate;
   la media di R_f e' la media delle righe, non il rapporto delle medie.

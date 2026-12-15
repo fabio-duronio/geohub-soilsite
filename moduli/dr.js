@@ -20,6 +20,8 @@ export const AVVISO_DR = "Dr fuori da 0,35–0,85: estensione della correlazione
 export const AVVISO_SV = "σ′v0 fuori da 49–245 kPa: estensione della correlazione (Skempton 1986, p. 446)";
 export const AVVISO_DR_100 = "Dr > 100 %: oltre il limite fisico, estrapolazione oltre il campo di validità (Skempton 1986, p. 446)";
 export const AVVISO_N0 = "N = 0: avanzamento senza colpi"; // stesso testo del motivo N0 di rpd.js
+// v1.0.2 (audit 4, D1): con N = 0 le correlazioni non sono applicabili; «—» con questo motivo, mai 0 nelle statistiche.
+export const MOTIVO_N0_CORR = "N = 0: correlazione non applicabile";
 export const AVVISO_COESIVO = "strato con componente coesiva o organica (argilla, limo o torba): C_N, (N1)60,E e Dr " +
   "(Skempton 1986; Liao & Whitman 1986) valgono solo per sabbie";
 // Componenti coesive/organiche di riconosciNatura (modello/retini.js): limo, argilla, torba. Lo strato è quello di
@@ -41,10 +43,11 @@ export function drLetture(p) {
   const ten = tensioniLetture(p).righe, ass = assegnaLetture(p).righe;
   const righe = n160eLetture(p).righe.map((x, i) => {
     if (x.valore === null) return { valore: null, avviso: null, motivo: `(N1)60,E non calcolato: ${x.motivo}` };
+    if (p.letture[i]?.N === 0) return { valore: null, avviso: null, motivo: MOTIVO_N0_CORR };
     const d = calcolaDr(x.valore, ten[i].sigma_v0_eff);
     const strato = (p.strati ?? []).find((s) => s.id === ass[i]?.strato);
     const coesivo = !!strato && riconosciNatura(strato.natura).componenti.some((c) => COESIVE.includes(c));
-    d.avviso = [p.letture[i]?.N === 0 ? AVVISO_N0 : null, d.avviso, coesivo ? AVVISO_COESIVO : null]
+    d.avviso = [d.avviso, coesivo ? AVVISO_COESIVO : null]
       .filter(Boolean).join(" · ") || null;
     return { ...d, motivo: null };
   });

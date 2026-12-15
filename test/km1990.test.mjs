@@ -3,7 +3,7 @@
 // E′ eq. 5-26a–c, pp. 5-17 e 5-18. Correlazioni SPT estese alla DP per analogia; N60,E come ingresso per convenzione di
 // modello (φ′, c_u) o prescritto dalla fonte (E′, N60). Casi numerici interni, dichiarati tali: controllano il codice.
 import assert from "node:assert/strict";
-import { PA_KM, K_E, CASI_E, calcolaPhi, calcolaCu, calcolaE, phiLetture, cuLetture, eLetture } from "../moduli/km1990.js";
+import { PA_KM, K_E, CASI_E, calcolaPhi, calcolaCu, calcolaE, phiLetture, cuLetture, eLetture, mLetture } from "../moduli/km1990.js";
 import { n60eLetture } from "../moduli/n60e.js";
 import { CATALOGO, calcolabile } from "../catalogo/catalogo.js";
 import { colonneVisibili, colonnePrincipali } from "../modello/colonne.js";
@@ -66,9 +66,14 @@ ok(a.avviso === AV_PHI_COE && b.avviso === null && c.avviso === null, "sabbia li
 ok(a.avviso === null && b.avviso === AV_CU_GRA && c.avviso === AV_E_SAB, "ghiaia");
 [a, b, c] = conNatura("riporto");
 ok(a.avviso === null && b.avviso === null && c.avviso === null, "natura non riconosciuta: nessun avviso");
+p = base([L(0.2, 1)], "argilla");
+ok(phiLetture(p).righe[0].avviso === [AV_Z, AV_PHI_COE].join(" · ") && phiLetture(p).righe[0].valore > 0, "ordine degli avvisi di φ′");
+// v1.0.2 (audit 4, D1): con N = 0 φ′, c_u, E′ e M «—» con il motivo, mai 0
 p = base([L(0.2, 0)], "argilla");
-ok(phiLetture(p).righe[0].avviso === [AV_N0, AV_Z, AV_PHI_COE].join(" · ") && phiLetture(p).righe[0].valore === 0, "ordine degli avvisi di φ′");
-ok(cuLetture(p).righe[0].avviso === AV_N0 && cuLetture(p).righe[0].valore === 0, "c_u con N = 0");
+for (const f of [phiLetture, cuLetture, eLetture, mLetture]) {
+  const x = f(p).righe[0];
+  ok(x.valore === null && x.avviso === null && x.motivo === "N = 0: correlazione non applicabile", `${f.name} con N = 0: ` + JSON.stringify(x));
+}
 
 // 4. senza valore: «—» con il motivo, mai 0
 p = base();
@@ -96,7 +101,7 @@ ok(r[4].phi === phiLetture(base()).righe[4].valore && r[4].cu !== null && r[4].e
 ok(r[0].avvisoKM === [AV_Z, AV_CU_GRA].join(" · "), "avvisi φ′ e c_u: " + r[0].avvisoKM);
 ok(r[1].avvisoKM === "", "riga senza N60,E: nessuna ripetizione del motivo");
 const r0 = vistaN160e(base([L(0.2, 0)], "argilla")).righe[0];
-ok(r0.avviso.startsWith(AV_N0) && !r0.avvisoKM.includes(AV_N0), "N = 0 una sola volta: " + r0.avvisoKM);
+ok(r0.phi === null && r0.cu === null && !String(r0.avvisoKM).includes(AV_N0), "N = 0: nessun valore e nessun avviso ripetuto: " + JSON.stringify(r0));
 const rn = vistaN160e(base(undefined, "sabbia", null)).righe[0];
 ok(rn.e === null && rn.eMotivo === "caso di E′ non scelto per lo strato 1" && !rn.avvisoKM.includes("caso di E′"), "motivo di E′ fuori dalla colonna Avviso");
 const rs = vistaN160e(base()).righe[8]; // σ′v0 = 350 kPa: (N1)60,E e Dr non calcolati, φ′ sì

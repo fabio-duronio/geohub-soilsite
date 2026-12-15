@@ -5,7 +5,7 @@ con moduli/dr.js, compresi gli avvisi non bloccanti (Dr fuori da 0,35-0,85; sigm
 Geotechnique 36(3), p. 444 e p. 446) e il motivo quando manca (N1)60,E.
 (N1)60,E = C_N * N60,E. Fonti: Skempton (1986), Geotechnique 36(3), p. 443, eq. (18): N1 = C_N * N; N60,E = N_SPT,eq * E_R / 60
 (Skempton 1986, p. 430, eq. 8); C_N = min((100 / sigma'v0) ** 0,5; 1,7), avviso per 200 < sigma'v0 <= 300 kPa,
-nessun valore oltre 300 kPa (Youd & Idriss 2001, p. 300, eq. 9). Ricostruiti qui in modo indipendente:
+nessun valore oltre 300 kPa (Youd, Idriss et al. 2001, p. 820, eq. 9). Ricostruiti qui in modo indipendente:
 sigma'v0 (gamma sopra la falda, gamma_sat sotto, u0 = 9,81 * (z - z_w)), beta (EN ISO 22476-2, Allegato E, eq. E.3, m' = 0;
 SPT di riferimento AGI 1977, par. 8.1), tratto unico del 03/12/2026, D6 (|Delta - passo| <= 1 mm), E_R valido con origine
 e motivazione. Senza valore c'e' sempre un motivo, mai 0 inventato.
@@ -158,7 +158,7 @@ def atteso(p):
     for r, n, co in zip(p["letture"], n60e(p), coesivo(p)):
         s = sigma_eff(p, r["z_m"])
         c, _ = cn(s)
-        if n is None or c is None:
+        if n is None or c is None or r["N"] == 0:  # v1.0.2 (audit 4, D1): N = 0 → «—» con motivo
             out.append([None, False, False, True])
             continue
         d = math.sqrt(c * n / 60)
@@ -184,14 +184,14 @@ def confronta(prove, radice_moduli):
             if a[0] is None:
                 uguale = uguale and avviso is None and motivo
             else:
-                uguale = uguale and not motivo and set(parti) <= {AV_N0, AV_DR, AV_100, AV_SV, AV_COE}
+                uguale = uguale and not motivo and set(parti) <= {AV_DR, AV_100, AV_SV, AV_COE}
                 if a[5]:
                     uguale = uguale and AV_100 in parti and AV_DR not in parti
                 elif a[5] is False:
                     uguale = uguale and AV_100 not in parti and (a[1] is None or a[1] == (AV_DR in parti))
                 uguale = uguale and (a[2] is None or a[2] == (AV_SV in parti))
-                uguale = uguale and a[4] == (AV_N0 in parti) and a[6] == (AV_COE in parti)
-                uguale = uguale and (not parti or avviso == " · ".join(x for x in (AV_N0, AV_DR, AV_100, AV_SV, AV_COE) if x in parti))
+                uguale = uguale and AV_N0 not in parti and a[6] == (AV_COE in parti)
+                uguale = uguale and (not parti or avviso == " · ".join(x for x in (AV_DR, AV_100, AV_SV, AV_COE) if x in parti))
             if not uguale:
                 differenze.append((a, b))
     return differenze, calc
@@ -211,7 +211,7 @@ n_dr = sum(1 for x in tutti if x[1] and AV_DR in x[1])
 n_sv = sum(1 for x in tutti if x[1] and AV_SV in x[1])
 n_ok = sum(1 for x in tutti if x[0] is not None and x[1] is None)
 n_100 = sum(1 for x in tutti if x[1] and AV_100 in x[1])
-n_n0 = sum(1 for x in tutti if x[1] and AV_N0 in x[1])
+n_n0 = sum(1 for x in tutti if x[0] is None and x[2] == "N = 0: correlazione non applicabile")
 n_coe = sum(1 for x in tutti if x[1] and AV_COE in x[1])
 assert n_val and n_dr and n_sv and n_ok and n_100 and n_n0 and n_coe, (n_val, n_dr, n_sv, n_ok, n_100, n_n0, n_coe)
 print(f"ok verifica_dr.py: 3000 prove, {len(tutti)} letture ({n_val} con Dr, {n_ok} nel campo, {n_dr} con avviso di Dr, "
