@@ -422,7 +422,7 @@ function cellaRpd(x) {
   const td = el("td", { class: "rpd" });
   if (!x) { td.classList.add("non-calcolata"); td.append(el("span", { class: "valore" }, "—"), el("span", { class: "tratto" }, "dati con errori")); return td; }
   if (x.codice !== "calcolata") { td.classList.add("non-calcolata"); td.title = x.motivo; td.append(el("span", { class: "valore" }, "—"), el("span", { class: "tratto" }, x.motivo)); return td; }
-  td.title = `r_d ${f2(x.rd / 1e6)} MPa · e ${String(Math.round(x.e * 1e5) / 1e5).replace(".", ",")} m/colpo · ${x.n_aste} ${x.n_aste === 1 ? "asta" : "aste"}`;
+  td.title = `Δ ${fmt(x.Delta)} m · m′ ${x.mPrime.toFixed(1).replace(".", ",")} kg · r_d ${f2(x.rd / 1e6)} MPa · e ${String(Math.round(x.e * 1e5) / 1e5).replace(".", ",")} m/colpo · ${x.n_aste} ${x.n_aste === 1 ? "asta" : "aste"}`; // v1.0.1: dettagli nel suggerimento, riga su una linea
   td.append(el("span", { class: "valore" }, f2(x.qd / 1e6)), el("span", { class: "tratto" }, `Δ ${fmt(x.Delta)} m · m′ ${x.mPrime.toFixed(1).replace(".", ",")} kg`));
   return td;
 }

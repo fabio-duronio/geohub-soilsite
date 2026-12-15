@@ -3,7 +3,7 @@
 body{margin:0;font:15px/1.45 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
 header{padding:18px 24px;background:var(--acc);color:#fff}
 h1{margin:0;font-size:22px}.sotto{margin:2px 0 10px;opacity:.85;font-size:13px}
-main{max-width:1240px;margin:18px auto;padding:0 16px;display:grid;gap:14px}
+main{max-width:1800px;margin:18px auto;padding:0 16px;display:grid;gap:14px} /* v1.0.1: prima 1240px */
 section{min-width:0;background:var(--card);border:1px solid var(--lin);border-radius:8px;padding:14px 16px}
 h2{margin:0 0 10px;font-size:16px;color:var(--acc)}
 .griglia{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 14px}
@@ -127,24 +127,31 @@ header #stampa-messaggio,header #bozza{color:var(--ink)}header #bozza button{bor
 #strati button.copia-nk{white-space:nowrap}#cptm-cu-segnalazioni button.collegamento{margin-left:6px;padding:1px 8px;font-size:12.5px}
 
 /* v1.0: sezione dei parametri stimati (impostazioni a sinistra, sintesi al centro, profilo a scelta a destra) */
-.risultati{display:grid;grid-template-columns:190px minmax(0,1fr) 270px;gap:12px;align-items:start}
-@media (max-width:1100px){.risultati{grid-template-columns:1fr}}
+.risultati{display:grid;grid-template-columns:minmax(260px,380px) minmax(320px,460px) minmax(0,1fr);grid-template-areas:"imp prof quadro" "sint sint sint";gap:14px;align-items:start} /* v1.0.1 */
+#impostazioni{grid-area:imp}#profilo-scelta{grid-area:prof}#sintesi{grid-area:sint}#quadro-box{grid-area:quadro}
+@media (max-width:1100px){.risultati{grid-template-columns:1fr;grid-template-areas:"imp" "prof" "quadro" "sint"}}
 #impostazioni dl{margin:0;font-size:12px}#impostazioni dt{font-weight:600;margin-top:6px}#impostazioni dd{margin:0;color:var(--mut)}
-#sintesi{overflow-x:auto}table.sintesi th,table.sintesi td{font-size:11.5px;padding:3px 4px}table.sintesi td.testo{min-width:150px;font-size:11px}
+#sintesi{overflow-x:auto}table.sintesi{width:100%}table.sintesi th,table.sintesi td{font-size:13.5px;padding:4px 8px}table.sintesi td.num{text-align:right;white-space:nowrap}
+table.sintesi tr.strato-tit th{background:#eef3f0;text-align:left;font-size:13.5px;padding-top:8px}
+table.sintesi button.note{font-size:12.5px;padding:1px 8px;white-space:nowrap}table.sintesi tr.nota td{font-size:12.5px;color:var(--mut);padding:2px 8px 8px 24px;white-space:normal}
+table.sintesi tr.nota ul{margin:2px 0;padding-left:18px}
+#quadro-box table td{font-size:12.5px}
 .profilo-scelta-box{position:relative;height:520px}
 tr.gruppi th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;border-bottom:2px solid var(--lin);text-align:center}
 .genesi-campione{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:4px;vertical-align:middle}
 .pi-f{font-size:11.5px;color:var(--mut)}
 .stampa-tela-param1{width:300px;height:620px}.stampa-tela-param{width:240px;height:620px}
-/* N2 (secondo audit): sintesi in stampa a larghezza piena con colonne fisse; colonne di testo larghe come nella CPTM */
+/* v1.0.1: sintesi in stampa a 8 colonne raggruppata per strato, sezione dei parametri da pagina nuova */
 @media print{
+  #stampa section.st-parametri{break-before:page;page-break-before:always}
   #stampa table.st-tab.sintesi{table-layout:fixed;width:100%}
-  #stampa table.st-tab.sintesi th,#stampa table.st-tab.sintesi td{font-size:7pt;padding:.6mm 1mm;overflow-wrap:anywhere;hyphens:auto}
-  #stampa table.st-tab.sintesi th:nth-child(1){width:4%}#stampa table.st-tab.sintesi th:nth-child(2){width:6%}#stampa table.st-tab.sintesi th:nth-child(3){width:8%}
-  #stampa table.st-tab.sintesi th:nth-child(4){width:6%}#stampa table.st-tab.sintesi th:nth-child(5){width:5%}
-  #stampa table.st-tab.sintesi th:nth-child(n+6):nth-child(-n+11){width:5.5%}
-  #stampa table.st-tab.sintesi th:nth-child(12){width:15%}#stampa table.st-tab.sintesi th:nth-child(13){width:23%}
-  #stampa table.st-tab.sintesi td:nth-child(n+5):nth-child(-n+11){overflow-wrap:normal;hyphens:none;white-space:nowrap;text-align:right}
+  #stampa table.st-tab.sintesi th,#stampa table.st-tab.sintesi td{font-size:8pt;padding:.7mm 1.2mm}
+  #stampa table.st-tab.sintesi th:nth-child(1){width:20%}
+  #stampa table.st-tab.sintesi td:nth-child(n+2){text-align:right;white-space:nowrap}
+  #stampa table.st-tab.sintesi tr.st-strato th{background:#e3ebe6;text-align:left;font-size:8.5pt}
+  #stampa table.st-tab.sintesi tr.con-nota td{border-bottom:0}
+  #stampa table.st-tab.sintesi td.st-nota-riga{text-align:left;white-space:normal;font-size:7pt;color:#444;padding:0 1.2mm 1mm 4mm}
+  #stampa tbody.st-gruppo{break-inside:avoid}
   /* N4 e R2: profili in righe di al massimo 4 pannelli, colonna ripetuta, tutto il blocco nella stessa pagina */
   .st-param-pannelli{break-inside:avoid;page-break-inside:avoid}
   .st-param-riga{display:flex;gap:1mm;justify-content:center;margin-bottom:2mm;break-inside:avoid}
@@ -153,3 +160,14 @@ tr.gruppi th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;border
 #stampa-conferma-etichetta[hidden],#profilo-scelta[hidden]{display:none}
 @media print{#stampa table.st-tab.ingressi td,#stampa table.st-tab.ingressi th{font-size:7.5pt}}
 @media print{.st-piede{break-before:avoid;page-break-before:avoid}#stampa h3{break-after:avoid;page-break-after:avoid}}
+
+/* v1.0.1: tabelle delle letture compatte, intestazioni fisse, riquadro con scorrimento */
+#letture,#cptm-letture{max-height:72vh;overflow:auto}
+#letture thead,#cptm-letture thead{position:sticky;top:0;z-index:3;background:var(--card,#fff);box-shadow:0 1px 0 var(--lin)}
+#letture td.rpd .tratto{display:none}
+#letture td.strato .tratto,#cptm-letture td.strato .tratto{display:inline;margin-left:6px}
+td.avviso-n160e{max-width:340px}#cptm-letture td.avviso-cu{max-width:300px}
+#strati select{min-width:10.5em}#strati select.retino{min-width:12em}
+.profilo-scelta-box{height:560px}
+#letture td input{width:5.5em}#cptm-letture td input{width:5.5em}td.genesi{white-space:nowrap}td.genesi select{width:auto}
+table.sintesi{max-width:1400px}

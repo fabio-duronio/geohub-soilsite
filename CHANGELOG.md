@@ -1,5 +1,15 @@
 # Changelog
 
+## App 1.0.1 — 2026-12-15
+
+Solo impaginazione: nessuna formula, nessun valore e nessun testo delle dichiarazioni cambiato. Catalogo 1.0 invariato.
+
+- **Pagina più larga**: il contenuto usa fino a 1800 pixel (prima 1240).
+- **Parametri stimati per strato**: in alto «Impostazioni e metodi», «Profilo a scelta» e «Quadro delle correlazioni» affiancati; sotto la sintesi a tutta larghezza, a 8 colonne e raggruppata per strato. Motivi dei «—» e avvisi in una nota sotto il parametro, aperta con un clic sul segnale «⚠ n · — n».
+- **Letture**: righe su una sola linea (Δ e m′ di R_pd nel suggerimento della cella), riquadro con scorrimento e intestazioni fisse, colonna degli avvisi più larga, campi più stretti.
+- **Strati**: menu a larghezza piena, campione del colore della genesi accanto al menu.
+- **Stampa**: la sezione dei parametri stimati inizia su una pagina nuova; la sintesi è a 8 colonne, con una riga di titolo per strato e motivi e avvisi in una riga di nota sotto ogni parametro.
+
 ## App 1.0.0 — 2026-12-15
 
 SoilSite 1.0: funzioni complete; tutte le correlazioni restano in **bozza** (la 1.0 non promuove metodi). Fonte delle novità: Kulhawy & Mayne (1990), EPRI EL-6800, pa = 101,3 kPa. Catalogo dei metodi 1.0. Nessun valore caratteristico né di progetto (NTC 2018 §6.2.2).

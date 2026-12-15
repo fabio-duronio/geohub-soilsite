@@ -7,6 +7,16 @@ const el = (t, cls, ...f) => { const e = document.createElement(t); if (cls) e.c
 const tabella = (cls, t) => el("table", cls,
   el("thead", "", el("tr", "", ...t.intestazione.map((h) => el("th", "", h)))),
   el("tbody", "", ...t.righe.map((r) => el("tr", "", ...r.map((c) => el("td", "", c))))));
+// v1.0.1: sintesi per strato a 8 colonne, riga di titolo per strato, nota con motivi e avvisi sotto il parametro
+export const testoNota = (r) => [r.motivi.length ? `Motivi dei «—»: ${r.motivi.join("; ")}` : "", r.avvisi.length ? `Avvisi: ${r.avvisi.join("; ")}` : ""].filter(Boolean).join(" · ");
+const tabellaGruppi = (cls, t) => el("table", cls,
+  el("thead", "", el("tr", "", ...t.intestazione.map((h) => el("th", "", h)))),
+  ...t.gruppi.map((g) => el("tbody", "st-gruppo",
+    el("tr", "st-strato", (() => { const c = el("th", "", g.titolo); c.colSpan = t.intestazione.length; return c; })()),
+    ...g.righe.flatMap((r) => { const riga = el("tr", "", ...r.celle.map((c) => el("td", "", c))), n = testoNota(r);
+      if (!n) return [riga];
+      const c = el("td", "st-nota-riga", n); c.colSpan = t.intestazione.length; riga.classList.add("con-nota");
+      return [riga, el("tr", "st-nota-par", c)]; }))));
 const coppie = (righe) => el("table", "st-kv", el("tbody", "", ...righe.map(([k, v]) => el("tr", "", el("th", "", k), el("td", "", v)))));
 
 /** Immagine PNG del profilo: grafico temporaneo 680 × 860 px (densità 2), distrutto dopo la conversione. */
@@ -84,10 +94,10 @@ export function costruisciStampa(contenitore, d) {
     if (s.parametri) {
       sez.append(...s.dichiarazioni.map((t) => el("p", "st-dichiarazione", t)),
         el("h3", "st-h3", "Ingressi dichiarati per strato"), tabella("st-tab ingressi", s.ingressi),
-        el("h3", "st-h3", "Sintesi per strato"), tabella("st-tab sintesi", s.tabella), el("p", "st-nota", s.nota),
+        el("h3", "st-h3", "Sintesi per strato"), tabellaGruppi("st-tab sintesi", s.sintesiStrati), el("p", "st-nota", s.nota),
         el("div", "st-param-pannelli", ...righeParametri(s.profili, s.base, s.colonna)),
         el("h3", "st-h3", "Quadro delle correlazioni"), tabella("st-tab", s.quadro), el("p", "st-nota", s.conferma));
-      parti.push(sez); continue;
+      sez.classList.add("st-parametri"); parti.push(sez); continue;
     }
     if (s.righe) sez.append(coppie(s.righe));
     if (s.testo) sez.append(el("p", "st-dichiarazione", s.testo));
