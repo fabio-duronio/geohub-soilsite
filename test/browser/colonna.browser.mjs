@@ -51,7 +51,7 @@ ok((await page.textContent("#avvisi")).includes("Strato 2: natura «terreno di r
 const CITAZIONE = "Simbologia / Dati cartografici: ISPRA – Servizio Geologico d'Italia, Progetto CARG";
 const URL_CARG = "https://www.isprambiente.gov.it/it/pubblicazioni/periodici-tecnici/i-quaderni-serie-iii-del-sgi/carta-geologica-ditalia-alla-scala-1-50-000-aggiornamento-ed-integrazioni-delle-linee-guida-della-carta-geologica-ditalia-alla-scala-1-50-000-versione-1-0-2022";
 const dich = await page.textContent("#colonna-dichiarazione");
-ok(dich.includes("Retini in nero per scelta di SoilSite"), "dichiarazione sui retini");
+ok(dich.includes("Colori CARG secondo la genesi"), "dichiarazione sui retini");
 ok(dich.includes(CITAZIONE) && dich.includes("licenza CC BY 4.0") && dich.includes(URL_CARG), "attribuzione ISPRA CARG a schermo, con URL");
 ok(await page.$eval("#colonna-dichiarazione", (p) => p.scrollWidth <= p.clientWidth), "URL a capo a schermo, entro la sezione");
 
@@ -111,7 +111,7 @@ ok((await page.textContent("#avvisi")).includes("Strato 2: natura «terreno di r
 await page.evaluate(() => { window.print = () => {}; });
 await page.click("#stampa-avvia");
 ok((await page.$$("#stampa .legenda-retini li")).length === 3, "legenda dei retini in stampa");
-ok((await page.textContent("#stampa")).includes("Retini in nero per scelta di SoilSite"), "dichiarazione in stampa");
+ok((await page.textContent("#stampa")).includes("Colori CARG secondo la genesi"), "dichiarazione in stampa");
 const stampa = await page.evaluate(async () => {
   const img = document.querySelector("#stampa img.profilo"); await img.decode();
   const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;

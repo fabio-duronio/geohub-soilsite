@@ -19,7 +19,7 @@ export const COLONNE = Object.freeze([
   { id: "phi", etichetta: "φ′ (°, bozza)", tipo: "parametro", voce: "phi" },
   { id: "S_u", etichetta: "c_u (kPa, bozza)", tipo: "parametro", voce: "S_u" },
   { id: "E_ds", etichetta: "E′ (MPa, bozza)", tipo: "parametro", voce: "E_ds" },
-  { id: "moduli", etichetta: "M (modulo edometrico)", tipo: "parametro", voce: "moduli" },
+  { id: "moduli", etichetta: "M (MPa, bozza)", tipo: "parametro", voce: "moduli" },
 ]);
 // Nr è un dato grezzo: compare solo se l'utente dichiara l'uso del rivestimento; non è calcolabile.
 export const colonneVisibili = (prova) => COLONNE.filter((c) =>

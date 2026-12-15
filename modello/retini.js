@@ -3,7 +3,7 @@
 // («Simboli CARG.xml»), simboli «Strato 18 – Caratteri tessiturali» (§ 11.1.3, p. 126). Scheda: claude/soilsite-retini-carg.md.
 // Simbologia / Dati cartografici: ISPRA – Servizio Geologico d'Italia, Progetto CARG. Licenza CC BY 4.0.
 // Pagina originale: https://www.isprambiente.gov.it/it/pubblicazioni/periodici-tecnici/i-quaderni-serie-iii-del-sgi/carta-geologica-ditalia-alla-scala-1-50-000-aggiornamento-ed-integrazioni-delle-linee-guida-della-carta-geologica-ditalia-alla-scala-1-50-000-versione-1-0-2022
-// Geometria in mm come nella libreria; colore nero per scelta di SoilSite (la colorazione CARG dipende dalla genesi).
+// Geometria in mm come nella libreria; colore secondo la genesi dello strato (v1.0, modello/genesi.js), nero se non indicata.
 // Il riconoscimento dalla natura è una convenzione di visualizzazione, non una classificazione geologica.
 
 export const SIGLE = Object.freeze({ G: "ghiaia", S: "sabbia", L: "limo", A: "argilla", T: "torba", B: "blocchi" });

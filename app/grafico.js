@@ -124,7 +124,7 @@ function disegnaColonna(chart) {
     const y0 = Y(f.z_da), y1 = Y(f.z_a);
     info.fasce.push({ id: f.id, y0, y1 });
     ctx.fillStyle = "#ffffff"; ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
-    if (f.retino) { ctx.fillStyle = motivo(ctx, f.retino.id, dpr); ctx.fillRect(x0, y0, x1 - x0, y1 - y0); }
+    if (f.retino) { ctx.fillStyle = motivo(ctx, f.retino.id, dpr, f.colore); ctx.fillRect(x0, y0, x1 - x0, y1 - y0); }
     ctx.strokeStyle = "#000000"; ctx.lineWidth = 1; ctx.strokeRect(x0 + 0.5, y0, x1 - x0 - 1, y1 - y0);
   }
   ctx.strokeStyle = "#000000"; ctx.lineWidth = 1.5; // linea netta di cambio litologia
@@ -207,7 +207,7 @@ function campione(voce) {
 }
 /** Legenda dei retini usati nella prova (modello/colonna.js): campione e testo «sigla – nome» o «non riconosciuto». */
 export function disegnaLegendaRetini(ul, legenda) {
-  ul.replaceChildren(...legenda.map((v) => { const li = document.createElement("li"); li.append(campioneRetino(v.retino), v.testo); return li; }));
+  ul.replaceChildren(...legenda.map((v) => { const li = document.createElement("li"); li.append(campioneRetino(v.retino, v.colore), v.testo); return li; }));
 }
 
 export function disegnaLegenda(ul) {

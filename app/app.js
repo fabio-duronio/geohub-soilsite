@@ -13,7 +13,9 @@ import { tensioniLetture } from "../moduli/tensioni.js";
 import { calcolaBeta, DICITURA_BETA, RIFERIMENTI_BETA } from "../moduli/beta.js";
 import { ORIGINI_ER } from "../moduli/n60e.js";
 import { vistaN160e, TITOLO_BOZZE, DICHIARAZIONE_BOZZE } from "../moduli/bozze.js";
-import { CASI_E, ETICHETTE_CASO_E } from "../moduli/km1990.js";
+import { CASI_E, ETICHETTE_CASO_E, fDaPI } from "../moduli/km1990.js";
+import { GENESI, ETICHETTE_GENESI, COLORI_GENESI } from "../modello/genesi.js";
+import { COMPRESSIBILITA, ETICHETTE_COMPRESSIBILITA, ORIGINI_ALFA, ETICHETTE_ORIGINE_ALFA, copiaNelSuccessivo } from "../moduli/cptm-sabbie.js";
 import { avvisiRiga } from "./avvisi.js";
 import { statisticheRpdStrati } from "../modello/statistiche.js";
 import { datiStampa } from "../modello/stampa.js";
@@ -23,6 +25,7 @@ import { nuovaProvaCptm, ORIGINI_NK } from "../modello/cptm.js";
 import { ETICHETTE_ORIGINE_NK, copiaNk } from "../moduli/cu-cptm.js";
 import { retinoStrato } from "../modello/retini.js";
 import { disegnaStrumentoCptm, disegnaLettureCptm, aggiornaCptm } from "./cptm.js";
+import { aggiornaRisultati } from "./risultati.js";
 import { leggiLettureCptm } from "../importa/incolla-cptm.js";
 import { CHIAVE_BOZZA, scriviBozza, leggiBozza, eVuota } from "../modello/bozza.js";
 
@@ -55,7 +58,7 @@ const isCptm = () => p.tipo_prova === "CPTM";
 function cambiaTipo(tipo) {
   if ((tipo === "CPTM") === isCptm()) return;
   const n = tipo === "CPTM" ? nuovaProvaCptm() : nuovaProva();
-  Object.assign(n, { cantiere: p.cantiere, id: p.id, data_prova: p.data_prova, note: p.note, strati: p.strati.map((x) => ({ id: x.id, z_da_m: x.z_da_m, z_a_m: x.z_a_m, natura: x.natura, ...(x.retino_carg ? { retino_carg: x.retino_carg } : {}), gamma_kN_m3: x.gamma_kN_m3, gamma_sat_kN_m3: x.gamma_sat_kN_m3, note: x.note, ...(tipo === "CPTM" ? {} : { caso_E: null }) })), falda: p.falda });
+  Object.assign(n, { cantiere: p.cantiere, id: p.id, data_prova: p.data_prova, note: p.note, strati: p.strati.map((x) => ({ id: x.id, z_da_m: x.z_da_m, z_a_m: x.z_a_m, natura: x.natura, ...(x.retino_carg ? { retino_carg: x.retino_carg } : {}), ...(x.genesi ? { genesi: x.genesi } : {}), gamma_kN_m3: x.gamma_kN_m3, gamma_sat_kN_m3: x.gamma_sat_kN_m3, note: x.note, ...(tipo === "CPTM" ? {} : { caso_E: null }) })), falda: p.falda });
   const aveva = p.letture.length;
   p = n; chiudiImport();
   notifiche = aveva ? [`Tipo di prova cambiato: ${aveva === 1 ? "la lettura e lo strumento sono stati azzerati" : `le ${aveva} letture e lo strumento sono stati azzerati`}; identificazione, strati e falda conservati.`] : [];
@@ -151,12 +154,17 @@ function disegnaLetture() {
   const conDr = conN160e && colonnePrincipali(p).some((c) => c.id === "I_D"); // Dr in bozza (v0.4, 10/12/2026)
   // φ′, c_u ed E′ in bozza (v0.4.2, claude/soilsite-v042-km1990-specifica.md): dopo Dr, prima di Avviso
   const KM = [["phi", "phi", "φ′ = tan⁻¹[N60,E / (12,2 + 20,3·σ′v0/pa)]^0,34 (Kulhawy & Mayne 1990, eq. 4-11, p. 4-14)"],
-    ["S_u", "cu", "c_u = 0,06·pa·N60,E (Kulhawy & Mayne 1990, eq. 4-59, p. 4-53)"], ["E_ds", "e", ""]]
+    ["S_u", "cu", "c_u = 0,06·pa·N60,E (Kulhawy & Mayne 1990, eq. 4-59, p. 4-53)"], ["E_ds", "e", ""], ["moduli", "m", ""]]
     .filter(([id]) => conN160e && colonnePrincipali(p).some((c) => c.id === id));
   const etKM = Object.fromEntries(colonneVisibili(p).map((c) => [c.id, c.etichetta]));
   // intestazioni numeriche su due righe: nome sopra, unità e «bozza» sotto (il testo della cella non cambia)
   const thNum = (t) => { const k = t.indexOf(" ("); return el("th", { class: "num" }, ...(k > 0 ? [t.slice(0, k), el("span", { class: "u" }, t.slice(k))] : [t])); };
-  const t = el("table", {}, el("thead", {}, el("tr", {}, ...cols.map((c) => el("th", {}, intest[c.id])), el("th", {}, "Stato"), el("th", {}, "Strato"),
+  // intestazioni di gruppo per categoria (v1.0): Dati · Tensioni · Resistenza · Deformabilità · Avvisi
+  const nRes = conN160e ? 1 + (conDr ? 1 : 0) + KM.filter(([id]) => ["phi", "S_u"].includes(id)).length : 0, nDef = KM.filter(([id]) => ["E_ds", "moduli"].includes(id)).length;
+  const gr = (t, n) => (n ? [el("th", { colspan: String(n) }, t)] : []);
+  const gruppi = el("tr", { class: "gruppi" }, ...gr("Dati", cols.length + 2), ...gr("Tensioni", colTens.length), ...gr("R_pd", conRpd ? 1 : 0),
+    ...gr("Resistenza", nRes), ...gr("Deformabilità", nDef), ...gr("Avvisi", conN160e ? 1 : 0), el("th", {}, ""));
+  const t = el("table", {}, el("thead", {}, gruppi, el("tr", {}, ...cols.map((c) => el("th", {}, intest[c.id])), el("th", {}, "Stato"), el("th", {}, "Strato"),
     ...colTens.map((c) => thNum(c.etichetta)),
     ...(conRpd ? [thNum("R_pd (MPa) – bozza")] : []),
     ...(conN160e ? [thNum("(N1)60,E (bozza)"), ...(conDr ? [thNum("Dr (%, bozza)")] : []),
@@ -190,9 +198,12 @@ function disegnaLetture() {
 
 function disegnaStrati() {
   const conE = !isCptm() && colonneVisibili(p).some((c) => c.id === "E_ds"); // caso di E′ per strato (v0.4.2), dato salvato nel file
+  const conPI = !isCptm() && colonneVisibili(p).some((c) => c.id === "moduli"); // PI per M della DP (v1.0, B2)
   const t = el("table", {}, el("thead", {}, el("tr", {}, ...["Strato", "Da (m)", "A (m)", "Natura del terreno", "Retino CARG (colonna)", "γ (kN/m³)", "γsat (kN/m³)",
-    ...(conE ? ["Caso di E′ (Kulhawy & Mayne 1990, eq. 5-26)"] : []),
-    ...(isCptm() ? ["N_k (c_u, bozza)", "N_k,max (facoltativo)", "Origine di N_k", "Motivazione di N_k", ""] : []), ""].map((h) => el("th", {}, h)))));
+    "Genesi (colore CARG)",
+    ...(conE ? ["Caso di E′ (Kulhawy & Mayne 1990, eq. 5-26)"] : []), ...(conPI ? ["PI (%) per M (f usato)"] : []),
+    ...(isCptm() ? ["N_k (c_u, bozza)", "N_k,max (facoltativo)", "Origine di N_k", "Motivazione di N_k", "",
+      "Compressibilità (Q_C)", "OCR", "α di M (coesivi)", "Origine di α", "Motivazione di α", ""] : []), ""].map((h) => el("th", {}, h)))));
   const tb = el("tbody");
   p.strati.forEach((s, i) => {
     const n = (k) => { const inp = el("input", { type: "text", inputmode: "decimal", class: "num", value: mostra(s[k]) }); inp.addEventListener("input", () => { s[k] = leggiNum(inp.value); aggiornaColonnaStrato(); controlla(); }); return el("td", {}, inp); };
@@ -223,7 +234,7 @@ function disegnaStrati() {
     caso.value = CASI_E.includes(s.caso_E) ? s.caso_E : "";
     caso.addEventListener("change", () => { s.caso_E = caso.value || null; controlla(); });
     tb.append(el("tr", {}, el("td", { class: "id" }, s.id), n("z_da_m"), n("z_a_m"), el("td", {}, nat), el("td", { class: "retino" }, ret, esito), n("gamma_kN_m3"), n("gamma_sat_kN_m3"),
-      ...(conE ? [el("td", {}, caso)] : []), ...(isCptm() ? celleNk(s) : []), el("td", {}, del)));
+      cellaGenesi(s), ...(conE ? [el("td", {}, caso)] : []), ...(conPI ? [cellaPI(s)] : []), ...(isCptm() ? [...celleNk(s), ...celleSabbie(s)] : []), el("td", {}, del)));
   });
   t.append(tb); $("strati").replaceChildren(t);
   // «Falda non rilevata» (v0.2, 08/12/2026): u0 = 0 su tutta la verticale; esclude la quota.
@@ -233,6 +244,52 @@ function disegnaStrati() {
   quota.querySelector("input").disabled = nr.checked;
   nr.addEventListener("change", () => { p.falda.non_rilevata = nr.checked; if (nr.checked) p.falda.quota_m = null; disegnaStrati(); controlla(); });
   $("falda").replaceChildren(quota, el("label", { class: "chk" }, nr, " Falda non rilevata entro la profondità della prova"));
+}
+
+// Genesi (v1.0, C1): menu con campione del colore CARG; «non indicata» toglie il campo dal file (retino in nero).
+function cellaGenesi(s) {
+  const g = el("select", { class: "genesi", "data-strato": s.id, title: "Genesi del deposito: colore del retino secondo la Libreria dei simboli CARG" },
+    el("option", { value: "" }, "non indicata (nero)"), ...GENESI.map((k) => el("option", { value: k }, ETICHETTE_GENESI[k])));
+  g.value = GENESI.includes(s.genesi) ? s.genesi : "";
+  const campione = el("span", { class: "genesi-campione", "aria-hidden": "true" });
+  const tinta = () => { campione.style.background = GENESI.includes(s.genesi) ? COLORI_GENESI[s.genesi] : "#000"; }; // CSSOM: ammesso dalla CSP
+  g.addEventListener("change", () => { if (g.value) s.genesi = g.value; else delete s.genesi; tinta(); controlla(); });
+  tinta();
+  return el("td", { class: "genesi" }, campione, g);
+}
+// PI per M della DP (v1.0, B2): accanto al campo il valore di f effettivamente usato nel calcolo (fDaPI), oppure il motivo.
+function cellaPI(s) {
+  const inp = el("input", { type: "text", inputmode: "decimal", class: "num pi", "data-strato": s.id, value: mostra(s.PI) });
+  const esito = el("span", { class: "pi-f" });
+  const agg = () => { const f = fDaPI(s.PI);
+    esito.textContent = s.PI == null || Number.isNaN(s.PI) ? "" : f === null ? "fuori da 15–65" : `f = ${virgola(f, 2)}`;
+    esito.title = f === null ? "M non calcolato: f è definito dalla Fig. 6-9 solo tra PI 15 e 65 (nessuna estrapolazione)" : "f dalla Fig. 6-9 (Kulhawy & Mayne 1990, p. 6-9): valore usato nel calcolo di M"; };
+  inp.addEventListener("input", () => { const v = leggiNum(inp.value); if (v === null) delete s.PI; else s.PI = v; agg(); controlla(); });
+  agg();
+  return el("td", {}, inp, " ", esito);
+}
+// Compressibilità, OCR e α di M per la CPTM (v1.0, A2, A4, A5): facoltativi, senza default; pulsante «NC (OCR = 1)»;
+// «Copia nel successivo» copia compressibilità, OCR e genesi nello strato seguente per profondità.
+function celleSabbie(s) {
+  const comp = el("select", { class: "compressibilita", "data-strato": s.id, title: Object.values(ETICHETTE_COMPRESSIBILITA).join("\n") },
+    el("option", { value: "" }, "— scegliere"), ...COMPRESSIBILITA.map((k) => el("option", { value: k, title: ETICHETTE_COMPRESSIBILITA[k] }, ETICHETTE_COMPRESSIBILITA[k].split(" – ")[0])));
+  comp.value = COMPRESSIBILITA.includes(s.compressibilita) ? s.compressibilita : "";
+  comp.addEventListener("change", () => { if (comp.value) s.compressibilita = comp.value; else delete s.compressibilita; controlla(); });
+  const ocr = el("input", { type: "text", inputmode: "decimal", class: "num ocr", "data-strato": s.id, value: mostra(s.OCR) });
+  ocr.addEventListener("input", () => { const v = leggiNum(ocr.value); if (v === null) delete s.OCR; else s.OCR = v; controlla(); });
+  const nc = el("button", { type: "button", class: "ocr-nc", title: "Sabbia normalmente consolidata: OCR = 1" }, "NC (OCR = 1)");
+  nc.addEventListener("click", () => { s.OCR = 1; ocr.value = "1"; controlla(); });
+  const a = el("input", { type: "text", inputmode: "decimal", class: "num alfa", "data-strato": s.id, value: mostra(s.alfa_M), title: "M = α·q_c per terreni coesivi (Kulhawy & Mayne 1990, eq. 6-14): valori 0,4–8, la maggior parte 1–3" });
+  a.addEventListener("input", () => { const v = leggiNum(a.value); if (v === null) delete s.alfa_M; else s.alfa_M = v; controlla(); });
+  const ori = el("select", { class: "alfa-origine", "data-strato": s.id }, el("option", { value: "" }, "— scegliere"), ...ORIGINI_ALFA.map((k) => el("option", { value: k }, ETICHETTE_ORIGINE_ALFA[k])));
+  ori.value = ORIGINI_ALFA.includes(s.alfa_M_origine) ? s.alfa_M_origine : "";
+  ori.addEventListener("change", () => { if (ori.value) s.alfa_M_origine = ori.value; else delete s.alfa_M_origine; controlla(); });
+  const mot = el("input", { type: "text", class: "alfa-motivazione", "data-strato": s.id, value: s.alfa_M_motivazione ?? "", placeholder: "testo libero" });
+  mot.addEventListener("input", () => { if (mot.value) s.alfa_M_motivazione = mot.value; else delete s.alfa_M_motivazione; controlla(); });
+  const cp = el("button", { type: "button", class: "copia-successivo", title: "Copia compressibilità, OCR e genesi nello strato successivo" }, "Copia nel successivo");
+  cp.addEventListener("click", () => { const d = copiaNelSuccessivo(p, s.id);
+    notifiche = [d ? `Compressibilità, OCR e genesi dello strato ${s.id} copiati nello strato ${d}.` : `Strato ${s.id}: nessuno strato successivo.`]; disegnaStrati(); controlla(); });
+  return [el("td", {}, comp), el("td", {}, ocr, " ", nc), el("td", {}, a), el("td", {}, ori), el("td", {}, mot), el("td", {}, cp)];
 }
 
 // N_k per strato della CPTM (v0.5.2, specifica approvata il 14/12/2026): facoltativo, senza default; origine e motivazione
@@ -307,6 +364,7 @@ function controllaCptm() {
   $("titolo-avvisi").hidden = !$("avvisi").children.length;
   if (!e.length && p.letture.length) $("stampa-messaggio").hidden = true;
   aggiornaCptm(p, e, { controlla, ridisegnaLetture: () => { disegnaLettureCptm(p, cbCptm); } });
+  aggiornaRisultati(p, e);
 }
 const cbCptm = { controlla: () => controlla(), ridisegnaLetture: () => { disegnaLettureCptm(p, cbCptm); controlla(); } };
 function controlla() {
@@ -330,6 +388,7 @@ function controlla() {
   aggiornaColonnaN160e(e.length ? null : vistaN160e(p));
   disegnaRpd(e);
   disegnaBeta();
+  aggiornaRisultati(p, e);
 }
 
 // β di normalizzazione energetica DP/SPT (bozza, specifica approvata il 08/12/2026): un valore per prova,
@@ -522,12 +581,15 @@ $("salva").addEventListener("click", () => {
 // Il numero di allegato è facoltativo e non entra nel file. Con errori nei dati la stampa è bloccata con il motivo.
 let ultimaColonnaStampa = null; // posizione della colonna nell'immagine stampata (per i controlli)
 function preparaStampa() {
-  const d = datiStampa(p, { allegato: $("stampa-allegato").value, avvisoPreset: p.strumento.preset === "AGI 1977" ? AVVISO_AGI : null });
+  const d = datiStampa(p, { allegato: $("stampa-allegato").value, avvisoPreset: p.strumento.preset === "AGI 1977" ? AVVISO_AGI : null,
+    parametri: $("stampa-parametri").checked, conferma: $("stampa-conferma").checked });
   ultimaColonnaStampa = costruisciStampa($("stampa"), d);
   $("stampa-messaggio").hidden = !d.bloccata; $("stampa-messaggio").textContent = d.bloccata ?? "";
   return d.bloccata;
 }
 $("stampa-avvia").addEventListener("click", () => { if (!preparaStampa()) window.print(); });
+// D1–D2 (v1.0): casella dei parametri stimati, spenta di default; con la casella accesa la stampa chiede la conferma di verifica
+$("stampa-parametri").addEventListener("change", () => { $("stampa-conferma-etichetta").hidden = !$("stampa-parametri").checked; if (!$("stampa-parametri").checked) $("stampa-conferma").checked = false; $("stampa-messaggio").hidden = true; });
 window.addEventListener("beforeprint", preparaStampa); // anche con Ctrl+P
 
 // B03 – bozza locale e avviso all'uscita (specifica del 08/12/2026). La bozza si aggiorna a ogni controllo,
@@ -594,12 +656,13 @@ function aggiornaColonnaN160e(r) {
       tdr.classList.toggle("dr-avviso", !!x?.avvisoDr);
     }
     // φ′ (°), c_u (kPa), E′ (MPa): un decimale, calcolo su N60,E non arrotondato; senza valore «—»
-    for (const [cls, k] of [["phi", "phi"], ["cu", "cu"], ["e", "e"]]) {
+    for (const [cls, k] of [["phi", "phi"], ["cu", "cu"], ["e", "e"], ["m", "m"]]) {
       const c = tr.querySelector(`td.${cls}`); if (!c) continue;
       const v = x?.[k] ?? null;
       c.textContent = v === null ? "—" : virgola(v, 1);
       c.classList.toggle("non-calcolata", v === null);
       if (k === "e") c.title = !x ? "dati con errori" : v === null ? (x.eMotivo ?? "") : "E′ = k·pa·N60,E (Kulhawy & Mayne 1990, eq. 5-26a–c, pp. 5-17 e 5-18)";
+      if (k === "m") c.title = !x ? "dati con errori" : v === null ? (x.mMotivo ?? "") : `M = f·pa·N60,E con f = ${virgola(x.mF, 2)} dalla Fig. 6-9 (Kulhawy & Mayne 1990, eq. 6-13, p. 6-8)`;
     }
   });
   const vis = colonnePrincipali(p).some((c) => c.id === "N1_60_E");

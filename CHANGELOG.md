@@ -1,5 +1,20 @@
 # Changelog
 
+## App 1.0.0 — 2026-12-15
+
+SoilSite 1.0: funzioni complete; tutte le correlazioni restano in **bozza** (la 1.0 non promuove metodi). Fonte delle novità: Kulhawy & Mayne (1990), EPRI EL-6800, pa = 101,3 kPa. Catalogo dei metodi 1.0. Nessun valore caratteristico né di progetto (NTC 2018 §6.2.2).
+
+- **CPTM, Dr, φ′ e M delle sabbie** con la conversione q_c meccanica → elettrica (q_c/pa)_E = 0,47·(q_c/pa)_M^1,19 (App. B, Fig. B-5, p. B-5), usata solo per queste tre grandezze: Dr da eq. 2-21c (p. 2-33) con Q_C e OCR per strato; φ′ dalla Fig. 4-17 (p. 4-19); M = α·q_c,E (eq. 5-29) con α dalla Fig. 5-16 (p. 5-21), curva NC se OCR = 1 e OC se OCR > 1 (scelta discreta, avviso per 1 < OCR ≤ 1,5).
+- **Scelta discreta NC/OC (A4)**: la curva della Fig. 5-16 dipende solo da OCR (NC se OCR = 1, OC se OCR > 1); l'avviso per 1 < OCR ≤ 1,5 segnala la discontinuità di α tra le due curve.
+- **CPTM, M dei coesivi** = α·q_c meccanica (eq. 6-14, p. 6-9), α per strato con origine e motivazione. c_u resta su q_c meccanica.
+- **Limite di modello (A5)**: uno strato la cui natura contiene limo, argilla o torba (per esempio «sabbia limosa») segue per M la via dei coesivi e richiede α; senza α, M è «—» con il motivo. Non è un errore; una scelta esplicita «comportamento sabbioso / coesivo» per strato, con motivazione, è da valutare per la 1.1.
+- **DP, M** = f·pa·N60,E (eq. 6-13, p. 6-8) con f dalla Fig. 6-9 in funzione del PI dello strato, interpolato solo tra 15 e 65; il valore di f usato compare accanto al campo PI.
+- **Retini CARG colorati** con il nuovo campo «genesi» dello strato (DP e CPTM); nero se non indicata, per i retini con blocchi e per le combinazioni non colorate nella libreria.
+- **Parametri stimati per strato**: sintesi (valori validi su letture, media, s, min, max, aggrega → correla, differenza, motivi dei «—»), profilo a scelta con «Scarica PNG», riquadro impostazioni e metodi, quadro delle correlazioni; tabelle delle letture con intestazioni per categoria (Tensioni, Resistenza, Deformabilità, Avvisi).
+- **Rapporto completo**: casella «Includi i parametri stimati (bozza)», spenta di default, e conferma «Ho verificato dati, applicabilità e risultati»; la sezione aggiunge dichiarazioni, sintesi per strato, profili e quadro delle correlazioni. R_pd e passaggi intermedi esclusi.
+- **File**: nuovi campi facoltativi dello strato `genesi`, `PI` (DP), `compressibilita`, `OCR`, `alfa_M`, `alfa_M_origine`, `alfa_M_motivazione` (CPTM), scritti solo se inseriti; i file della 0.5.2 restano validi e invariati.
+- **Catalogo 1.0**: moduli (M DP), Dr_cpt, phi_cpt, M_cpt in bozza; E_cpt disabilitato; le voci in bozza dichiarano l'inclusione facoltativa nel rapporto.
+
 ## App 0.5.2 — 2026-12-14
 
 Prima correlazione della CPT a punta meccanica: c_u in stato bozza; tensioni verticali anche per la CPTM. Specifica `soilsite-v052-cu-cptm-specifica.md`. Catalogo dei metodi 0.5. Nessun valore caratteristico né di progetto (NTC 2018 §6.2.2).

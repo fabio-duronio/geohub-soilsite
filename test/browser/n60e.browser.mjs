@@ -34,7 +34,7 @@ await page.evaluate(() => {
   p.letture = [L(0.2, 10), L(0.4, null, "mancante"), L(0.6, 20), L(0.85, 10)];
   window.__soilsite.imposta(p);
 });
-const intest = await page.$$eval("#letture thead th", (th) => th.map((x) => x.textContent));
+const intest = await page.$$eval("#letture thead tr:last-child th", (th) => th.map((x) => x.textContent));
 // v0.4 (10/12/2026): N60,E non è più una colonna della vista principale; compare nel dettaglio di (N1)60,E
 ok(!intest.includes("N60,E (bozza)") && intest.includes("(N1)60,E (bozza)"), "intestazione: " + intest);
 ok(intestazioniN60NonAmmesse(intest).length === 0, "intestazioni N60 non ammesse: " + intestazioniN60NonAmmesse(intest));

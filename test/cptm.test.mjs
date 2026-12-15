@@ -112,7 +112,8 @@ q.strumento.passo_nominale_m = null; q.letture[2].z_m = 0.71; ok(!avvisiCptm(q).
 ok(["qc", "fs", "Rf"].every((id) => CATALOGO[id] && calcolabile(id)), "q_c, f_s, R_f calcolabili");
 ok(CATALOGO.Rf.parametro.includes("rapporto di attrito meccanico"), "R_f etichettato «rapporto di attrito meccanico»");
 // dalla v0.5.2 (14/12/2026) Su_cpt è in bozza (test/cu-cptm.test.mjs); le altre correlazioni CPTM restano disabilitate
-for (const id of ["Dr_cpt", "phi_cpt", "E_cpt", "M_cpt"]) ok(CATALOGO[id] && !calcolabile(id) && CATALOGO[id].stato_uso === "disabilitata", `${id} disabilitata`);
+for (const id of ["E_cpt"]) ok(CATALOGO[id] && !calcolabile(id) && CATALOGO[id].stato_uso === "disabilitata", `${id} disabilitata`);
+for (const id of ["Dr_cpt", "phi_cpt", "M_cpt"]) ok(CATALOGO[id]?.stato_fonte === "bozza" && calcolabile(id), `${id} in bozza dalla v1.0`);
 
 // 9. Stampa: dichiarazione obbligatoria, dicitura NTC, nessun contenuto DP
 const D = datiStampa(base(), { dataStampa: "12/12/2026" });

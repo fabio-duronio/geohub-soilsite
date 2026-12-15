@@ -38,7 +38,7 @@ await page.evaluate(() => {
   p.letture = [L(1), L(2.5, "mancante"), L(5), L(10, "rifiuto"), L(12.5), L(15, "mancante"), L(17.5)];
   window.__soilsite.imposta(p);
 });
-const intest = await page.$$eval("#letture thead th", (th) => th.map((x) => x.textContent));
+const intest = await page.$$eval("#letture thead tr:last-child th", (th) => th.map((x) => x.textContent));
 // v0.4 (10/12/2026): C_N non è più una colonna della vista principale; compare nel dettaglio di (N1)60,E
 ok(!intest.includes("C_N (bozza)") && intest.includes("(N1)60,E (bozza)"), "intestazione: " + intest);
 ok(intestazioniN60NonAmmesse(intest).length === 0, "nessuna colonna N60/(N1)60 non ammessa: " + intest);

@@ -36,7 +36,7 @@ await page.evaluate(() => {
     { id: "2", z_da_m: 1.0, z_a_m: 3.0, natura: "sabbia limosa", gamma_kN_m3: null, gamma_sat_kN_m3: null, note: "" }];
   window.__soilsite.imposta(p);
 });
-const intest = await page.$$eval("#letture thead th", (th) => th.map((x) => x.textContent));
+const intest = await page.$$eval("#letture thead tr:last-child th", (th) => th.map((x) => x.textContent));
 ok(intest.includes("R_pd (MPa) – bozza"), "intestazione della colonna: " + intest);
 const celle = () => page.$$eval("#letture tbody td.rpd", (td) => td.map((x) => ({ valore: x.querySelector(".valore").textContent, riga: x.querySelector(".tratto").textContent, titolo: x.title })));
 let C = await celle();

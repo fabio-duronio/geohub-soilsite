@@ -65,7 +65,7 @@ await page.evaluate(() => {
 ok((await riquadro()).includes("β = "), "β dopo il ricaricamento");
 const salvato = await page.evaluate(() => JSON.stringify(window.__soilsite.prova));
 ok(!/beta|"β"/.test(salvato), "β non salvata nella prova");
-const intest = await page.$$eval("#letture thead th", (th) => th.map((x) => x.textContent).join("|"));
+const intest = await page.$$eval("#letture thead tr:last-child th", (th) => th.map((x) => x.textContent).join("|"));
 ok(!intest.includes("β"), "nessuna colonna β: " + intest);
 await page.evaluate(() => window.__soilsite.preparaStampa());
 const st = await page.textContent("#stampa");

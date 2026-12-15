@@ -109,14 +109,14 @@ for (const [id, par, fonte, unita] of [
   ["E_ds", "Modulo di Young drenato E′ da N60,E (Kulhawy & Mayne 1990)", "Kulhawy & Mayne 1990, EPRI EL-6800, eq. 5-26a–c, pp. 5-17 e 5-18", "MPa"]]) {
   const v = CATALOGO[id];
   ok(v && v.parametro === par && v.fonte === fonte && v.unita === unita && v.stato_fonte === "bozza" && calcolabile(id), `${id}: ` + JSON.stringify(v));
-  ok(v.inclusione_documenti_ufficiali === "no" && v.derivazioni_automatiche === "nessuna" && v.avvertenza_obbligatoria === "si"
-    && v.visibilita === "interfaccia_e_test_interni", `${id}: proprietà della bozza`);
+  ok(v.inclusione_documenti_ufficiali === "rapporto_facoltativo" && v.derivazioni_automatiche === "nessuna" && v.avvertenza_obbligatoria === "si"
+    && v.visibilita === "interfaccia_test_e_rapporto_facoltativo", `${id}: proprietà della bozza`);
 }
-ok(!calcolabile("moduli") && /edometrico/.test(CATALOGO.moduli.parametro), "M disabilitato: " + CATALOGO.moduli.parametro);
+ok(calcolabile("moduli") && CATALOGO.moduli.stato_fonte === "bozza" && /edometrico/.test(CATALOGO.moduli.parametro), "M in bozza dalla v1.0: " + CATALOGO.moduli.parametro);
 for (const id of ["N60", "N1_60"]) ok(!calcolabile(id), `${id} disabilitata`);
 p = base();
 const pr = colonnePrincipali(p).map((x) => x.id);
-ok(JSON.stringify(pr.slice(pr.indexOf("N1_60_E"))) === JSON.stringify(["N1_60_E", "I_D", "phi", "S_u", "E_ds"]), "ordine: " + pr);
+ok(JSON.stringify(pr.slice(pr.indexOf("N1_60_E"))) === JSON.stringify(["N1_60_E", "I_D", "phi", "S_u", "E_ds", "moduli"]), "ordine (M dalla v1.0): " + pr);
 const et = Object.fromEntries(colonneVisibili(p).map((x) => [x.id, x.etichetta]));
 ok(et.phi === "φ′ (°, bozza)" && et.S_u === "c_u (kPa, bozza)" && et.E_ds === "E′ (MPa, bozza)", "etichette: " + JSON.stringify(et));
 const rc = righeCalcolate(p);

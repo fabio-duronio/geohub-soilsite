@@ -3,6 +3,7 @@
 // di input; R_f, le unità convertite e le statistiche si ricalcolano a ogni chiamata e non si salvano.
 // Modulo autonomo (nessuna dipendenza dal modello DP): i file DP restano alla versione di schema 1.
 import { sceltaRetinoValida } from "./retini.js"; // retini condivisi con la DP (colonna stratigrafica)
+import { genesiValida, GENESI } from "./genesi.js";
 export const VERSIONE_SCHEMA_CPTM = 2;
 export const STATI_CPTM = ["valida", "preforo", "rifiuto", "mancante"];
 export const TIPI_PUNTA = ["con_manicotto", "senza_manicotto"];
@@ -39,7 +40,8 @@ export function nuovaProvaCptm() {
     },
     letture: [],   // { z_m, qc, fs, stato, assegnazione? (null | id strato | "esclusa") } – qc e fs nell'unità dichiarata
     strati: [],    // { id, z_da_m, z_a_m, natura, retino_carg? (v0.5.1), gamma_kN_m3, gamma_sat_kN_m3, note,
-                   //   N_k?, N_k_max?, N_k_origine?, N_k_motivazione? (v0.5.2, facoltativi, senza default) }
+                   //   N_k?, N_k_max?, N_k_origine?, N_k_motivazione? (v0.5.2, facoltativi, senza default),
+                   //   genesi?, compressibilita?, OCR?, alfa_M?, alfa_M_origine?, alfa_M_motivazione? (v1.0, facoltativi, senza default) }
     falda: { quota_m: null, non_rilevata: false, note: "" },
   };
 }
@@ -99,6 +101,13 @@ export function validaCptm(p) {
     }
     if (!vuoto(x.N_k_origine) && !ORIGINI_NK.includes(x.N_k_origine)) err.push(`strati[${i}].N_k_origine: ammessi solo «tarato_in_sito» o «da_letteratura»`);
     if (!vuoto(x.N_k_motivazione) && typeof x.N_k_motivazione !== "string") err.push(`strati[${i}].N_k_motivazione: deve essere un testo`);
+    // v1.0 (scheda del 15/12/2026): genesi, compressibilità e OCR (Dr, φ′, M sabbie), α di M dei coesivi; facoltativi, senza default
+    if (!genesiValida(x.genesi)) err.push(`strati[${i}].genesi: ammesse solo ${GENESI.map((g) => "«" + g + "»").join(", ")} o vuoto`);
+    if (!vuoto(x.compressibilita) && !["bassa", "media", "alta"].includes(x.compressibilita)) err.push(`strati[${i}].compressibilita: ammesse solo «bassa», «media» o «alta»`);
+    if (!vuoto(x.OCR) && !(num(x.OCR) && x.OCR >= 1)) err.push(`strati[${i}].OCR: non valido (numero ≥ 1)`);
+    if (!vuoto(x.alfa_M) && !(num(x.alfa_M) && x.alfa_M > 0)) err.push(`strati[${i}].alfa_M: non valido (numero > 0)`);
+    if (!vuoto(x.alfa_M_origine) && !ORIGINI_NK.includes(x.alfa_M_origine)) err.push(`strati[${i}].alfa_M_origine: ammessi solo «tarato_in_sito» o «da_letteratura»`);
+    if (!vuoto(x.alfa_M_motivazione) && typeof x.alfa_M_motivazione !== "string") err.push(`strati[${i}].alfa_M_motivazione: deve essere un testo`);
   });
   const q = p.falda?.quota_m;
   if (q !== null && q !== undefined && !(num(q) && q >= 0)) err.push("falda.quota_m non valida");

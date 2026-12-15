@@ -55,6 +55,18 @@ function margini(d) {
     `@bottom-right{content:"pag. " counter(page) " di " counter(pages); ${font}}}`);
 }
 
+/** Immagini PNG dei profili dei parametri (v1.0, D1 b): un pannello per grandezza, il primo con la colonna stratigrafica. */
+function immaginiParametri(profili, base, colonna) {
+  return profili.map((pann, i) => {
+    const box = el("div", i === 0 ? "stampa-tela stampa-tela-cptm1" : "stampa-tela stampa-tela-cptm"), tela = el("canvas");
+    box.append(tela); document.body.append(box);
+    const g = creaGraficoCptm(tela, i === 0, { devicePixelRatio: 2 });
+    aggiornaGraficoCptm(g, base, pann, i === 0 ? colonna : null);
+    const url = g.toBase64Image("image/png"); g.destroy(); box.remove();
+    const img = el("img", "profilo-param"); img.alt = `Profilo di ${pann.etichetta} con la profondità`; img.src = url; return img;
+  });
+}
+
 /** Riempie il contenitore con il documento; se la stampa è bloccata mostra solo il motivo. */
 export function costruisciStampa(contenitore, d) {
   margini(d);
@@ -64,6 +76,13 @@ export function costruisciStampa(contenitore, d) {
     el("p", "st-sotto", `${d.intestazione.cantiere} · prova ${d.intestazione.id}`))];
   for (const s of d.sezioni) {
     const sez = el("section", "st-sez", el("h2", "st-h", s.titolo));
+    if (s.parametri) {
+      sez.append(...s.dichiarazioni.map((t) => el("p", "st-dichiarazione", t)),
+        tabella("st-tab sintesi", s.tabella), el("p", "st-nota", s.nota),
+        el("div", "st-param-pannelli", ...immaginiParametri(s.profili, s.base, s.colonna)),
+        el("h3", "st-h3", "Quadro delle correlazioni"), tabella("st-tab", s.quadro), el("p", "st-nota", s.conferma));
+      parti.push(sez); continue;
+    }
     if (s.righe) sez.append(coppie(s.righe));
     if (s.testo) sez.append(el("p", "st-dichiarazione", s.testo));
     if (s.profilo && s.cptm) {
