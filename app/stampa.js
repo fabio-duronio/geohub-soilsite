@@ -78,7 +78,8 @@ export function costruisciStampa(contenitore, d) {
     const sez = el("section", "st-sez", el("h2", "st-h", s.titolo));
     if (s.parametri) {
       sez.append(...s.dichiarazioni.map((t) => el("p", "st-dichiarazione", t)),
-        tabella("st-tab sintesi", s.tabella), el("p", "st-nota", s.nota),
+        el("h3", "st-h3", "Ingressi dichiarati per strato"), tabella("st-tab ingressi", s.ingressi),
+        el("h3", "st-h3", "Sintesi per strato"), tabella("st-tab sintesi", s.tabella), el("p", "st-nota", s.nota),
         el("div", "st-param-pannelli", ...immaginiParametri(s.profili, s.base, s.colonna)),
         el("h3", "st-h3", "Quadro delle correlazioni"), tabella("st-tab", s.quadro), el("p", "st-nota", s.conferma));
       parti.push(sez); continue;

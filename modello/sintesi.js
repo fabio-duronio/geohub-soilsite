@@ -36,10 +36,10 @@ export const QUADRO_DP = Object.freeze([
   ["φ′", "φ′ = tan⁻¹[N60,E / (12,2 + 20,3·σ′v0/pa)]^0,34", `${KM}, eq. 4-11, p. 4-14`, "N60,E, σ′v0", "terreni granulari; avviso sotto 2 m"],
   ["c_u", "c_u = 0,06·pa·N60,E", `${KM}, eq. 4-59, p. 4-53`, "N60,E", "terreni coesivi; correlazione debole"],
   ["E′", "E′ = k·pa·N60,E (k = 5, 10, 15)", `${KM}, eq. 5-26a–c, pp. 5-17 e 5-18`, "N60,E, caso dello strato", "sabbie; stima di primo ordine"],
-  ["M", "M = f·pa·N60,E, f dalla Fig. 6-9", `${KM}, eq. 6-13, p. 6-8; Fig. 6-9, p. 6-9`, "N60,E, PI dello strato", "terreni coesivi; f interpolato solo tra PI 15 e 65; correlazione poco robusta"],
+  ["M", "M = f·pa·N60,E, f dalla Fig. 6-9", `${KM}, eq. 6-13, p. 6-8; Fig. 6-9, p. 6-9`, "N60,E, PI dello strato", "terreni coesivi; valori letti dalla Fig. 6-9, precisione ±0,05 (±0,1 vicino a PI 15), interpolati solo tra PI 15 e 65; correlazione poco robusta"],
 ]);
 export const QUADRO_CPTM = Object.freeze([
-  ["q_c,E", "(q_c/pa)_E = 0,47·(q_c/pa)_M^1,19", `${KM}, App. B, Fig. B-5, p. B-5`, "q_c meccanica", "solo per Dr, φ′ e M delle sabbie; c_u e M dei coesivi restano su q_c meccanica; avviso fuori da q_c,M/pa 2–600"],
+  ["q_c,E", "(q_c/pa)_E = 0,47·(q_c/pa)_M^1,19", `${KM}, App. B, Fig. B-5, p. B-5`, "q_c meccanica", "solo per Dr, φ′ e M delle sabbie; c_u e M dei coesivi restano su q_c meccanica; avviso fuori da q_c,M/pa 5–300, campo dei dati"],
   ["Dr", "Dr² = (q_c,E/pa)/[305·Q_C·OCR^0,18·(σ′v0/pa)^0,5]", `${KM}, eq. 2-21c, p. 2-33`, "q_c,E, σ′v0, Q_C e OCR dello strato", "sabbie non invecchiate; avviso oltre il 100 %"],
   ["φ′", "φ′ = 17,6 + 11,0·log[(q_c,E/pa)/(σ′v0/pa)^0,5]", `${KM}, Fig. 4-17, p. 4-19`, "q_c,E, σ′v0", "sabbie; avviso fuori da 20–600 dell'ascissa"],
   ["c_u", "c_u = (q_c − σv0)/N_k", `${KM}, eq. 4-61, p. 4-55`, "q_c meccanica, σv0, N_k dello strato", "terreni coesivi; avviso per N_k fuori da 7–18"],
@@ -48,11 +48,11 @@ export const QUADRO_CPTM = Object.freeze([
 ]);
 export const INTESTAZIONE_QUADRO = Object.freeze(["Grandezza", "Formula", "Fonte", "Ingressi", "Campo e avvisi"]);
 
-const f1 = (x) => (x === null || x === undefined ? "—" : (Math.abs(x) < 0.05 ? 0 : x).toFixed(1).replace(".", ",")); // niente «−0,0»
+const f1 = (x) => (x === null || x === undefined ? "—" : (Math.abs(x) < 0.05 ? 0 : x).toFixed(1).replace(".", ",").replace("-", "−")); // segno «−», niente «−0,0»
 /** Celle della sintesi di un parametro per uno strato: n validi/n letture, media, s, min, max, aggrega → correla, differenza, motivi dei «—». */
 export const celleSintesi = (v) => [`${v.n_validi}/${v.n_letture}`, f1(v.media), v.n_validi === 1 ? "non definita" : f1(v.s), f1(v.min), f1(v.max), f1(v.aggrega), f1(v.differenza),
-  v.motivi.map((m) => `${m.motivo} (${m.conteggio})`).join("; ") || "—"];
-export const INTESTAZIONE_SINTESI = ["Strato", "Intervallo (m)", "Natura", "Parametro", "n validi / letture", "Media", "s", "Min", "Max", "Aggrega → correla", "Differenza", "Motivi dei «—»"];
+  v.motivi.map((m) => `${m.motivo} (${m.conteggio})`).join("; ") || "—", v.avvisi.map((m) => `${m.avviso} (${m.conteggio})`).join("; ") || "—"];
+export const INTESTAZIONE_SINTESI = ["Strato", "Intervallo (m)", "Natura", "Parametro", "n validi / letture", "Media", "s", "Min", "Max", "Aggrega → correla", "Differenza", "Motivi dei «—»", "Avvisi (letture)"];
 
 /** Righe della tabella di sintesi (una per strato e parametro), condivise con la stampa. */
 export function righeSintesi(S) {
@@ -70,6 +70,7 @@ function righe(p) {
       valida: r.stato === "valida" && (r.assegnazione_stato === "assegnata" || r.assegnazione_stato === "scelta"),
       valori: { dr: S[i].dr === null ? null : 100 * S[i].dr, phi: S[i].phi, cu: C[i].cu, m: S[i].M },
       motivi: { dr: S[i].motivoDr, phi: S[i].motivoPhi, cu: C[i].motivo, m: S[i].motivoM },
+      avvisi: { dr: S[i].avvisoDr, phi: S[i].avvisoPhi, cu: C[i].avviso, m: S[i].avvisoM },
       ingressi: { qc: r.qc_kPa, sv: T[i].sigma_v0, se: T[i].sigma_v0_eff, via_M: S[i].via_M } }));
   }
   const A = assegnaLetture(p).righe, T = tensioniLetture(p).righe, N = n60eLetture(p).righe;
@@ -78,6 +79,7 @@ function righe(p) {
     valida: r.stato === "valida" && (A[i].stato_assegnazione === "assegnata" || A[i].stato_assegnazione === "scelta"),
     valori: { dr: D[i].valore === null ? null : 100 * D[i].valore, phi: F[i].valore, cu: U[i].valore, e: E[i].valore, m: M[i].valore },
     motivi: { dr: D[i].motivo, phi: F[i].motivo, cu: U[i].motivo, e: E[i].motivo, m: M[i].motivo },
+    avvisi: { dr: D[i].avviso, phi: F[i].avviso, cu: U[i].avviso, e: E[i].avviso, m: M[i].avviso },
     ingressi: { n60: N[i].valore, se: T[i].sigma_v0_eff } }));
 }
 
@@ -118,15 +120,49 @@ export function sintesiParametri(p) {
       const motivi = new Map();
       for (const r of qui) if (r.valori[id] === null || r.valori[id] === undefined) { const k = r.motivi[id] ?? "valore non calcolato"; motivi.set(k, (motivi.get(k) ?? 0) + 1); }
       const ag = con.length ? daIngressiMedi(p, id, s, con) : null;
+      // avvisi delle letture con valore (audit del 15/12/2026, voce 1): testo e conteggio, a schermo e in stampa
+      const avvisi = new Map();
+      for (const r of con) for (const a of String(r.avvisi?.[id] ?? "").split(" · ").filter(Boolean)) avvisi.set(a, (avvisi.get(a) ?? 0) + 1);
       return [id, { n_letture: qui.length, n_validi: d.n, media: d.media, s: d.s, min: d.min, max: d.max,
         aggrega: ag, differenza: ag === null || d.media === null ? null : ag - d.media,
-        motivi: [...motivi].map(([motivo, conteggio]) => ({ motivo, conteggio })) }];
+        motivi: [...motivi].map(([motivo, conteggio]) => ({ motivo, conteggio })), avvisi: [...avvisi].map(([avviso, conteggio]) => ({ avviso, conteggio })) }];
     }));
     return { id: s.id, z_da_m: s.z_da_m, z_a_m: s.z_a_m, natura: s.natura ?? "", voci };
   });
-  const profili = parametri.map(({ id, etichetta }) => ({ id, etichetta: `${etichetta.replace(")", ", bozza)")}`,
-    punti: R.filter((r) => r.valori[id] !== null && r.valori[id] !== undefined).map((r) => ({ x: r.valori[id], y: r.z })) }));
+  // profili interrotti dove manca il valore e tra strati diversi (null = interruzione della linea)
+  const profili = parametri.map(({ id, etichetta }) => {
+    const punti = []; let prec = null;
+    for (const r of R) {
+      const v = r.valori[id], ok = v !== null && v !== undefined;
+      if (!ok) { if (punti.length && punti.at(-1) !== null) punti.push(null); prec = null; continue; }
+      if (prec !== null && prec !== r.strato && punti.at(-1) !== null) punti.push(null);
+      punti.push({ x: v, y: r.z }); prec = r.strato;
+    }
+    while (punti.at(-1) === null) punti.pop();
+    return { id, etichetta: `${etichetta.replace(")", ", bozza)")}`, punti };
+  });
   return { parametri, strati, profili, quadro: p.tipo_prova === "CPTM" ? QUADRO_CPTM : QUADRO_DP };
+}
+
+// Ingressi dichiarati per strato (audit del 15/12/2026, voce 2): ciò che serve a un terzo per ricostruire i valori stampati.
+const ORIGINE = { tarato_in_sito: "tarato in sito", da_letteratura: "da letteratura" };
+const CASO_E = { con_fini: "sabbie con fini (k = 5)", pulite_NC: "sabbie pulite NC (k = 10)", pulite_OC: "sabbie pulite OC (k = 15)" };
+const GEN = { fluviale: "fluviale-fluvioglaciale", lacustre: "lacustre-palustre", marino: "marino", eolico: "eolico" };
+const val = (x) => (typeof x === "number" && Number.isFinite(x) ? String(Number(x.toPrecision(6))).replace(".", ",") : "—");
+const txt = (x) => (typeof x === "string" && x.trim() ? x.trim() : "—");
+export function ingressiDichiarati(p) {
+  const st = [...(p.strati ?? [])].sort((a, b) => a.z_da_m - b.z_da_m);
+  if (p.tipo_prova === "CPTM") return {
+    intestazione: ["Strato", "Natura", "Genesi", "Q_C", "OCR", "Curva α sabbie", "α coesivi", "Origine di α", "Motivazione di α", "N_k (N_k,max)", "Origine di N_k", "Motivazione di N_k"],
+    righe: st.map((s) => [s.id, txt(s.natura), GEN[s.genesi] ?? "—",
+      s.compressibilita ? `${s.compressibilita} (${val(Q_C[s.compressibilita])})` : "—", val(s.OCR),
+      typeof s.OCR === "number" ? (s.OCR === 1 ? "NC (OCR = 1)" : "OC (OCR > 1)") : "—",
+      val(s.alfa_M), ORIGINE[s.alfa_M_origine] ?? "—", txt(s.alfa_M_motivazione),
+      typeof s.N_k === "number" ? val(s.N_k) + (typeof s.N_k_max === "number" ? ` (${val(s.N_k_max)})` : "") : "—", ORIGINE[s.N_k_origine] ?? "—", txt(s.N_k_motivazione)]) };
+  return {
+    intestazione: ["Strato", "Natura", "Genesi", "PI (%)", "f usato (Fig. 6-9)", "Caso di E′"],
+    righe: st.map((s) => { const f = fDaPI(s.PI); return [s.id, txt(s.natura), GEN[s.genesi] ?? "—", val(s.PI),
+      typeof s.PI === "number" ? (f === null ? "fuori da 15–65" : f.toFixed(2).replace(".", ",")) : "—", CASO_E[s.caso_E] ?? "—"]; }) };
 }
 
 /** Asse z, strati e falda per i profili dei parametri (DP e CPTM). */
@@ -143,6 +179,7 @@ export function sezioneParametri(p, opz, numero, dichiarazioni) {
   const S = sintesiParametri(p);
   const base = baseProfilo(p);
   return { base, colonna: datiColonna(p), titolo: `${numero}. ${TITOLO_SINTESI}`, parametri: true, dichiarazioni, nota: NOTA_SINTESI,
+    ingressi: ingressiDichiarati(p),
     tabella: { intestazione: INTESTAZIONE_SINTESI, righe: righeSintesi(S) }, profili: S.profili,
     quadro: { intestazione: INTESTAZIONE_QUADRO, righe: S.quadro.map((r) => [...r]) },
     conferma: `Il redattore ha confermato in stampa: «${CONFERMA_STAMPA}». Esclusi R_pd e i passaggi intermedi (N_SPT,eq, N60,E, C_N, q_c,E).` };

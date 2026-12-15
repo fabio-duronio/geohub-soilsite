@@ -86,10 +86,15 @@ export function eLetture(p) {
 }
 
 // Modulo edometrico M per la DP (v1.0, scheda approvata il 15/12/2026, B1–B2): M = f·pa·N60,E (eq. 6-13, p. 6-8);
-// N60,E al posto di N è una convenzione di modello (come per φ′ e c_u). f dalla Fig. 6-9 (p. 6-9, Stroud, 9 argille britanniche),
-// curva digitalizzata con precisione di circa ±0,1; interpolazione lineare SOLO tra PI 15 e 65, nessuna estrapolazione.
+// N60,E al posto di N è una convenzione di modello (come per φ′ e c_u). f dalla Fig. 6-9 (p. 6-9, Stroud, 9 argille britanniche):
+// il testo (pp. 6-8 e 6-9) non dà né formula né tabella di f. Valori letti dalla Fig. 6-9, precisione ±0,05 (±0,1 vicino a PI 15),
+// digitalizzazione rifatta a 600 dpi dopo l'audit del 15/12/2026 (centro del tratto); i punti a PI 30, 40, 45 e 55 sono interpolati
+// tra i tratti visibili perché i dati coprono la curva. Interpolazione lineare SOLO tra PI 15 e 65, nessuna estrapolazione,
+// nessuna curva analitica adattata ai punti. Non sono i coefficienti f1 di Stroud per c_u (altra grandezza).
 // Il valore di f mostrato accanto a PI è lo stesso usato nel calcolo (fDaPI). PI è un dato facoltativo dello strato.
-export const CURVA_F_PI = Object.freeze([[15, 6.5], [17.5, 5.7], [20, 5.3], [22.5, 5.0], [25, 4.8], [27.5, 4.7], [30, 4.6], [40, 4.4], [55, 4.3], [65, 4.2]]);
+export const CURVA_F_PI = Object.freeze([[15, 6.75], [17.5, 5.96], [20, 5.5], [22.5, 5.2], [25, 4.97], [27.5, 4.81], [30, 4.68], [35, 4.53], [40, 4.46], [45, 4.39], [55, 4.31], [65, 4.22]]);
+export const PUNTI_F_INTERPOLATI = Object.freeze([30, 40, 45, 55]); // coperti dai dati nella figura
+export const PRECISIONE_F = "valori letti dalla Fig. 6-9, precisione ±0,05 (±0,1 vicino a PI 15)";
 export const PI_CAMPO = Object.freeze({ min: 15, max: 65 });
 /** f dalla Fig. 6-9 per PI in %; null fuori da 15–65. */
 export function fDaPI(pi) {

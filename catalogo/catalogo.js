@@ -75,6 +75,7 @@ export const CATALOGO = Object.freeze({
   // Modulo edometrico M per la DP (v1.0, scheda approvata il 15/12/2026, B1–B2): f·pa·N60,E, f dalla Fig. 6-9 con PI dello strato (15–65).
   moduli: voce("moduli", "Modulo edometrico M da N60,E e PI (Kulhawy & Mayne 1990)", "bozza", "calcolabile", {
     fonte: "Kulhawy & Mayne 1990, EPRI EL-6800, eq. 6-13, p. 6-8; f dalla Fig. 6-9, p. 6-9", unita: "MPa",
+    nota_f: "valori letti dalla Fig. 6-9, precisione ±0,05 (±0,1 vicino a PI 15); punti a PI 30, 40, 45 e 55 interpolati perché i dati coprono la curva; campo 15–65, senza estrapolazione",
     inclusione_documenti_ufficiali: "rapporto_facoltativo", derivazioni_automatiche: "nessuna",
     avvertenza_obbligatoria: "si", visibilita: "interfaccia_test_e_rapporto_facoltativo",
   }),

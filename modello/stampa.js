@@ -62,7 +62,9 @@ export function datiStampa(p, opz = {}) {
   // 2. Strumento
   const strumento = [["Classe", s.classe ?? NF], ...(s.preset ? [["Preset", s.preset]] : []),
     ...STRUMENTO.map(([k, et]) => [et, valore(s[k])]), ["Prova con rivestimento", riv ? "sì" : "no"],
-    ...(riv ? [["Caduta sul rivestimento H′ (m)", valore(s.H_rivestimento_m)]] : [])];
+    ...(riv ? [["Caduta sul rivestimento H′ (m)", valore(s.H_rivestimento_m)]] : []),
+    // E_R dichiarato (audit del 15/12/2026, voce 2): solo con la sezione dei parametri stimati (fuori dal rapporto base, decisione del 09/12)
+    ...(par ? [["E_R del penetrometro (%)", valore(s.E_R_percento)], ["Origine di E_R", s.E_R_origine ?? NF], ["Motivazione di E_R", testo(s.E_R_motivazione)]] : [])];
 
   // 3. Strati e falda
   const strati = [...(p.strati ?? [])].sort((a, b) => a.z_da_m - b.z_da_m).map((x) =>

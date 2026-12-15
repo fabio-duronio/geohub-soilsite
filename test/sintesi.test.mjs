@@ -2,7 +2,7 @@
 // Casi interni dichiarati tali.
 import assert from "node:assert/strict";
 import { nuovaProvaCptm } from "../modello/cptm.js";
-import { sintesiParametri, righeSintesi, INTESTAZIONE_SINTESI, QUADRO_CPTM, QUADRO_DP, CONFERMA_STAMPA } from "../modello/sintesi.js";
+import { sintesiParametri, righeSintesi, INTESTAZIONE_SINTESI, QUADRO_CPTM, QUADRO_DP, CONFERMA_STAMPA, ingressiDichiarati } from "../modello/sintesi.js";
 import { cptmSabbieLetture, qcElettrica, calcolaDrCptm } from "../moduli/cptm-sabbie.js";
 import { datiStampa } from "../modello/stampa.js";
 
@@ -46,4 +46,14 @@ const sp = d2.sezioni.at(-1);
 ok(sp.parametri && sp.titolo === "9. Parametri stimati da correlazione (bozza)" && sp.dichiarazioni.length === 2, "sezione 9 con due dichiarazioni");
 ok(!JSON.stringify(sp).includes("R_pd (") && /Esclusi R_pd/.test(sp.conferma), "R_pd esclusa, dichiarato");
 ok(sp.profili.length === 4 && sp.quadro.righe.length === QUADRO_CPTM.length, "profili e quadro in stampa");
+// audit del 15/12/2026, voce 1: avvisi delle letture nella sintesi (argilla: avviso sui coesivi per Dr e φ′)
+ok(INTESTAZIONE_SINTESI.at(-1) === "Avvisi (letture)", "colonna «Avvisi (letture)»");
+ok(s2.phi.avvisi.some((a) => /limo, argilla o torba/.test(a.avviso) && a.conteggio === 2), "avviso coesivi su φ′ dello strato 2 con conteggio: " + JSON.stringify(s2.phi.avvisi));
+ok(T.some((r) => r[3] === "φ′ (°)" && /limo, argilla o torba.*\(2\)/.test(r[12])), "celle: avvisi con conteggio");
+// voce 2: ingressi dichiarati per strato in stampa
+const ing = sp.ingressi;
+ok(ing.intestazione.includes("Q_C") && ing.intestazione.includes("Curva α sabbie") && ing.intestazione.includes("Motivazione di α"), "ingressi CPTM: intestazione");
+ok(ing.righe[0][3] === "media (1)" && ing.righe[0][4] === "1" && ing.righe[0][5] === "NC (OCR = 1)", "ingressi CPTM: Q_C, OCR, curva: " + JSON.stringify(ing.righe[0]));
+// profili interrotti dove manca il valore (migliorie)
+ok(S.profili.find((x) => x.id === "cu").punti.every((q) => q === null || q.y >= 3), "profilo di c_u solo nello strato con valori");
 console.log(`ok sintesi (${n} controlli)`);

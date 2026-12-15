@@ -16,7 +16,7 @@ function piastrella(id, dpr, colore = NERO) {
     const s = SVG[r.svg], sc = r.larghezza / VIEWBOX[0];
     const w = r.larghezza, h = r.passo_y ?? VIEWBOX[1] * sc;
     c.width = Math.round(w * k); c.height = Math.round(h * k);
-    g.scale(k * sc, k * sc); g.fillStyle = NERO; // blocchi: stesso disegno in ogni genesi nella libreria
+    g.scale(k * sc, k * sc); g.fillStyle = colore; // blocchi: colorati per genesi come nella libreria (SVG incorporato)
     for (const d of s.percorsi) g.fill(new Path2D(d));
     for (const [x, y, rw, rh] of s.rettangoli) g.fillRect(x, y, rw, rh);
   } else {

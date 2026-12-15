@@ -31,7 +31,7 @@ export function aggiornaRisultati(p, errori) {
   const S = sintesiParametri(p);
   cont.replaceChildren(el("table", { class: "stat sintesi" },
     el("thead", {}, el("tr", {}, ...INTESTAZIONE_SINTESI.map((h) => el("th", {}, h)))),
-    el("tbody", {}, ...righeSintesi(S).map((r) => el("tr", {}, ...r.map((c, i) => el("td", { class: i >= 4 && i <= 10 ? "num" : "" }, c)))))),
+    el("tbody", {}, ...righeSintesi(S).map((r) => el("tr", {}, ...r.map((c, i) => el("td", { class: i >= 4 && i <= 10 ? "num" : i >= 11 ? "testo" : "" }, c)))))),
     el("p", { class: "guida" }, NOTA_SINTESI),
     el("details", { class: "quadro" }, el("summary", {}, "Quadro delle correlazioni"),
       el("table", { class: "stat" }, el("thead", {}, el("tr", {}, ...INTESTAZIONE_QUADRO.map((h) => el("th", {}, h)))),
@@ -49,7 +49,7 @@ export function aggiornaRisultati(p, errori) {
   const base = baseProfilo(p); // asse z, strati e falda comuni
   if (!grafico) grafico = creaGraficoCptm($("profilo-scelta-tela"), true);
   aggiornaGraficoCptm(grafico, base, pr, datiColonna(p));
-  $("profilo-scelta-vuoto").hidden = pr.punti.length > 0;
+  $("profilo-scelta-vuoto").hidden = pr.punti.some((q) => q !== null);
   $("profilo-png").onclick = () => { const a = document.createElement("a"); a.href = grafico.toBase64Image("image/png");
     a.download = `${(p.id || "prova").replace(/[^\p{L}\p{N}_-]+/gu, "_")}_${scelta}_bozza.png`; a.click(); };
 }

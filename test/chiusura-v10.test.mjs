@@ -33,4 +33,13 @@ for (const id of ["I_D", "phi", "S_u", "E_ds", "moduli", "Su_cpt", "Dr_cpt", "ph
   ok(CATALOGO[id]?.stato_fonte === "bozza" && CATALOGO[id]?.stato_uso === "calcolabile" && CATALOGO[id].inclusione_documenti_ufficiali === "rapporto_facoltativo", `catalogo: ${id} in bozza, rapporto facoltativo`);
 ok(CATALOGO.E_cpt?.stato_uso === "disabilitata", "catalogo: E_cpt disabilitato");
 ok(CATALOGO.R_pd?.inclusione_documenti_ufficiali === "no", "catalogo: R_pd fuori dal rapporto");
+// f(PI) dichiarata come lettura della figura (decisione del 15/12/2026)
+const FR = "valori letti dalla Fig. 6-9, precisione ±0,05 (±0,1 vicino a PI 15)";
+ok(met.includes(FR) && CATALOGO.moduli.nota_f.startsWith(FR) && /PI 30, 40, 45 e 55/.test(met) && /PI 30, 40, 45 e 55/.test(CATALOGO.moduli.nota_f), "f(PI): precisione e punti interpolati in METODI e catalogo");
+ok(s10.includes("4,6 % a PI 17,5") && s10.includes("4,74 MPa"), "CHANGELOG: tabella di f cambiata e nuovo caso di controllo");
+// retini con blocchi colorati per genesi (audit, voce 7)
+const { coloreRetino, COLORI_GENESI } = await import("../modello/genesi.js");
+for (const r of ["B", "AB/BA", "BG/GB"]) for (const g of ["fluviale", "lacustre", "marino"])
+  ok(coloreRetino(r, g).colore === COLORI_GENESI[g] && !coloreRetino(r, g).mancante, `${r} ${g} colorato`);
+for (const r of ["B", "AB/BA", "BG/GB"]) ok(coloreRetino(r, "eolico").mancante, `${r} eolico: assente nella libreria, nero`);
 console.log(`ok chiusura v1.0 (${n} controlli)`);

@@ -286,7 +286,8 @@ function celleSabbie(s) {
   ori.addEventListener("change", () => { if (ori.value) s.alfa_M_origine = ori.value; else delete s.alfa_M_origine; controlla(); });
   const mot = el("input", { type: "text", class: "alfa-motivazione", "data-strato": s.id, value: s.alfa_M_motivazione ?? "", placeholder: "testo libero" });
   mot.addEventListener("input", () => { if (mot.value) s.alfa_M_motivazione = mot.value; else delete s.alfa_M_motivazione; controlla(); });
-  const cp = el("button", { type: "button", class: "copia-successivo", title: "Copia compressibilità, OCR e genesi nello strato successivo" }, "Copia nel successivo");
+  const cp = el("button", { type: "button", class: "copia-successivo", title: "Copia compressibilità, OCR e genesi nello strato successivo (i campi vuoti qui si svuotano anche là)" }, "Copia nel successivo");
+  const ultimo = [...p.strati].sort((a, b) => a.z_da_m - b.z_da_m).at(-1); cp.disabled = ultimo === s; // ultimo strato: nessun successivo
   cp.addEventListener("click", () => { const d = copiaNelSuccessivo(p, s.id);
     notifiche = [d ? `Compressibilità, OCR e genesi dello strato ${s.id} copiati nello strato ${d}.` : `Strato ${s.id}: nessuno strato successivo.`]; disegnaStrati(); controlla(); });
   return [el("td", {}, comp), el("td", {}, ocr, " ", nc), el("td", {}, a), el("td", {}, ori), el("td", {}, mot), el("td", {}, cp)];

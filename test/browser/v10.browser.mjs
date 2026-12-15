@@ -99,9 +99,9 @@ await page.evaluate(() => {
   window.__soilsite.imposta(p);
 });
 await page.fill('#strati input.pi[data-strato="1"]', "30");
-ok((await page.textContent("#strati .pi-f")) === "f = 4,60", "f usato accanto a PI: " + await page.textContent("#strati .pi-f"));
+ok((await page.textContent("#strati .pi-f")) === "f = 4,68", "f usato accanto a PI: " + await page.textContent("#strati .pi-f"));
 const mDp = await page.$$eval("#letture tbody td.m", (td) => td.map((x) => [x.textContent, x.title]));
-ok(mDp[0][0] !== "—" && mDp[0][1].includes("f = 4,60"), "M DP con f nel suggerimento: " + JSON.stringify(mDp[0]));
+ok(mDp[0][0] !== "—" && mDp[0][1].includes("f = 4,68"), "M DP con f nel suggerimento: " + JSON.stringify(mDp[0]));
 await page.fill('#strati input.pi[data-strato="1"]', "70");
 ok((await page.textContent("#strati .pi-f")) === "fuori da 15–65" && (await page.$$eval("#letture tbody td.m", (td) => td[0].textContent)) === "—", "PI fuori campo: «—»");
 const grDp = await page.$$eval("#letture thead tr.gruppi th", (th) => th.map((x) => x.textContent));

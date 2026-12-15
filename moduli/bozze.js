@@ -23,7 +23,7 @@ export const DICHIARAZIONE_BOZZE = TITOLO_BOZZE + " " +
   "φ′ = tan⁻¹[N60,E / (12,2 + 20,3·σ′v0/pa)]^0,34 (eq. 4-11, p. 4-14), per terreni granulari, da non usare sotto 1–2 m di profondità. " +
   "c_u = 0,06·pa·N60,E (eq. 4-59, p. 4-53), per terreni coesivi; le correlazioni tra c_u e N sono deboli. " +
   "E′ = k·pa·N60,E con k = 5 per sabbie con fini, 10 per sabbie pulite NC e 15 per sabbie pulite OC, scelto per strato (eq. 5-26a–c, pp. 5-17 e 5-18), stima di primo ordine. " +
-  "M = f·pa·N60,E (eq. 6-13, p. 6-8) per terreni coesivi, con f dalla Fig. 6-9 (p. 6-9) in funzione dell'indice di plasticità PI dello strato, curva digitalizzata e interpolata solo tra PI 15 e 65; correlazione poco robusta, da usare con cautela. " +
+  "M = f·pa·N60,E (eq. 6-13, p. 6-8) per terreni coesivi, con f dalla Fig. 6-9 (p. 6-9) in funzione dell'indice di plasticità PI dello strato: valori letti dalla Fig. 6-9, precisione ±0,05 (±0,1 vicino a PI 15), interpolati linearmente solo tra PI 15 e 65, senza estrapolazione; correlazione poco robusta, da usare con cautela. " +
   "Non usare questi valori come N60 o (N1)60 in una relazione geotecnica.";
 
 const mostra = (v, c) => (v === null || v === undefined ? "—" : v.toFixed(c).replace(".", ","));

@@ -1,5 +1,5 @@
 // Disegni SVG dei retini con blocchi (B, AB/BA, BG/GB), copiati dalla Libreria dei simboli CARG (ISPRA, Quaderno 15,
-// «Simboli CARG.xml», Strato 18). Solo i tracciati; nella libreria questi simboli hanno lo stesso colore (grigio scuro) in ogni genesi: qui in nero.
+// «Simboli CARG.xml», Strato 18). Solo i tracciati; il colore si applica secondo la genesi dello strato (app/retini.js), come nella libreria.
 // Simbologia / Dati cartografici: ISPRA – Servizio Geologico d'Italia, Progetto CARG. Licenza CC BY 4.0.
 // Pagina originale: https://www.isprambiente.gov.it/it/pubblicazioni/periodici-tecnici/i-quaderni-serie-iii-del-sgi/carta-geologica-ditalia-alla-scala-1-50-000-aggiornamento-ed-integrazioni-delle-linee-guida-della-carta-geologica-ditalia-alla-scala-1-50-000-versione-1-0-2022
 // viewBox comune: 0 0 32.7 19.
