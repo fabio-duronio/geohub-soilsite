@@ -135,7 +135,7 @@ AV_SV = "σ′v0 fuori da 49–245 kPa: estensione della correlazione (Skempton 
 AV_100 = "Dr > 100 %: oltre il limite fisico, estrapolazione oltre il campo di validità (Skempton 1986, p. 446)"
 AV_N0 = "N = 0: avanzamento senza colpi"
 AV_COE = ("strato con componente coesiva o organica (argilla, limo o torba): C_N, (N1)60,E e Dr "
-          "(Skempton 1986; Liao & Whitman 1986) valgono solo per sabbie")
+          "(Skempton 1986; Youd, Idriss et al. 2001, da Liao & Whitman 1986) valgono solo per sabbie")
 COESIVE = re.compile(r"^(lim(o|i|os[oaei])|argill(a|e|os[oaei])|torb(a|e|os[oaei]))$")
 
 

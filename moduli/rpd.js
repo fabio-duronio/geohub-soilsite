@@ -42,7 +42,7 @@ export { TOLLERANZA_PASSO_M };
 export const MOTIVI = Object.freeze({
   preforo: "preforo", rifiuto: "rifiuto: N non misurato", mancante: "lettura mancante",
   tratto: "tratto nullo o non definito", N0: "N = 0: avanzamento senza colpi",
-  passo: "intervallo di conteggio Δ diverso dal passo dichiarato",
+  passo: "intervallo di conteggio Δ diverso dal passo di calcolo",
 });
 export const AVVISO_PASSO = "passo non dichiarato: e calcolata dall'intervallo tra le righe";
 // Dati dello strumento necessari, nell'ordine del modulo; il nome compare nel motivo «manca: …».

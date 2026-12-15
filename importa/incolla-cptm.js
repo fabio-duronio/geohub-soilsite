@@ -7,7 +7,7 @@
 import { validaCptm } from "../modello/cptm.js";
 
 const NUMERO = /^[+-]?(\d+([.,]\d*)?|[.,]\d+)$/;
-const MIGLIAIA = /^\d{1,3}\.\d{3}$/;
+const MIGLIAIA = /^[1-9]\d{0,2}\.\d{3}$/; // «0.500» resta un decimale (audit 5, M2)
 const leggiNum = (s) => (NUMERO.test(s) ? Number(s.replace(",", ".")) : NaN);
 
 export function leggiLettureCptm(testo, prova) {

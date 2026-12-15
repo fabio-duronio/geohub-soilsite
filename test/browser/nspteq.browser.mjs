@@ -67,7 +67,7 @@ await inpN.fill("10");
 // preset AGI 1977 (passo 0,30 m) con letture ogni 0,20 m: nessun valore (D6, 09/12/2026)
 await page.click("text=Applica preset AGI 1977");
 C = await celle(); ok(C.every((x) => x === "—"), "preset AGI 1977, Δ ≠ passo: " + JSON.stringify(C));
-ok((await titoli())[1].endsWith("intervallo di conteggio Δ diverso dal passo dichiarato (Δ 0,2 m, passo 0,3 m)"), "motivo D6: " + (await titoli())[1]);
+ok((await titoli())[1].endsWith("intervallo di conteggio Δ diverso dal passo di calcolo (Δ 0,2 m, passo 0,3 m)"), "motivo D6: " + (await titoli())[1]);
 // passo portato a 0,20 m: β = 1,143 · 0,30/0,20 = 1,715 → N = 10 dà 17,2
 await page.locator("#strumento label", { hasText: "Passo di misura" }).locator("input").fill("0,2");
 C = await celle(); ok(C[1] === "17,2" && C[2] === "42,9", "preset AGI 1977 con passo 0,20 m: " + JSON.stringify(C));

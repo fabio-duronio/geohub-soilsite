@@ -52,7 +52,7 @@ p = prova(DPSH_B, [L(0.2, 10), L(0.5, 10), L(0.701, 10), L(0.9025, 10), L(0.9025
 r = nsptEqLetture(p);
 close(r.righe[0].valore, 15.12);                           // tratto 0–0,2 m
 assert.equal(r.righe[1].valore, null);                     // Δ = 0,3 m con passo 0,2 m
-assert.equal(r.righe[1].motivo, "intervallo di conteggio Δ diverso dal passo dichiarato (Δ 0,3 m, passo 0,2 m)");
+assert.equal(r.righe[1].motivo, "intervallo di conteggio Δ diverso dal passo di calcolo (Δ 0,3 m, passo 0,2 m)");
 close(r.righe[2].valore, 15.12);                           // Δ = 0,201 m: entro 1 mm
 assert.equal(r.righe[3].valore, null);                     // Δ = 0,2015 m: oltre 1 mm
 assert.equal(r.righe[4].valore, null); assert.equal(r.righe[4].motivo, "tratto nullo o non definito");

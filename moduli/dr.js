@@ -23,7 +23,7 @@ export const AVVISO_N0 = "N = 0: avanzamento senza colpi"; // stesso testo del m
 // v1.0.2 (audit 4, D1): con N = 0 le correlazioni non sono applicabili; «—» con questo motivo, mai 0 nelle statistiche.
 export const MOTIVO_N0_CORR = "N = 0: correlazione non applicabile";
 export const AVVISO_COESIVO = "strato con componente coesiva o organica (argilla, limo o torba): C_N, (N1)60,E e Dr " +
-  "(Skempton 1986; Liao & Whitman 1986) valgono solo per sabbie";
+  "(Skempton 1986; Youd, Idriss et al. 2001, da Liao & Whitman 1986) valgono solo per sabbie";
 // Componenti coesive/organiche di riconosciNatura (modello/retini.js): limo, argilla, torba. Lo strato è quello di
 // assegnaLetture (assegnata o scelta); lettura a cavallo senza scelta: nessun avviso. Il valore non cambia.
 const COESIVE = ["L", "A", "T"];

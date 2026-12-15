@@ -14,9 +14,10 @@ const casi = [
   ["σ′v0 > 200 kPa: risultati dell'eq. 9 incerti (Youd, Idriss et al. 2001, p. 820)", "σ′v0 > 200 kPa"],
   ["C_N non calcolato: σ′v0 > 300 kPa: oltre 300 kPa l'eq. 9 non va applicata (Youd, Idriss et al. 2001, p. 821)", "σ′v0 > 300 kPa"],
   ["φ′ non calcolato: σ′v0 non calcolata: falda non dichiarata", "φ′: manca σ′v0"],
+  ["φ′ non calcolato: N = 0: correlazione non applicabile", "N = 0"],
   ["N60,E non calcolato: E_R non dichiarato", "E_R mancante"],
   ["N60,E non calcolato: N_SPT,eq non calcolato: lettura mancante", "lettura mancante"],
-  ["N60,E non calcolato: N_SPT,eq non calcolato: intervallo di conteggio Δ diverso dal passo dichiarato (Δ 1,0 m, passo 2,5 m)", "Δ ≠ passo"],
+  ["N60,E non calcolato: N_SPT,eq non calcolato: intervallo di conteggio Δ diverso dal passo di calcolo (Δ 1,0 m, passo 2,5 m)", "Δ ≠ passo"],
   ["N60,E non calcolato: N_SPT,eq non calcolato: β non calcolata (dato mancante o non valido: m)", "β non calcolata"],
   ["dati con errori", "dati con errori"],
 ];

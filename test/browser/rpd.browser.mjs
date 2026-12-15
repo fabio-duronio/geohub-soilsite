@@ -45,7 +45,7 @@ ok(C[6].valore === "7,93" && C[6].riga === "Δ 0,2 m · m′ 30,0 kg", "lettura 
 ok(C[6].titolo.includes("r_d 11,68 MPa"), "r_d nel dettaglio: " + C[6].titolo);
 ok(C[1].valore === "8,48" && C[1].riga === "Δ 0,2 m · m′ 24,0 kg", "lettura a 0,4 m (1 asta): " + JSON.stringify(C[1]));
 ok(C[2].valore === "—" && C[2].riga === "N = 0: avanzamento senza colpi", "N = 0: " + JSON.stringify(C[2]));
-ok(C[7].valore === "—" && C[7].riga.startsWith("intervallo di conteggio Δ diverso dal passo dichiarato"), "Δ diverso dal passo: " + C[7].riga);
+ok(C[7].valore === "—" && C[7].riga.startsWith("intervallo di conteggio Δ diverso dal passo di calcolo"), "Δ diverso dal passo: " + C[7].riga);
 ok(C[5].riga === "rifiuto: N non misurato" && C[0].riga === "preforo" && C[3].riga === "lettura mancante", "preforo, rifiuto, mancante");
 ok(!C.some((c) => c.valore === "0,00"), "mai R_pd = 0");
 // etichetta del campo dello strumento

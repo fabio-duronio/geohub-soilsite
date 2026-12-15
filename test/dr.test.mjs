@@ -64,7 +64,7 @@ r = drLetture(base([L(0.2, 0)])).righe;
 ok(r[0].valore === null && r[0].avviso === null && r[0].motivo === "N = 0: correlazione non applicabile", "N = 0: Dr «—» con il motivo: " + JSON.stringify(r[0]));
 ok(calcolaDr(60, 100).avviso === AV_DR && calcolaDr(60.1, 100).avviso === AV_100, "Dr = 1 generico, Dr > 1 limite fisico");
 // strato coesivo/organico (riconosciNatura: limo, argilla, torba): avviso in coda, valore invariato
-const AV_COE = "strato con componente coesiva o organica (argilla, limo o torba): C_N, (N1)60,E e Dr (Skempton 1986; Liao & Whitman 1986) valgono solo per sabbie";
+const AV_COE = "strato con componente coesiva o organica (argilla, limo o torba): C_N, (N1)60,E e Dr (Skempton 1986; Youd, Idriss et al. 2001, da Liao & Whitman 1986) valgono solo per sabbie";
 const conNatura = (natura) => { const q = base([L(4.8, null, "mancante"), L(5.0, 10)]); q.strati[0].natura = natura; return drLetture(q).righe[1]; };
 const sab = conNatura("sabbia");
 for (const nat of ["sabbia limosa", "Argilla", "torba", "limo argilloso"]) {

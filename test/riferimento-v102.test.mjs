@@ -77,8 +77,10 @@ for (const [id, [nn, me, md, s, mi, ma]] of Object.entries(atteso)) {
 ok(A.filter((a) => a.stato_assegnazione === "a_cavallo").length === 1, "P2: una lettura a cavallo (5,1 m)");
 
 // ── B. Caso 12 – M DP = f·pa·N60,E con PI 30 → f = 4,68: M = 4,7408 MPa (eq. 6-13, Fig. 6-9) ─────────────
-{ const q = P2(); q.strati[2].PI = 30; const k = q.letture.findIndex((r) => r.stato === "valida" && A[q.letture.indexOf(r)].strato === "3");
-  const n60 = n60eLetture(q).righe[k].valore; vicino(mLetture(q).righe[k].valore, 4.68 * 101.3 * n60 / 1000, 1e-9, "M DP = f·pa·N60,E"); }
+// riga z = 15,3 m, N = 36: N60,E = 0,839976·36·80/60 = 40,31883; M = 4,68·101,3·40,31883/1000 = 19,114511 MPa (valore fisso, audit 5, M5)
+{ const q = P2(); q.strati[2].PI = 30; const k = q.letture.findIndex((r) => Math.abs(r.z_m - 15.3) < 1e-9);
+  ok(k >= 0 && q.letture[k].N === 36, "riga z = 15,3 m con N = 36");
+  vicino(n60eLetture(q).righe[k].valore, 40.31883, 1e-5, "N60,E a 15,3 m"); vicino(mLetture(q).righe[k].valore, 19.114511, 1e-6, "M DP (MPa)"); }
 
 // ── C. Caso 13 – CPTM in kg/cm² (1 kg/cm² = 98,0665 kPa), strato coesivo, γ 19, falda non rilevata ────────
 { const c = nuovaProvaCptm(); c.id = "CPTM-kgcm2"; Object.assign(c.strumento, { tipo_punta: "con_manicotto", unita: "kg/cm2" });
@@ -119,9 +121,9 @@ ok(A.filter((a) => a.stato_assegnazione === "a_cavallo").length === 1, "P2: una 
   const c = nuovaProvaCptm(); Object.assign(c.strumento, { tipo_punta: "con_manicotto", unita: "MPa" });
   c.strati = [{ id: "1", z_da_m: 0, z_a_m: 2, natura: "sabbia", gamma_kN_m3: 18, gamma_sat_kN_m3: 20, note: "" },
     { id: "2", z_da_m: 2, z_a_m: 4, natura: "sabbia", gamma_kN_m3: 18, gamma_sat_kN_m3: 20, note: "" }];
-  c.letture = [1.9995, 2.0008, 2.0015, 3.9995].map((z) => ({ z_m: z, qc: 5, fs: null, stato: "valida" }));
+  c.letture = [1.9995, 2.0008, 2.0015, 3.9995, 4.0008, 4.0015].map((z) => ({ z_m: z, qc: 5, fs: null, stato: "valida" }));
   const st = righeCptm(c).map((r) => r.assegnazione_stato + ":" + r.strato);
-  ok(JSON.stringify(st) === JSON.stringify(["a_cavallo:null", "a_cavallo:null", "assegnata:2", "assegnata:2"]), "CPTM: limite entro 1 mm: " + JSON.stringify(st));
+  ok(JSON.stringify(st) === JSON.stringify(["a_cavallo:null", "a_cavallo:null", "assegnata:2", "assegnata:2", "assegnata:2", "non_assegnata:null"]), "CPTM: limite e fondo dell'ultimo strato entro 1 mm: " + JSON.stringify(st));
   c.strumento.passo_nominale_m = 0.2; c.letture = [{ z_m: 0.2, qc: 5, fs: null, stato: "valida" }, { z_m: 0.4009, qc: 5, fs: null, stato: "valida" }, { z_m: 0.6020, qc: 5, fs: null, stato: "valida" }];
   ok(avvisiCptm(c).length === 1, "CPTM: passo nominale, avviso solo oltre 1 mm"); }
 
@@ -130,7 +132,10 @@ ok(A.filter((a) => a.stato_assegnazione === "a_cavallo").length === 1, "P2: una 
   ok(avvisiClasse({ classe: "DPH", passo_m: 0.2, angolo_punta_deg: 90 }).some((a) => a.includes("(0,10 m; EN ISO 22476-2:2005, §5.3, p. 7)")), "DPH con 0,20 m: avviso");
   const q = { strumento: { classe: "DPSH-B", passo_m: 0.2 }, letture: [4, 5, 100, 101].map((N, k) => ({ z_m: 0.2 * (k + 1), N, stato: "valida" })) };
   const m = avvisiCampoNormale(q);
-  ok(m.length === 1 && m[0].startsWith("2 letture con N20 fuori dal campo normale 5–100") && m[0].endsWith("z = 0,2; 0,8 m."), "campo normale N20: " + JSON.stringify(m));
+  ok(m.length === 1 && m[0].startsWith("2 letture con N20 fuori dal campo normale 5–100") && m[0].includes("(EN ISO 22476-2:2005, §5.3, p. 8)") && m[0].endsWith("z = 0,2; 0,8 m."), "campo normale N20: " + JSON.stringify(m));
+  ok(avvisiCampoNormale({ ...q, letture: q.letture.slice(0, 2) })[0].startsWith("1 lettura con N20"), "singolare (M1)");
+  ok(avvisiCampoNormale({ ...q, strumento: { classe: "DPSH-B", passo_m: 0.1 } }).length === 0, "DPSH contata ogni 0,10 m: nessun controllo del campo (R2)");
+  ok(avvisiClasse({ classe: "DPH", passo_m: 0.3, angolo_punta_deg: 90 })[0].includes("preset AGI 1977") && !avvisiClasse({ classe: "DPH", passo_m: 0.0989, angolo_punta_deg: 90 })[0].includes("preset AGI 1977"), "consiglio AGI solo con 0,30 m (M3)");
   ok(avvisiCampoNormale({ ...q, strumento: { classe: "DPSH-B", passo_m: 0.3 } }).length === 0, "passo non della classe: nessun avviso di campo");
   ok(avvisiCampoNormale({ ...q, strumento: { classe: "DPL", passo_m: 0.1 } })[0].includes("N10 fuori dal campo normale 3–50"), "campo normale N10"); }
 
@@ -138,6 +143,7 @@ ok(A.filter((a) => a.stato_assegnazione === "a_cavallo").length === 1, "P2: una 
 { const c = nuovaProvaCptm(); Object.assign(c.strumento, { tipo_punta: "con_manicotto", unita: "kPa" });
   const e = leggiLettureCptm("0,2;1.500;25\n0,4;2300;30", c);
   ok(e.errori.length === 0 && e.letture[0].qc === 1.5 && e.avvisi.length === 1 && e.avvisi[0].riga === 1 && e.avvisi[0].messaggio.includes("possibile separatore delle migliaia"), "kPa: «1.500» con avviso");
+  ok(leggiLettureCptm("0,2;0.500;25", c).avvisi.length === 0, "kPa: «0.500» resta un decimale (M2)");
   c.strumento.unita = "MPa"; ok(leggiLettureCptm("0,2;1.500;25", c).avvisi.length === 0, "MPa: nessun avviso");
   ok(leggiLettureCptm("0.2 1500\n0.4 1600", c).errori[0].messaggio === "Separatore non riconosciuto: usare tabulatore o «;».", "CPTM: separatore spazio");
   ok(leggiLetture("0.2 5\n0.4 6", nuovaProva()).errori[0].messaggio === "Separatore non riconosciuto: usare tabulatore o «;».", "DP: separatore spazio"); }

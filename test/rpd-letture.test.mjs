@@ -33,7 +33,7 @@ close(R[6].qd, qdAtteso(1.4, 10, 1.4 - 1.2));
 close(R[7].Delta, 0.4); assert.equal(R[7].qd, null); assert.ok(R[7].motivo.startsWith(MOTIVI.passo), R[7].motivo);
 assert.equal(R[2].motivo, "N = 0: avanzamento senza colpi");
 assert.equal(R[5].motivo, "rifiuto: N non misurato");
-assert.equal(R[7].motivo.startsWith("intervallo di conteggio Δ diverso dal passo dichiarato"), true);
+assert.equal(R[7].motivo.startsWith("intervallo di conteggio Δ diverso dal passo di calcolo"), true);
 // mai e = 0 né R_pd = 0: le righe non calcolate hanno e, r_d e q_d nulli
 for (const x of R.filter((x) => x.codice !== "calcolata")) assert.deepEqual([x.e, x.rd, x.qd], [null, null, null], x.codice);
 assert.ok(R.every((x) => x.qd !== 0 && x.e !== 0));

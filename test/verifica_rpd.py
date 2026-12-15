@@ -24,12 +24,35 @@ G = 9.81
 CAMPI = ["m_maglio_kg", "h_caduta_m", "A_punta_m2", "m_aste_per_m_kg_m", "lunghezza_aste_m", "m_incudine_guida_kg"]
 
 
+# v1.0.2 (audit 5, M4): passo di calcolo ricostruito qui in modo indipendente (EN ISO 22476-2:2005, §5.3, p. 7):
+# con classe EN (senza preset AGI 1977) e passo dichiarato entro 1 mm da 0,10 m (tutte) o 0,20 m (DPSH), il passo della classe.
+PASSI_CLASSE = {"DPL": [0.1], "DPM": [0.1], "DPH": [0.1], "DPSH-A": [0.1, 0.2], "DPSH-B": [0.1, 0.2]}
+
+
+def passo_calcolo(s):
+    d = s.get("passo_m")
+    if not isinstance(d, (int, float)) or isinstance(d, bool):
+        return d
+    c = s.get("classe")
+    if c in PASSI_CLASSE and s.get("preset") != "AGI 1977":
+        for x in PASSI_CLASSE[c]:
+            if abs(x - d) <= 0.001 + 1e-9:
+                return x
+    return d
+
+
+def classe_casuale():
+    return random.choice([(None, None), (None, None), ("DPSH-A", None), ("DPSH-B", None), ("DPM", None), ("DPSH-B", "AGI 1977")])
+
+
 def prova_casuale():
-    passo = random.choice([0.1, 0.2, 0.3, None])
+    passo = random.choice([0.1, 0.2, 0.3, None, 0.1005, 0.2009, 0.2011])
+    classe, preset = classe_casuale()
     s = {"m_maglio_kg": random.choice([10, 30, 50, 63.5, 73]), "h_caduta_m": random.choice([0.5, 0.75]),
          "A_punta_m2": random.choice([10e-4, 15e-4, 20e-4, math.pi / 4 * 0.0508 ** 2]),
          "m_aste_per_m_kg_m": random.choice([3, 4.6, 6, 8]), "lunghezza_aste_m": random.choice([0.9, 1, 1.5, 2]),
-         "m_incudine_guida_kg": random.choice([5, 18, 30]), "passo_m": passo, "rivestimento_usato": False}
+         "m_incudine_guida_kg": random.choice([5, 18, 30]), "passo_m": passo, "rivestimento_usato": False,
+         "classe": classe, "preset": preset}
     if random.random() < 0.1:
         s[random.choice(CAMPI)] = None
     letture, z = [], 0.0
@@ -54,6 +77,7 @@ def prova_casuale():
 
 def atteso(p):
     s, L = p["strumento"], p["letture"]
+    passo = passo_calcolo(s)
     prefori = [r["z_m"] for r in L if r["stato"] == "preforo"]
     fondo = max([0.0] + prefori)
     out, prima_valida, z_prec = [], True, None
@@ -73,7 +97,7 @@ def atteso(p):
         if r["N"] == 0:
             out.append(["N0", None])
             continue
-        if s["passo_m"] is not None and abs(delta - s["passo_m"]) > 0.001 + 1e-9:
+        if passo is not None and abs(delta - passo) > 0.001 + 1e-9:
             out.append(["passo", None])
             continue
         if any(s[k] is None for k in CAMPI):
@@ -82,7 +106,7 @@ def atteso(p):
         m, h, A, q, La, mig = (s[k] for k in CAMPI)
         n = math.floor(z / La + 1e-9) + 1
         m1 = q * n * La + mig
-        e = (s["passo_m"] if s["passo_m"] is not None else delta) / r["N"]  # v1.0.2 (D2): passo entro 1 mm
+        e = (passo if passo is not None else delta) / r["N"]  # v1.0.2 (D2): passo di calcolo entro 1 mm
         rd = (m * G * h) / (A * e)
         out.append(["calcolata", (m / (m + m1)) * rd])
     return out
@@ -114,6 +138,7 @@ print(f"ok verifica_rpd.py: 3000 prove, {righe} righe ({calcolate} con R_pd) coi
 # prove di mutazione su copie temporanee: ogni errore introdotto apposta deve essere rilevato
 MUTAZIONI = [
     ("n = ceil(z/L)", "moduli/rpd.js", "Math.floor(z / L + 1e-9) + 1", "Math.ceil(z / L)"),
+    ("passo di calcolo = dichiarato (D2 tolta)", "modello/classi.js", "return (c && PASSI_CLASSE[c].find((x) => entroTolleranza(x, s.passo_m))) ?? s.passo_m;", "return s.passo_m;"),
     ("e da Δ invece che dal passo entro 1 mm", "moduli/rpd.js", "(passo ?? Delta) / r.N", "Delta / r.N"),
     ("tratto dalla lettura valida precedente", "modello/strati.js",
      "if (num(r.z_m)) zRigaPrec = r.z_m; // riga non valida: il tratto successivo parte da qui", ""),
