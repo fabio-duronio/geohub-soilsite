@@ -7,14 +7,16 @@ import { CATALOGO } from "../catalogo/catalogo.js";
 
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
-ok(VERSIONE_APP === "1.0.0", "VERSIONE_APP = 1.0.0");
+ok(VERSIONE_APP === "1.0.1", "VERSIONE_APP = 1.0.1 (solo impaginazione dopo la 1.0.0)");
 ok(VERSIONE_CATALOGO === "1.0", "VERSIONE_CATALOGO = 1.0");
 
 const ch = readFileSync("CHANGELOG.md", "utf8").split("\n");
 const titoli = ch.filter((r) => r.startsWith("## "));
-ok(titoli[0] === "## App 1.0.0 — 2026-12-15", "primo titolo del CHANGELOG = App 1.0.0 — 2026-12-15");
-ok(titoli[1] === "## App 0.5.2 — 2026-12-14", "secondo titolo = App 0.5.2");
-const s10 = ch.slice(1, ch.indexOf(titoli[1])).join("\n");
+ok(titoli[0] === "## App 1.0.1 — 2026-12-15" && titoli[1] === "## App 1.0.0 — 2026-12-15", "CHANGELOG: 1.0.1 e 1.0.0");
+ok(titoli[2] === "## App 0.5.2 — 2026-12-14", "terzo titolo = App 0.5.2");
+const s101 = ch.slice(1, ch.indexOf(titoli[1])).join("\n");
+ok(/Solo impaginazione/.test(s101) && /nessun valore/.test(s101), "CHANGELOG 1.0.1: solo impaginazione");
+const s10 = ch.slice(ch.indexOf(titoli[1]), ch.indexOf(titoli[2])).join("\n");
 for (const f of ["Fig. B-5", "eq. 2-21c", "Fig. 4-17", "Fig. 5-16", "eq. 6-14", "eq. 6-13", "Fig. 6-9", "genesi", "Includi i parametri stimati", "0.5.2 restano validi", "bozza"])
   ok(s10.includes(f), `CHANGELOG 1.0.0 contiene «${f}»`);
 ok(!titoli.some((t) => /non rilasciato/i.test(t)), "nessuna sezione «Non rilasciato»");

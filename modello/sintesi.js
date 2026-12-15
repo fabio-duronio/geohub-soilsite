@@ -54,6 +54,18 @@ export const celleSintesi = (v) => [`${v.n_validi}/${v.n_letture}`, f1(v.media),
   v.motivi.map((m) => `${m.motivo} (${m.conteggio})`).join("; ") || "—", v.avvisi.map((m) => `${m.avviso} (${m.conteggio})`).join("; ") || "—"];
 export const INTESTAZIONE_SINTESI = ["Strato", "Intervallo (m)", "Natura", "Parametro", "n validi / letture", "Media", "s", "Min", "Max", "Aggrega → correla", "Differenza", "Motivi dei «—»", "Avvisi (letture)"];
 
+// v1.0.1 (impaginazione): sintesi a 8 colonne raggruppata per strato; motivi e avvisi in una nota sotto il parametro
+// (a schermo apribile, in stampa sempre visibile). Valori e testi invariati rispetto a righeSintesi.
+export const INTESTAZIONE_SINTESI_BREVE = ["Parametro", "Validi / letture", "Media", "s", "Min", "Max", "Aggrega → correla", "Differenza"];
+export function tabellaSintesi(S) {
+  return S.strati.map((s) => ({
+    titolo: `Strato ${s.id} · ${fmt(s.z_da_m)}–${fmt(s.z_a_m)} m · ${s.natura || "natura non indicata"}`,
+    righe: S.parametri.map((q) => { const v = s.voci[q.id], c = celleSintesi(v);
+      return { celle: [q.etichetta, ...c.slice(0, 7)],
+        motivi: v.motivi.map((m) => `${m.motivo} (${m.conteggio})`), avvisi: v.avvisi.map((m) => `${m.avviso} (${m.conteggio})`) }; }),
+  }));
+}
+
 /** Righe della tabella di sintesi (una per strato e parametro), condivise con la stampa. */
 export function righeSintesi(S) {
   return S.strati.flatMap((s) => S.parametri.map((q, k) => [k ? "" : s.id, k ? "" : `${fmt(s.z_da_m)}–${fmt(s.z_a_m)}`, k ? "" : (s.natura || "—"), q.etichetta, ...celleSintesi(s.voci[q.id])]));
@@ -199,7 +211,8 @@ export function sezioneParametri(p, opz, numero, dichiarazioni) {
   const base = baseProfilo(p);
   return { base, colonna: datiColonna(p), titolo: `${numero}. ${TITOLO_SINTESI}`, parametri: true, dichiarazioni, nota: NOTA_SINTESI,
     ingressi: ingressiDichiarati(p),
-    tabella: { intestazione: INTESTAZIONE_SINTESI, righe: righeSintesi(S) }, profili: S.profili,
+    tabella: { intestazione: INTESTAZIONE_SINTESI, righe: righeSintesi(S) }, sintesiStrati: { intestazione: INTESTAZIONE_SINTESI_BREVE, gruppi: tabellaSintesi(S) },
+    profili: S.profili,
     quadro: { intestazione: INTESTAZIONE_QUADRO, righe: S.quadro.map((r) => [...r]) },
     conferma: `Il redattore ha confermato in stampa: «${CONFERMA_STAMPA}». Esclusi R_pd e i passaggi intermedi (N_SPT,eq, N60,E, C_N, q_c,E).` };
 }

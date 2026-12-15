@@ -62,9 +62,18 @@ await page.selectOption('select.genesi[data-strato="1"]', "");
 ok(await page.evaluate(() => !("genesi" in window.__soilsite.prova.strati[0])), "«non indicata» toglie il campo");
 
 // 3. Sintesi, impostazioni, profilo a scelta
-const sint = await page.$$eval("#sintesi table.sintesi tbody tr", (tr) => tr.map((x) => [...x.children].map((c) => c.textContent)));
-ok(sint.length === 8 && sint[0][3] === "Dr (%)" && sint[0][4] === "2/2", "sintesi: righe e valori validi: " + JSON.stringify(sint[0]));
-ok(sint.some((r) => r[3] === "c_u (kPa)" && r[4] === "0/2" && /N_k/.test(r[11])), "sintesi: motivi dei «—»");
+// v1.0.1: sintesi a 8 colonne raggruppata per strato, note apribili sotto il parametro
+const tit = await page.$$eval("#sintesi tr.strato-tit th", (th) => th.map((x) => x.textContent));
+ok(tit.length === 2 && tit[0] === "Strato 1 · 0,0–4,0 m · sabbia", "sintesi: titoli degli strati: " + tit);
+const sint = await page.$$eval("#sintesi table.sintesi tbody tr:not(.strato-tit):not(.nota)", (tr) => tr.map((x) => [...x.children].map((c) => c.textContent)));
+ok(sint.length === 8 && sint[0][0] === "Dr (%)" && sint[0][1] === "2/2", "sintesi: righe e valori validi: " + JSON.stringify(sint[0]));
+const iCu = sint.findIndex((r, i) => i >= 4 && r[0] === "c_u (kPa)");
+ok(sint[iCu][1] === "0/1" && /— 1/.test(sint[iCu][8]), "sintesi: segnale dei motivi: " + JSON.stringify(sint[iCu]));
+ok((await page.$$("#sintesi tr.nota:not([hidden])")).length === 0, "note chiuse di default");
+const btn = (await page.$$("#sintesi table.sintesi tbody tr:not(.strato-tit):not(.nota) button.note"));
+await page.$$eval("#sintesi tr:not(.strato-tit):not(.nota)", (tr) => { const r = tr.filter((x) => x.children[0]?.textContent === "c_u (kPa)")[1]; r.querySelector("button.note").click(); });
+ok(/N_k/.test(await page.$$eval("#sintesi tr.nota:not([hidden])", (tr) => tr.map((x) => x.textContent).join(" "))), "nota aperta con il motivo di c_u");
+ok(btn.length > 0 && (await page.textContent("#quadro-box")).includes("Fig. B-5"), "quadro delle correlazioni nel riquadro in alto");
 ok((await page.textContent("#impostazioni")).includes("101,3 kPa") && (await page.textContent("#impostazioni")).includes("Fig. B-5"), "riquadro impostazioni e metodi");
 ok(await page.isVisible("#profilo-scelta"), "profilo a scelta visibile");
 await page.selectOption("#profilo-scelta-sel", "phi");
@@ -84,7 +93,7 @@ ok((await page.textContent("#stampa-messaggio")).includes("Ho verificato dati, a
 await page.check("#stampa-conferma");
 ok(!(await page.evaluate(() => window.__soilsite.preparaStampa())), "con conferma: stampa disponibile");
 const st = await page.textContent("#stampa");
-ok(st.includes("9. Parametri stimati da correlazione (bozza)") && st.includes("Quadro delle correlazioni") && st.includes("Motivi dei «—»"), "sezione dei parametri in stampa");
+ok(st.includes("9. Parametri stimati da correlazione (bozza)") && st.includes("Quadro delle correlazioni") && st.includes("Motivi dei «—»") && st.includes("Strato 1 · 0,0–4,0 m · sabbia"), "sezione dei parametri in stampa, raggruppata per strato");
 ok((await page.$$("#stampa img.profilo-param")).length === 4, "quattro profili dei parametri in stampa");
 const nG = await page.evaluate(() => Object.keys(Chart.instances).length); ok(nG === 6, "grafici temporanei distrutti (restano profilo DP, 4 pannelli CPTM e profilo a scelta): " + nG);
 
