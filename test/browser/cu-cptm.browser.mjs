@@ -36,7 +36,7 @@ await page.evaluate(() => {
   p.letture = [L(0.5, 600), L(1.0, 800), L(2.0, 1000), L(4.0, 3000), L(7.0, 1500)];
   window.__soilsite.imposta(p);
 });
-const intest = await page.$$eval("#cptm-letture thead th", (th) => th.map((x) => x.textContent));
+const intest = await page.$$eval("#cptm-letture thead tr:last-child th", (th) => th.map((x) => x.textContent));
 ok(["σv0 (kPa)", "σ′v0 (kPa)", "c_u (kPa, bozza)", "Avviso c_u"].every((h) => intest.includes(h)), "colonne tensioni e c_u: " + intest);
 const col = (cls) => page.$$eval(`#cptm-letture tbody td.${cls}`, (td) => td.map((x) => x.textContent));
 ok(JSON.stringify(await col("sv0")) === JSON.stringify(["9,0", "18,0", "37,0", "76,0", "135,0"]), "σv0: " + await col("sv0"));

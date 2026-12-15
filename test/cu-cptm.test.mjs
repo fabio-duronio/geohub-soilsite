@@ -112,8 +112,8 @@ ok(ORIGINI_NK.length === 2 && ORIGINI_NK.includes("tarato_in_sito") && ORIGINI_N
 // 9. Dichiarazione, catalogo, stampa
 for (const f of ["eq. 4-61", "p. 4-55", "N_k è dichiarato", "elettrici e meccanici", "p. 4-56", "App. B, p. B-4", "sovrastimata", "q_T"])
   ok(DICHIARAZIONE_CU_CPTM.includes(f), `dichiarazione contiene «${f}»`);
-ok(CATALOGO.Su_cpt.stato_fonte === "bozza" && calcolabile("Su_cpt") && CATALOGO.Su_cpt.inclusione_documenti_ufficiali === "no", "catalogo: Su_cpt in bozza");
-for (const id of ["Dr_cpt", "phi_cpt", "E_cpt", "M_cpt"]) ok(!calcolabile(id), `catalogo: ${id} disabilitata`);
+ok(CATALOGO.Su_cpt.stato_fonte === "bozza" && calcolabile("Su_cpt") && CATALOGO.Su_cpt.inclusione_documenti_ufficiali === "rapporto_facoltativo", "catalogo: Su_cpt in bozza (rapporto facoltativo dalla v1.0)");
+for (const id of ["E_cpt"]) ok(!calcolabile(id), `catalogo: ${id} disabilitata`);
 const D = JSON.stringify(datiStampa(base(), { dataStampa: "14/12/2026" }));
 ok(!/c_u|N_k/.test(D), "c_u e N_k non in stampa");
 ok(D.includes("σv0") && D.includes("σ′v0"), "tensioni in stampa");

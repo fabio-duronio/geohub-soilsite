@@ -124,7 +124,7 @@ function disegnaColonna(chart) {
     const y0 = Y(f.z_da), y1 = Y(f.z_a);
     info.fasce.push({ id: f.id, y0, y1 });
     ctx.fillStyle = "#ffffff"; ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
-    if (f.retino) { ctx.fillStyle = motivo(ctx, f.retino.id, dpr); ctx.fillRect(x0, y0, x1 - x0, y1 - y0); }
+    if (f.retino) { ctx.fillStyle = motivo(ctx, f.retino.id, dpr, f.colore); ctx.fillRect(x0, y0, x1 - x0, y1 - y0); }
     ctx.strokeStyle = "#000000"; ctx.lineWidth = 1; ctx.strokeRect(x0 + 0.5, y0, x1 - x0 - 1, y1 - y0);
   }
   ctx.strokeStyle = "#000000"; ctx.lineWidth = 1.5; // linea netta di cambio litologia
@@ -207,7 +207,7 @@ function campione(voce) {
 }
 /** Legenda dei retini usati nella prova (modello/colonna.js): campione e testo «sigla – nome» o «non riconosciuto». */
 export function disegnaLegendaRetini(ul, legenda) {
-  ul.replaceChildren(...legenda.map((v) => { const li = document.createElement("li"); li.append(campioneRetino(v.retino), v.testo); return li; }));
+  ul.replaceChildren(...legenda.map((v) => { const li = document.createElement("li"); li.append(campioneRetino(v.retino, v.colore), v.testo); return li; }));
 }
 
 export function disegnaLegenda(ul) {
@@ -227,7 +227,7 @@ export function disegnaLegenda(ul) {
 export function creaGraficoCptm(canvas, conColonna, extra = {}) {
   return new Chart(canvas, {
     type: "scatter", plugins: [sfondo],
-    data: { datasets: [{ label: "letture", data: [], showLine: true, borderColor: C.stat, backgroundColor: C.stat, borderWidth: 2, pointRadius: 3.5, pointHoverRadius: 5 },
+    data: { datasets: [{ label: "letture", data: [], showLine: true, spanGaps: false, borderColor: C.stat, backgroundColor: C.stat, borderWidth: 2, pointRadius: 3.5, pointHoverRadius: 5 },
       // seconda serie (v0.5.2): c_u con N_k,max, tratteggiata; vuota negli altri pannelli
       { label: "N_k,max", data: [], showLine: true, borderColor: C.stat, backgroundColor: "#fff", borderDash: [5, 4], borderWidth: 1.5, pointRadius: 2.5, pointHoverRadius: 4 }] },
     options: {
@@ -246,7 +246,7 @@ export function creaGraficoCptm(canvas, conColonna, extra = {}) {
 export function aggiornaGraficoCptm(chart, d, pannello, col = null) {
   chart.$profilo = { strati: d.strati.map((s) => ({ ...s, etichetta: "" })), asseY: d.asseY, falda: d.falda ? { quota: d.falda.quota, nel_grafico: d.falda.quota <= d.asseY.max } : null, marcatori: [], preforo: null };
   chart.$stratigrafia = col;
-  chart.data.datasets[0].data = pannello.punti.map((q) => ({ x: q.x, y: q.y, descr: `z ${fmt(q.y)} m · ${pannello.etichetta.split(" – ")[0]} ${fmt(q.x)}` }));
+  chart.data.datasets[0].data = pannello.punti.map((q) => (q === null ? { x: NaN, y: NaN, descr: "" } : { x: q.x, y: q.y, descr: `z ${fmt(q.y)} m · ${pannello.etichetta.split(" – ")[0]} ${fmt(q.x)}` })); // null → punto NaN = interruzione della linea (v1.0)
   chart.data.datasets[1].data = (pannello.punti_alt ?? []).map((q) => ({ x: q.x, y: q.y, descr: `z ${fmt(q.y)} m · c_u con N_k,max ${fmt(q.x)}` }));
   const s = chart.options.scales;
   s.x.title.text = pannello.etichetta; s.y.max = d.asseY.max;

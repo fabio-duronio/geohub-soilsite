@@ -1,4 +1,5 @@
-SoilSite (GeoHub-SoilSite) — Prova penetrometrica dinamica: dati, strati, statistiche e profilo
+SoilSite (GeoHub-SoilSite) — Prove penetrometriche dinamiche (DP) e CPT a punta meccanica: dati, strati,
+statistiche, profili, parametri stimati da correlazione (bozza) e rapporto
 Copyright (C) 2026 Fabio Duronio
 
 This program is free software: you can redistribute it and/or modify
@@ -59,6 +60,21 @@ FONTI
   programmazione ed esecuzione delle indagini geotecniche. Giugno 1977.
   Usato per il preset storico «Dinamico pesante italiano (AGI 1977)» e per
   il relativo avviso (§8.2).
+- Skempton A.W. (1986). Standard penetration test procedures and the
+  effects in sands of overburden pressure, relative density, particle size,
+  ageing and overconsolidation. Géotechnique 36(3). Usato per N60,E, (N1)60,E
+  e Dr della DP (voci in bozza).
+- Liao S.S.C., Whitman R.V. (1986). Overburden correction factors for SPT
+  in sand. J. Geotech. Eng. 112(3). Citata come fonte primaria di C_N
+  (non consultata); fonte operativa letta: Youd & Idriss (2001), eq. 9.
+- Youd T.L., Idriss I.M. et al. (2001). Liquefaction resistance of soils.
+  J. Geotech. Geoenviron. Eng. 127(4), eq. 9. Usato per C_N (bozza).
+- Kulhawy F.H., Mayne P.W. (1990). Manual on Estimating Soil Properties for
+  Foundation Design, EPRI EL-6800. Usato per φ′, c_u, E′ e M della DP e per
+  c_u, Dr, φ′ e M della CPT meccanica, con la conversione q_c meccanica →
+  elettrica (App. B, Fig. B-5); tutte le voci in bozza.
+- ASTM D3441 (ed. 2005). Usato per R_f (rapporto di attrito meccanico) e per
+  l'avviso sul peso delle aste interne della CPT meccanica.
 
 Retini tessiturali della colonna stratigrafica (modello/retini.js, app/retini-svg.js):
 - Simbologia / Dati cartografici: ISPRA – Servizio Geologico d'Italia,
@@ -68,8 +84,10 @@ Retini tessiturali della colonna stratigrafica (modello/retini.js, app/retini-sv
   (note legali ISPRA: https://www.isprambiente.gov.it/it/copyright).
   Pagina originale:
   https://www.isprambiente.gov.it/it/pubblicazioni/periodici-tecnici/i-quaderni-serie-iii-del-sgi/carta-geologica-ditalia-alla-scala-1-50-000-aggiornamento-ed-integrazioni-delle-linee-guida-della-carta-geologica-ditalia-alla-scala-1-50-000-versione-1-0-2022
-  Modifiche di SoilSite: geometria trascritta in JavaScript; colore
-  originale sostituito dal nero; riconoscimento automatico del retino dalla
+  Modifiche di SoilSite: geometria trascritta in JavaScript; colori della
+  libreria applicati secondo la genesi indicata dal geologo per lo strato,
+  nero se non indicata o non colorata nella libreria (dalla v1.0);
+  riconoscimento automatico del retino dalla
   natura dello strato (convenzione di visualizzazione, non classificazione
   geologica).
 

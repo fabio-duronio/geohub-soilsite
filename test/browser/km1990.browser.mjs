@@ -39,9 +39,9 @@ await page.evaluate(() => {
 });
 const AV_Z = "φ′: z < 2 m, correlazione da non usare a profondità molto basse (Kulhawy & Mayne 1990, p. 4-14)";
 const AV_CU = "c_u: strato senza limo, argilla o torba; l'eq. 4-59 è per terreni coesivi (Kulhawy & Mayne 1990, p. 4-53)";
-const intest = await page.$$eval("#letture thead th", (th) => th.map((x) => x.textContent));
+const intest = await page.$$eval("#letture thead tr:last-child th", (th) => th.map((x) => x.textContent));
 const iDr = intest.indexOf("Dr (%, bozza)");
-ok(iDr >= 0 && JSON.stringify(intest.slice(iDr, iDr + 5)) === JSON.stringify(["Dr (%, bozza)", "φ′ (°, bozza)", "c_u (kPa, bozza)", "E′ (MPa, bozza)", "Avviso"]),
+ok(iDr >= 0 && JSON.stringify(intest.slice(iDr, iDr + 6)) === JSON.stringify(["Dr (%, bozza)", "φ′ (°, bozza)", "c_u (kPa, bozza)", "E′ (MPa, bozza)", "M (MPa, bozza)", "Avviso"]),
   "colonne dopo Dr: " + intest);
 ok(intestazioniN60NonAmmesse(intest).length === 0, "intestazioni N60 non ammesse: " + intestazioniN60NonAmmesse(intest));
 const col = (cls) => page.$$eval(`#letture tbody td.${cls}`, (td) => td.map((x) => x.textContent));
@@ -70,7 +70,7 @@ const alt = await page.$$eval("#letture tbody tr", (tr) => tr.map((r) => Math.ro
 ok(alt.every((h) => h <= 60), "altezza delle righe: " + alt);
 // intestazioni delle colonne in bozza su due righe al massimo (nome; unità e «bozza»)
 const hth = await page.$$eval("#letture thead th.num", (th) => th.map((x) => [x.textContent, Math.round(x.getBoundingClientRect().height)]));
-const riga = await page.$eval("#letture thead th", (x) => parseFloat(getComputedStyle(x).lineHeight) || 18);
+const riga = await page.$eval("#letture thead tr:last-child th", (x) => parseFloat(getComputedStyle(x).lineHeight) || 18);
 ok(hth.every(([, h]) => h <= 2 * riga + 16), "intestazioni: " + JSON.stringify(hth));
 // apertura da tastiera: Tab sul riepilogo e Invio
 await page.focus("#letture tbody tr:first-child td.avviso-n160e summary");
@@ -93,7 +93,7 @@ ok((await col("e"))[0] === "7,7", "E′ con fini");
 
 // dichiarazione unica con la frase su φ′, c_u ed E′
 const d = await page.textContent("#bozze-dichiarazione");
-ok(d.includes("φ′, c_u ed E′ derivano da N60,E con le correlazioni di Kulhawy & Mayne (1990), EPRI EL-6800") && d.endsWith("in una relazione geotecnica."), "dichiarazione: " + d);
+ok(d.includes("φ′, c_u, E′ e M derivano da N60,E con le correlazioni di Kulhawy & Mayne (1990), EPRI EL-6800") && d.endsWith("in una relazione geotecnica."), "dichiarazione: " + d);
 
 // strato argilloso: avvisi di φ′ ed E′, nessuno su c_u
 await page.evaluate(() => { const p = window.__soilsite.prova; p.strati[0].natura = "argilla"; window.__soilsite.imposta(p); });

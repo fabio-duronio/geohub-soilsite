@@ -111,7 +111,7 @@ await page.fill("#letture tbody tr:nth-child(3) td:nth-child(1) input", "0,1");
 ok(await page.isVisible("#profilo-messaggio") && await page.isHidden("#profilo-contenitore"), "grafico sospeso con errori");
 await page.fill("#letture tbody tr:nth-child(3) td:nth-child(1) input", "0,6");
 ok(await page.isHidden("#profilo-messaggio") && await page.isVisible("#profilo-contenitore"), "grafico di nuovo visibile");
-ok(await page.evaluate(() => window.__soilsite.grafico.id) === id0 && await page.evaluate(() => Object.keys(Chart.instances).length) === 1, "grafico mai ricreato");
+ok(await page.evaluate(() => window.__soilsite.grafico.id) === id0 && await page.evaluate(() => Object.keys(Chart.instances).length) === 2, "grafico mai ricreato (più il profilo a scelta, v1.0)");
 // rivestimento: asse Np
 await page.check("#strumento input[type=checkbox]");
 // B01 (08/12/2026): alla prima attivazione Nr è vuoto e il grafico è sospeso finché non si compila

@@ -27,7 +27,7 @@ let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
 ok(await page.$("#tipo-prova") !== null, "selettore #tipo-prova");
 ok(await page.$eval("#tipo-prova", (s) => s.value) === "DP", "predefinito DP");
 ok(await page.isVisible("#s-strumento"), "sezione strumento DP visibile con DP");
-const dpVisibili = await page.$$eval("#letture thead th", (th) => th.length);
+const dpVisibili = await page.$$eval("#letture thead tr:last-child th", (th) => th.length);
 ok(dpVisibili > 0, "tabella letture DP presente");
 
 await page.selectOption("#tipo-prova", "CPTM");
@@ -45,11 +45,11 @@ await page.evaluate(() => {
   p.letture = [L(0.5, 1000, 20), L(1.0, 3000, 90), L(1.5, 2000, 40), L(2.5, 0, 5), L(3.0, 2000, null)];
   window.__soilsite.imposta(p);
 });
-const intest = await page.$$eval("#cptm-letture thead th", (th) => th.map((x) => x.textContent));
+const intest = await page.$$eval("#cptm-letture thead tr:last-child th", (th) => th.map((x) => x.textContent));
 ok(["z (m)", "q_c", "f_s", "Stato"].every((h) => intest.some((x) => x.startsWith(h))), "colonne di input: " + intest);
 ok(intest.some((x) => x.includes("R_f") && x.includes("rapporto di attrito meccanico")), "colonna R_f etichettata: " + intest);
 // dalla v0.5.2 (14/12/2026) compaiono σv0, σ′v0 e c_u (bozza), controllati in test/browser/cu-cptm.browser.mjs
-ok(!intest.some((x) => /N60|Nr|R_pd|φ′|Dr|E′|\bN\b/.test(x)), "nessuna colonna DP: " + intest);
+ok(!intest.some((x) => /N60|Nr|R_pd|E′|\bN\b/.test(x)), "nessuna colonna DP (Dr, φ′ e M della CPTM dalla v1.0): " + intest);
 const col = (cls) => page.$$eval(`#cptm-letture tbody td.${cls}`, (td) => td.map((x) => x.textContent));
 ok(JSON.stringify(await col("rf")) === JSON.stringify(["2,0", "3,0", "2,0", "—", "—"]), "R_f: " + await col("rf"));
 const tit = await page.$$eval("#cptm-letture tbody td.rf", (td) => td.map((x) => x.title));

@@ -84,3 +84,43 @@ export function eLetture(p) {
     return { valore: calcolaE(b.n60.valore, b.strato.caso_E), motivo: null, avviso: unisci([b.n0, sabbia ? AVVISO_E_SABBIA : null]) };
   }) };
 }
+
+// Modulo edometrico M per la DP (v1.0, scheda approvata il 15/12/2026, B1–B2): M = f·pa·N60,E (eq. 6-13, p. 6-8);
+// N60,E al posto di N è una convenzione di modello (come per φ′ e c_u). f dalla Fig. 6-9 (p. 6-9, Stroud, 9 argille britanniche):
+// il testo (pp. 6-8 e 6-9) non dà né formula né tabella di f. Valori letti dalla Fig. 6-9, precisione ±0,05 (±0,1 vicino a PI 15),
+// digitalizzazione rifatta a 600 dpi dopo l'audit del 15/12/2026 (centro del tratto); i punti a PI 30, 40, 45 e 55 sono interpolati
+// tra i tratti visibili perché i dati coprono la curva. Interpolazione lineare SOLO tra PI 15 e 65, nessuna estrapolazione,
+// nessuna curva analitica adattata ai punti. Non sono i coefficienti f1 di Stroud per c_u (altra grandezza).
+// Il valore di f mostrato accanto a PI è lo stesso usato nel calcolo (fDaPI). PI è un dato facoltativo dello strato.
+export const CURVA_F_PI = Object.freeze([[15, 6.75], [17.5, 5.96], [20, 5.5], [22.5, 5.2], [25, 4.97], [27.5, 4.81], [30, 4.68], [35, 4.53], [40, 4.46], [45, 4.39], [55, 4.31], [65, 4.22]]);
+export const PUNTI_F_INTERPOLATI = Object.freeze([30, 40, 45, 55]); // coperti dai dati nella figura
+export const PRECISIONE_F = "valori letti dalla Fig. 6-9, precisione ±0,05 (±0,1 vicino a PI 15)";
+export const PI_CAMPO = Object.freeze({ min: 15, max: 65 });
+/** f dalla Fig. 6-9 per PI in %; null fuori da 15–65. */
+export function fDaPI(pi) {
+  if (!(typeof pi === "number" && Number.isFinite(pi)) || pi < PI_CAMPO.min || pi > PI_CAMPO.max) return null;
+  for (let i = 1; i < CURVA_F_PI.length; i++) {
+    const [x0, y0] = CURVA_F_PI[i - 1], [x1, y1] = CURVA_F_PI[i];
+    if (pi <= x1) return y0 + (y1 - y0) * (pi - x0) / (x1 - x0);
+  }
+  return CURVA_F_PI.at(-1)[1];
+}
+/** M in MPa da f e N60,E, eq. 6-13. */
+export const calcolaMdp = (f, n60) => f * PA_KM * n60 / 1000;
+export const AVVISO_M_PI_MANCANTE = (id) => `M: PI non dichiarato per lo strato coesivo ${id}; M non calcolato (Kulhawy & Mayne 1990, eq. 6-13 e Fig. 6-9)`;
+export const motivoPiFuori = (pi) => `PI = ${String(pi).replace(".", ",")} % fuori da 15–65: f non definito dalla curva della Fig. 6-9 (nessuna estrapolazione)`;
+export const MOTIVO_M_SABBIE = "strato senza limo, argilla o torba: l'eq. 6-13 è per terreni coesivi; per le sabbie si usa E′";
+
+/** M per lettura: { righe: [{ valore (MPa), f, avviso, motivo }] }. */
+export function mLetture(p) {
+  return { righe: base(p).map((b) => {
+    if (b.n60.valore === null) return { ...senza(motivoN60(b.n60)), f: null };
+    if (!b.strato) return { ...senza(MOTIVO_NON_ASSEGNATA), f: null };
+    if (!b.comp.some((c) => COESIVE.includes(c))) return { ...senza(b.comp.length ? MOTIVO_M_SABBIE : "natura dello strato non riconosciuta"), f: null };
+    const pi = b.strato.PI;
+    if (pi === null || pi === undefined) return { valore: null, f: null, motivo: `PI non dichiarato per lo strato ${b.strato.id}`, avviso: AVVISO_M_PI_MANCANTE(b.strato.id) };
+    const f = fDaPI(pi);
+    if (f === null) return { ...senza(motivoPiFuori(pi)), f: null };
+    return { valore: calcolaMdp(f, b.n60.valore), f, motivo: null, avviso: b.n0 };
+  }) };
+}

@@ -39,7 +39,7 @@ await page.evaluate(() => {
 });
 const AV_DR = "Dr fuori da 0,35–0,85: estensione della correlazione (Skempton 1986, p. 446)";
 const AV_SV = "σ′v0 fuori da 49–245 kPa: estensione della correlazione (Skempton 1986, p. 446)";
-const intest = await page.$$eval("#letture thead th", (th) => th.map((x) => x.textContent));
+const intest = await page.$$eval("#letture thead tr:last-child th", (th) => th.map((x) => x.textContent));
 const iN1 = intest.indexOf("(N1)60,E (bozza)");
 ok(iN1 >= 0 && intest[iN1 + 1] === "Dr (%, bozza)" && intest.indexOf("Avviso") > iN1 + 1, "Dr dopo (N1)60,E, prima di Avviso: " + intest);
 ok(intestazioniN60NonAmmesse(intest).length === 0, "intestazioni N60 non ammesse: " + intestazioniN60NonAmmesse(intest));
@@ -67,7 +67,7 @@ ok(C[4] === "100,4" && A[4] === "Dr > 100 %: oltre il limite fisico, estrapolazi
 
 // dichiarazione unica con la frase su Dr, seguita dalla frase su φ′, c_u ed E′ (v0.4.2), poi l'ultima
 const d = await page.textContent("#bozze-dichiarazione");
-ok(d.includes("Dr deriva da (N1)60,E con la relazione di Skempton (1986), (N1)60/Dr² = 60, correlazione media per sabbie naturali normalmente consolidate; fuori da 0,35–0,85 di Dr e da 49–245 kPa di σ′v0 il valore è un'estensione. φ′, c_u ed E′ derivano da N60,E") && d.endsWith("Non usare questi valori come N60 o (N1)60 in una relazione geotecnica."), "dichiarazione: " + d);
+ok(d.includes("Dr deriva da (N1)60,E con la relazione di Skempton (1986), (N1)60/Dr² = 60, correlazione media per sabbie naturali normalmente consolidate; fuori da 0,35–0,85 di Dr e da 49–245 kPa di σ′v0 il valore è un'estensione. φ′, c_u, E′ e M derivano da N60,E") && d.endsWith("Non usare questi valori come N60 o (N1)60 in una relazione geotecnica."), "dichiarazione: " + d);
 
 // senza E_R: «—» con il motivo, mai 0
 await page.evaluate(() => { const p = window.__soilsite.prova; p.strumento.E_R_percento = null; window.__soilsite.imposta(p); });

@@ -125,3 +125,31 @@ header #stampa-messaggio,header #bozza{color:var(--ink)}header #bozza button{bor
 #cptm-letture td.cu{white-space:nowrap}#cptm-letture td.avviso-cu{font-size:12.5px;color:var(--mut);max-width:200px}#cptm-letture select{min-width:6.5em}
 #strati{overflow-x:auto}#strati input.nk,#strati input.nk-max{width:4em}#strati select.nk-origine{min-width:8.5em}#strati input.nk-motivazione{min-width:6.5em}#strati tbody td:nth-child(4) input{min-width:8.5em}#strati tbody td:nth-child(2) input,#strati tbody td:nth-child(3) input{min-width:3.4em}
 #strati button.copia-nk{white-space:nowrap}#cptm-cu-segnalazioni button.collegamento{margin-left:6px;padding:1px 8px;font-size:12.5px}
+
+/* v1.0: sezione dei parametri stimati (impostazioni a sinistra, sintesi al centro, profilo a scelta a destra) */
+.risultati{display:grid;grid-template-columns:190px minmax(0,1fr) 270px;gap:12px;align-items:start}
+@media (max-width:1100px){.risultati{grid-template-columns:1fr}}
+#impostazioni dl{margin:0;font-size:12px}#impostazioni dt{font-weight:600;margin-top:6px}#impostazioni dd{margin:0;color:var(--mut)}
+#sintesi{overflow-x:auto}table.sintesi th,table.sintesi td{font-size:11.5px;padding:3px 4px}table.sintesi td.testo{min-width:150px;font-size:11px}
+.profilo-scelta-box{position:relative;height:520px}
+tr.gruppi th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;border-bottom:2px solid var(--lin);text-align:center}
+.genesi-campione{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.pi-f{font-size:11.5px;color:var(--mut)}
+.stampa-tela-param1{width:300px;height:620px}.stampa-tela-param{width:240px;height:620px}
+/* N2 (secondo audit): sintesi in stampa a larghezza piena con colonne fisse; colonne di testo larghe come nella CPTM */
+@media print{
+  #stampa table.st-tab.sintesi{table-layout:fixed;width:100%}
+  #stampa table.st-tab.sintesi th,#stampa table.st-tab.sintesi td{font-size:7pt;padding:.6mm 1mm;overflow-wrap:anywhere;hyphens:auto}
+  #stampa table.st-tab.sintesi th:nth-child(1){width:4%}#stampa table.st-tab.sintesi th:nth-child(2){width:6%}#stampa table.st-tab.sintesi th:nth-child(3){width:8%}
+  #stampa table.st-tab.sintesi th:nth-child(4){width:6%}#stampa table.st-tab.sintesi th:nth-child(5){width:5%}
+  #stampa table.st-tab.sintesi th:nth-child(n+6):nth-child(-n+11){width:5.5%}
+  #stampa table.st-tab.sintesi th:nth-child(12){width:15%}#stampa table.st-tab.sintesi th:nth-child(13){width:23%}
+  #stampa table.st-tab.sintesi td:nth-child(n+5):nth-child(-n+11){overflow-wrap:normal;hyphens:none;white-space:nowrap;text-align:right}
+  /* N4 e R2: profili in righe di al massimo 4 pannelli, colonna ripetuta, tutto il blocco nella stessa pagina */
+  .st-param-pannelli{break-inside:avoid;page-break-inside:avoid}
+  .st-param-riga{display:flex;gap:1mm;justify-content:center;margin-bottom:2mm;break-inside:avoid}
+  img.profilo-param{height:100mm;width:auto}
+}
+#stampa-conferma-etichetta[hidden],#profilo-scelta[hidden]{display:none}
+@media print{#stampa table.st-tab.ingressi td,#stampa table.st-tab.ingressi th{font-size:7.5pt}}
+@media print{.st-piede{break-before:avoid;page-break-before:avoid}#stampa h3{break-after:avoid;page-break-after:avoid}}

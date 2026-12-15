@@ -52,43 +52,61 @@ export const CATALOGO = Object.freeze({
   // (N1)60,E come ingresso per convenzione di modello; fuori da 0,35–0,85 e da 50–250 kPa: avviso, valore calcolato.
   I_D: voce("I_D", "Densità relativa Dr da (N1)60,E (Skempton 1986)", "bozza", "calcolabile", {
     fonte: "Skempton 1986, Géotechnique 36(3), p. 444 e p. 446", unita: "%",
-    inclusione_documenti_ufficiali: "no", derivazioni_automatiche: "nessuna",
-    avvertenza_obbligatoria: "si", visibilita: "interfaccia_e_test_interni",
+    inclusione_documenti_ufficiali: "rapporto_facoltativo", derivazioni_automatiche: "nessuna",
+    avvertenza_obbligatoria: "si", visibilita: "interfaccia_test_e_rapporto_facoltativo",
   }),
   // φ′, c_u ed E′ (v0.4.2, specifica approvata il 10/12/2026, claude/soilsite-v042-km1990-specifica.md): da N60,E con
   // Kulhawy & Mayne 1990, EPRI EL-6800, pa = 101,3 kPa (p. 1-7); correlazioni SPT estese alla DP per analogia; avvisi non bloccanti.
   phi: voce("phi", "Angolo di attrito φ′ da N60,E (Kulhawy & Mayne 1990)", "bozza", "calcolabile", {
     fonte: "Kulhawy & Mayne 1990, EPRI EL-6800, eq. 4-11, p. 4-14", unita: "°",
-    inclusione_documenti_ufficiali: "no", derivazioni_automatiche: "nessuna",
-    avvertenza_obbligatoria: "si", visibilita: "interfaccia_e_test_interni",
+    inclusione_documenti_ufficiali: "rapporto_facoltativo", derivazioni_automatiche: "nessuna",
+    avvertenza_obbligatoria: "si", visibilita: "interfaccia_test_e_rapporto_facoltativo",
   }),
   S_u: voce("S_u", "Resistenza non drenata c_u da N60,E (Kulhawy & Mayne 1990)", "bozza", "calcolabile", {
     fonte: "Kulhawy & Mayne 1990, EPRI EL-6800, eq. 4-59, p. 4-53", unita: "kPa",
-    inclusione_documenti_ufficiali: "no", derivazioni_automatiche: "nessuna",
-    avvertenza_obbligatoria: "si", visibilita: "interfaccia_e_test_interni",
+    inclusione_documenti_ufficiali: "rapporto_facoltativo", derivazioni_automatiche: "nessuna",
+    avvertenza_obbligatoria: "si", visibilita: "interfaccia_test_e_rapporto_facoltativo",
   }),
   E_ds: voce("E_ds", "Modulo di Young drenato E′ da N60,E (Kulhawy & Mayne 1990)", "bozza", "calcolabile", {
     fonte: "Kulhawy & Mayne 1990, EPRI EL-6800, eq. 5-26a–c, pp. 5-17 e 5-18", unita: "MPa",
-    inclusione_documenti_ufficiali: "no", derivazioni_automatiche: "nessuna",
-    avvertenza_obbligatoria: "si", visibilita: "interfaccia_e_test_interni",
+    inclusione_documenti_ufficiali: "rapporto_facoltativo", derivazioni_automatiche: "nessuna",
+    avvertenza_obbligatoria: "si", visibilita: "interfaccia_test_e_rapporto_facoltativo",
   }),
-  // Modulo edometrico M (eq. 6-13, p. 6-8; f dalla Fig. 6-9 in funzione di PI): rinviato, PI non è nel modello dati.
-  moduli: voce("moduli", "Modulo edometrico M (Kulhawy & Mayne 1990, eq. 6-13; rinviato)", "in_verifica", "disabilitata"),
+  // Modulo edometrico M per la DP (v1.0, scheda approvata il 15/12/2026, B1–B2): f·pa·N60,E, f dalla Fig. 6-9 con PI dello strato (15–65).
+  moduli: voce("moduli", "Modulo edometrico M da N60,E e PI (Kulhawy & Mayne 1990)", "bozza", "calcolabile", {
+    fonte: "Kulhawy & Mayne 1990, EPRI EL-6800, eq. 6-13, p. 6-8; f dalla Fig. 6-9, p. 6-9", unita: "MPa",
+    nota_f: "valori letti dalla Fig. 6-9, precisione ±0,05 (±0,1 vicino a PI 15); punti a PI 30, 40, 45 e 55 interpolati perché i dati coprono la curva; campo 15–65, senza estrapolazione",
+    inclusione_documenti_ufficiali: "rapporto_facoltativo", derivazioni_automatiche: "nessuna",
+    avvertenza_obbligatoria: "si", visibilita: "interfaccia_test_e_rapporto_facoltativo",
+  }),
   // CPT a punta meccanica (v0.5.0, specifica approvata il 12/12/2026, claude/soilsite-v050-cpt-specifica.md): archivio di q_c e f_s e R_f;
   // nessuna correlazione. q_c e f_s sono dati forniti dall'operatore (nessuna correzione in app); R_f = f_s / q_c × 100 (ASTM D3441, §3.1.7, ed. 2005).
   qc: voce("qc", "Resistenza alla punta meccanica q_c (dato fornito)", "documentata", "calcolabile", { unita: "kPa", inclusione_documenti_ufficiali: "si" }),
   fs: voce("fs", "Attrito laterale meccanico f_s (dato fornito)", "documentata", "calcolabile", { unita: "kPa", inclusione_documenti_ufficiali: "si" }),
   Rf: voce("Rf", "R_f – rapporto di attrito meccanico, f_s / q_c × 100", "documentata", "calcolabile", {
     fonte: "ASTM D3441, §3.1.7 (ed. 2005)", unita: "%", inclusione_documenti_ufficiali: "si" }),
-  Dr_cpt: voce("Dr_cpt", "Densità relativa Dr da CPT meccanica", "in_verifica", "disabilitata"),
-  phi_cpt: voce("phi_cpt", "Angolo di attrito φ′ da CPT meccanica", "in_verifica", "disabilitata"),
+  // Dr, φ′ e M da CPTM (v1.0, scheda approvata il 15/12/2026, A1–A5): q_c meccanica → elettrica (Fig. B-5) solo per Dr, φ′ e M delle sabbie.
+  Dr_cpt: voce("Dr_cpt", "Densità relativa Dr da CPT meccanica convertita (Kulhawy & Mayne 1990)", "bozza", "calcolabile", {
+    fonte: "Kulhawy & Mayne 1990, EPRI EL-6800, eq. 2-21c, p. 2-33; conversione App. B, Fig. B-5, p. B-5", unita: "%",
+    inclusione_documenti_ufficiali: "rapporto_facoltativo", derivazioni_automatiche: "nessuna",
+    avvertenza_obbligatoria: "si", visibilita: "interfaccia_test_e_rapporto_facoltativo",
+  }),
+  phi_cpt: voce("phi_cpt", "Angolo di attrito φ′ da CPT meccanica convertita (Kulhawy & Mayne 1990)", "bozza", "calcolabile", {
+    fonte: "Kulhawy & Mayne 1990, EPRI EL-6800, Fig. 4-17, p. 4-19; conversione App. B, Fig. B-5, p. B-5", unita: "°",
+    inclusione_documenti_ufficiali: "rapporto_facoltativo", derivazioni_automatiche: "nessuna",
+    avvertenza_obbligatoria: "si", visibilita: "interfaccia_test_e_rapporto_facoltativo",
+  }),
   // c_u da CPTM (v0.5.2, specifica approvata il 14/12/2026, claude/soilsite-v052-cu-cptm-specifica.md): (q_c − σv0)/N_k con N_k dichiarato per strato.
   Su_cpt: voce("Su_cpt", "Resistenza non drenata c_u da CPT meccanica, (q_c − σv0)/N_k (Kulhawy & Mayne 1990)", "bozza", "calcolabile", {
     fonte: "Kulhawy & Mayne 1990, EPRI EL-6800, eq. 4-61, p. 4-55; N_k: pp. 4-55 e 4-56; cono meccanico: App. B, p. B-4", unita: "kPa",
-    inclusione_documenti_ufficiali: "no", derivazioni_automatiche: "nessuna",
-    avvertenza_obbligatoria: "si", visibilita: "interfaccia_e_test_interni",
+    inclusione_documenti_ufficiali: "rapporto_facoltativo", derivazioni_automatiche: "nessuna",
+    avvertenza_obbligatoria: "si", visibilita: "interfaccia_test_e_rapporto_facoltativo",
   }),
   E_cpt: voce("E_cpt", "Modulo di Young E′ da CPT meccanica", "in_verifica", "disabilitata"),
-  M_cpt: voce("M_cpt", "Modulo edometrico M da CPT meccanica (K&M eq. 6-14 e 5-29; fuori dalla v0.5.0)", "in_verifica", "disabilitata"),
+  M_cpt: voce("M_cpt", "Modulo edometrico M da CPT meccanica (Kulhawy & Mayne 1990)", "bozza", "calcolabile", {
+    fonte: "Kulhawy & Mayne 1990, EPRI EL-6800: sabbie eq. 5-29, p. 5-20, α dalla Fig. 5-16, p. 5-21, su q_c convertita; coesivi eq. 6-14, p. 6-9, su q_c meccanica",
+    unita: "MPa", inclusione_documenti_ufficiali: "rapporto_facoltativo", derivazioni_automatiche: "nessuna",
+    avvertenza_obbligatoria: "si", visibilita: "interfaccia_test_e_rapporto_facoltativo",
+  }),
 });
 export const calcolabile = (id) => CATALOGO[id]?.stato_uso === "calcolabile";

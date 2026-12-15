@@ -38,11 +38,11 @@ await page.evaluate(() => {
     L(12.3, null, "mancante"), L(12.5, 10), L(17.3, null, "mancante"), L(17.5, 10)];
   window.__soilsite.imposta(p);
 });
-const intest = await page.$$eval("#letture thead th", (th) => th.map((x) => x.textContent));
+const intest = await page.$$eval("#letture thead tr:last-child th", (th) => th.map((x) => x.textContent));
 // vista principale (v0.4, specifica approvata il 10/12/2026): σ′v0, (N1)60,E (bozza), Avviso; C_N, N_SPT,eq, N60,E nel dettaglio
 // dal 10/12/2026 tra (N1)60,E e Avviso c'è la colonna di Dr (claude/soilsite-dr-specifica.md);
 // dalla v0.4.2 anche φ′, c_u ed E′ (claude/soilsite-v042-km1990-specifica.md)
-ok(intest.includes("(N1)60,E (bozza)") && intest.indexOf("Avviso") === intest.indexOf("(N1)60,E (bozza)") + 5
+ok(intest.includes("(N1)60,E (bozza)") && intest.indexOf("Avviso") === intest.indexOf("(N1)60,E (bozza)") + 6
   && intest[intest.indexOf("(N1)60,E (bozza)") + 1] === "Dr (%, bozza)", "(N1)60,E, Dr, φ′, c_u, E′, Avviso: " + intest);
 ok(intest.indexOf("σ′v0 (kPa)") >= 0 && intest.indexOf("σ′v0 (kPa)") < intest.indexOf("(N1)60,E (bozza)"), "σ′v0 prima di (N1)60,E: " + intest);
 for (const h of ["C_N (bozza)", "N60,E (bozza)", "N_SPT,eq (energia teorica, bozza)"]) ok(!intest.includes(h), `colonna «${h}» tolta: ` + intest);

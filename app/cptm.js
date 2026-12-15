@@ -7,6 +7,8 @@ import { creaGraficoCptm, aggiornaGraficoCptm, disegnaLegendaRetini } from "./gr
 // c_u (bozza) e tensioni per la CPTM (v0.5.2, specifica approvata il 14/12/2026, claude/soilsite-v052-cu-cptm-specifica.md)
 import { cuCptmLetture, statisticheCuCptm, avvisiCuCptm, pannelloCuCptm, DICHIARAZIONE_CU_CPTM, NOTA_PERCORSI_CU } from "../moduli/cu-cptm.js";
 import { avvisiRiga } from "./avvisi.js";
+// Dr, φ′ e M da CPTM (v1.0, scheda approvata il 15/12/2026, A1–A5)
+import { cptmSabbieLetture, DICHIARAZIONE_CPTM_SABBIE } from "../moduli/cptm-sabbie.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (t, a = {}, ...f) => { const e = document.createElement(t); for (const [k, v] of Object.entries(a)) k === "class" ? (e.className = v) : e.setAttribute(k, v); e.append(...f); return e; };
@@ -35,8 +37,11 @@ export function disegnaStrumentoCptm(p, cb) {
 
 export function disegnaLettureCptm(p, cb) {
   const u = ETICHETTA_UNITA[p.strumento.unita] ?? "unità da scegliere";
-  const t = el("table", {}, el("thead", {}, el("tr", {}, ...[`z (m)`, `q_c (${u})`, `f_s (${u})`, "Stato", "R_f (%) – rapporto di attrito meccanico", "Strato",
-    "σv0 (kPa)", "σ′v0 (kPa)", "c_u (kPa, bozza)", "Avviso c_u", ""].map((h) => el("th", {}, h)))));
+  // intestazioni di gruppo per categoria (v1.0): Dati · Tensioni · Resistenza · Deformabilità · Avvisi
+  const g = (t, n) => el("th", { colspan: String(n) }, t);
+  const t = el("table", {}, el("thead", {}, el("tr", { class: "gruppi" }, g("Dati", 6), g("Tensioni", 2), g("Resistenza", 3), g("Deformabilità", 1), g("Avvisi", 2), g("", 1)),
+    el("tr", {}, ...[`z (m)`, `q_c (${u})`, `f_s (${u})`, "Stato", "R_f (%) – rapporto di attrito meccanico", "Strato",
+    "σv0 (kPa)", "σ′v0 (kPa)", "c_u (kPa, bozza)", "Dr (%, bozza)", "φ′ (°, bozza)", "M (MPa, bozza)", "Avviso c_u", "Avviso Dr, φ′, M", ""].map((h) => el("th", {}, h)))));
   const tb = el("tbody");
   p.letture.forEach((r, i) => {
     const inp = (k) => { const x = el("input", { type: "text", inputmode: "decimal", class: "num", value: mostra(r[k]) }); x.disabled = k !== "z_m" && r.stato !== "valida";
@@ -46,7 +51,9 @@ export function disegnaLettureCptm(p, cb) {
     const del = el("button", { type: "button", class: "x", title: "Elimina lettura" }, "×");
     del.addEventListener("click", () => { p.letture.splice(i, 1); cb.ridisegnaLetture(); cb.controlla(); });
     tb.append(el("tr", {}, inp("z_m"), inp("qc"), inp("fs"), el("td", {}, st), el("td", { class: "rf" }, "—"), el("td", { class: "strato" }, "—"),
-      el("td", { class: "sv0 num" }, "—"), el("td", { class: "sv0e num" }, "—"), el("td", { class: "cu num" }, "—"), el("td", { class: "avviso-cu" }), el("td", {}, del)));
+      el("td", { class: "sv0 num" }, "—"), el("td", { class: "sv0e num" }, "—"), el("td", { class: "cu num" }, "—"),
+      el("td", { class: "dr num" }, "—"), el("td", { class: "phi num" }, "—"), el("td", { class: "m num" }, "—"),
+      el("td", { class: "avviso-cu" }), el("td", { class: "avviso-sabbie" }), el("td", {}, del)));
   });
   t.append(tb); $("cptm-letture").replaceChildren(t);
 }
@@ -69,6 +76,22 @@ export function aggiornaCptm(p, errori, cb) {
     const muto = c && c.cu === null && c.nk_da_segnalare === false;
     riempiAvvisoCu(tr.querySelector("td.avviso-cu"), !c || muto ? "" : c.cu === null ? (p.letture[i]?.stato === "valida" ? c.motivo : "") : (c.avviso ?? ""));
   });
+  const SB = errori.length ? null : cptmSabbieLetture(p);
+  document.querySelectorAll("#cptm-letture tbody tr").forEach((tr, i) => {
+    const x = SB?.righe[i];
+    for (const [cls, k, mk, tit] of [["dr", "dr", "motivoDr", "Dr da q_c,E (Kulhawy & Mayne 1990, eq. 2-21c, p. 2-33; conversione Fig. B-5)"],
+      ["phi", "phi", "motivoPhi", "φ′ da q_c,E (Kulhawy & Mayne 1990, Fig. 4-17, p. 4-19; conversione Fig. B-5)"], ["m", "M", "motivoM", ""]]) {
+      const c = tr.querySelector(`td.${cls}`), v = x?.[k] ?? null;
+      c.textContent = v === null ? "—" : f1(k === "dr" ? 100 * v : v);
+      c.classList.toggle("non-calcolata", v === null);
+      const passaggio = x?.qcE == null ? "" : ` · q_c,E = ${f1(x.qcE)} kPa (Fig. B-5)`;
+      c.title = !x ? "dati con errori" : v === null ? (x[mk] ?? "") : k === "M"
+        ? (x.via_M === "coesivi" ? `M = α·q_c meccanica, α = ${f2(x.alfa)} (eq. 6-14, p. 6-9)` : `M = α·q_c,E, α = ${f2(x.alfa)} dalla Fig. 5-16 (eq. 5-29, p. 5-20)${passaggio}`)
+        : tit + passaggio;
+    }
+    riempiAvvisoCu(tr.querySelector("td.avviso-sabbie"), x?.avviso ?? "");
+  });
+  $("cptm-sabbie-dichiarazione").textContent = DICHIARAZIONE_CPTM_SABBIE;
   document.querySelectorAll("#cptm-letture tbody tr").forEach((tr, i) => {
     const r = R?.[i], rf = tr.querySelector("td.rf"), ts = tr.querySelector("td.strato");
     rf.textContent = r?.rf == null ? "—" : f1(r.rf); rf.title = r ? (r.motivo ?? "R_f = f_s / q_c × 100") : "dati con errori";

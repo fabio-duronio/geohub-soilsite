@@ -52,7 +52,7 @@ const URL_CARG = "https://www.isprambiente.gov.it/it/pubblicazioni/periodici-tec
 assert.equal(DICHIARAZIONE_RETINI, "Retini tessiturali – Simbologia / Dati cartografici: ISPRA – Servizio Geologico d'Italia, Progetto CARG " +
   `(Libreria dei simboli, Quaderno 15, Strato 18), licenza CC BY 4.0, ${URL_CARG}. ` +
   "Retino scelto per lo strato o riconosciuto in automatico dalla natura: convenzione di visualizzazione, non classificazione geologica. " +
-  "Retini in nero per scelta di SoilSite; la colorazione CARG dipende dalla genesi, non registrata nell'app.");
+  "Colori CARG secondo la genesi indicata dal geologo per lo strato (v1.0); nero se la genesi non è indicata o se la libreria non colora quella combinazione.");
 // senza strati né falda
 const v = datiColonna(nuovaProva());
 assert.deepEqual([v.fasce, v.legenda, v.avvisi, v.falda], [[], [], [], null]);

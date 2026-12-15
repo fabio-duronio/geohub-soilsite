@@ -63,7 +63,7 @@ assert.ok(calcolabile("beta"));
 assert.equal(CATALOGO.beta.inclusione_documenti_ufficiali, "no");
 assert.equal(CATALOGO.beta.derivazioni_automatiche, "nessuna");
 assert.equal(CATALOGO.beta.visibilita, "interfaccia_e_test_interni");
-for (const id of ["N60", "N1_60", "moduli"]) assert.ok(!calcolabile(id), id);
+for (const id of ["N60", "N1_60"]) assert.ok(!calcolabile(id), id); // M (moduli) calcolabile in bozza dalla v1.0
 // β è un valore per prova, non una colonna delle letture
 const p = nuovaProva(); Object.assign(p.strumento, strumento());
 assert.ok(!colonneVisibili(p).some((c) => c.id === "beta"));

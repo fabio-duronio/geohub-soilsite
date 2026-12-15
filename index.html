@@ -10,12 +10,14 @@
 <body>
 <header>
   <h1>GeoHub-SoilSite</h1>
-  <p class="sotto">Prove penetrometriche (DP e CPT a punta meccanica) · inserimento dati · versione 0.5.2</p>
+  <p class="sotto">Prove penetrometriche (DP e CPT a punta meccanica) · inserimento dati · versione 1.0.0</p>
   <div class="azioni">
     <button id="apri" type="button">Apri file…</button>
     <button id="salva" type="button">Salva file</button>
     <input id="file" type="file" accept=".json,application/json" hidden>
     <label class="allegato">N. allegato <input id="stampa-allegato" type="text" size="4" placeholder="facoltativo"></label>
+    <label class="chk" title="Aggiunge sintesi per strato, profili, quadro delle correlazioni e dichiarazione (valori in bozza)"><input id="stampa-parametri" type="checkbox"> Includi i parametri stimati (bozza)</label>
+    <label class="chk" id="stampa-conferma-etichetta" hidden><input id="stampa-conferma" type="checkbox"> Ho verificato dati, applicabilità e risultati</label>
     <button id="stampa-avvia" type="button">Stampa A4…</button>
   </div>
   <p id="stampa-messaggio" class="avviso" hidden></p>
@@ -37,6 +39,7 @@
     <p class="guida">q_c e f_s sono quelle fornite dall'operatore, nell'unità dichiarata, senza correzioni dell'app. R_f = f_s / q_c × 100, calcolata solo con q_c &gt; 0 e f_s inserita; non si salva. Ogni riga ha una sola quota z: q_c e f_s della stessa riga hanno la stessa quota (convenzione di modello).</p>
     <p id="cptm-tensioni-dichiarazione" class="guida"></p>
     <div id="cptm-cu-dichiarazione" class="riquadro dichiarazioni" role="note"></div>
+    <div id="cptm-sabbie-dichiarazione" class="riquadro dichiarazioni" role="note"></div>
     <div class="azioni"><button id="cptm-agg-lettura" type="button">Aggiungi lettura</button>
       <button id="cptm-apri-import" type="button">Importa da Excel/CSV…</button></div></section>
   <section id="s-strati"><h2>4. Strati e falda</h2><div id="strati"></div>
@@ -73,6 +76,16 @@
     <div id="cptm-profilo"></div>
     <ul id="cptm-colonna-legenda" aria-label="Legenda dei retini della colonna stratigrafica"></ul>
     <h3 id="cptm-titolo-avvisi" class="avv">Avvisi (non bloccanti)</h3><ul id="cptm-avvisi"></ul></section>
+  <section id="s-risultati"><h2>Parametri stimati per strato (bozza)</h2>
+    <div class="risultati">
+      <aside id="impostazioni" class="riquadro" aria-label="Impostazioni e metodi"></aside>
+      <div id="sintesi"></div>
+      <aside id="profilo-scelta" class="riquadro" hidden><h3>Profilo a scelta</h3>
+        <label>Grandezza <select id="profilo-scelta-sel"></select></label>
+        <div class="profilo-scelta-box"><canvas id="profilo-scelta-tela" aria-label="Profilo della grandezza scelta con la profondità"></canvas></div>
+        <p id="profilo-scelta-vuoto" class="guida" hidden>Nessun valore calcolato per questa grandezza.</p>
+        <button id="profilo-png" type="button">Scarica PNG</button></aside>
+    </div></section>
     <div id="s-import"><div id="import" class="riquadro" hidden>
       <p class="guida" id="import-guida"></p>
       <textarea id="import-testo" rows="8" spellcheck="false" placeholder="Incolla qui le righe copiate da Excel"></textarea>

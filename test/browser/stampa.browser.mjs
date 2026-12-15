@@ -84,7 +84,7 @@ ok(img.src === "data:image/png;base64," && img.w > 600 && img.h > img.w, "profil
 ok((await page.$$("#stampa .legenda:not(.legenda-retini) li")).length === 9, "legenda completa sotto il profilo");
 const duplicati = await page.evaluate(() => { const c = {}; document.querySelectorAll("[id]").forEach((e) => { c[e.id] = (c[e.id] ?? 0) + 1; }); return Object.entries(c).filter(([, k]) => k > 1).map(([id, k]) => `${id} ×${k}`); });
 ok(duplicati.length === 0, "nessun id duplicato nella pagina: " + duplicati.join(", "));
-ok(await page.evaluate(() => Object.keys(Chart.instances).length) === 1, "grafico temporaneo distrutto dopo l'immagine");
+ok(await page.evaluate(() => Object.keys(Chart.instances).length) === 2, "grafico temporaneo distrutto dopo l'immagine (restano profilo e profilo a scelta)");
 // tabella delle letture senza colonne derivate
 const intest = await page.$$eval("#stampa .letture thead th", (th) => th.map((x) => x.textContent));
 ok(JSON.stringify(intest) === JSON.stringify(["z (m)", "N (colpi)", "Stato", "Strato", "Tratto (m)", "σv0 (kPa)", "u0 (kPa)", "σ′v0 (kPa)"]), "colonne delle letture: " + intest);

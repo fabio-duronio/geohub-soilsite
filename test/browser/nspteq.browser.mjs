@@ -35,7 +35,7 @@ await page.evaluate(() => {
   p.letture = [L(0.2, null, "preforo"), L(0.4, 10), L(0.6, 25), L(0.8, null, "rifiuto"), L(1.0, null, "mancante")];
   window.__soilsite.imposta(p);
 });
-const intest = await page.$$eval("#letture thead th", (th) => th.map((x) => x.textContent));
+const intest = await page.$$eval("#letture thead tr:last-child th", (th) => th.map((x) => x.textContent));
 // v0.4 (10/12/2026): N_SPT,eq non è più una colonna della vista principale; compare nel dettaglio di (N1)60,E
 ok(!intest.some((h) => h.startsWith("N_SPT,eq")) && intest.includes("(N1)60,E (bozza)"), "intestazione: " + intest);
 ok(intestazioniN60NonAmmesse(intest).length === 0 && !intest.some((h) => /β/.test(h)), "nessuna colonna N60/(N1)60 non ammessa né β: " + intest);
@@ -51,7 +51,7 @@ const T = await titoli();
 ok(T[0].includes("preforo") && T[3].includes("rifiuto") && T[4].includes("mancante"), "motivi: " + JSON.stringify(T));
 // dichiarazione unica sotto le letture
 const d = await page.textContent("#bozze-dichiarazione");
-ok(d.includes("EN ISO 22476-2, Allegato E, eq. E.3, con la convenzione C1 sulle masse") && d.includes("(N1)60,E, Dr, φ′, c_u ed E′ derivano da una prova DP convertita in SPT e non sono valori misurati"), "dichiarazione unica: " + d);
+ok(d.includes("EN ISO 22476-2, Allegato E, eq. E.3, con la convenzione C1 sulle masse") && d.includes("(N1)60,E, Dr, φ′, c_u, E′ e M derivano da una prova DP convertita in SPT e non sono valori misurati"), "dichiarazione unica: " + d);
 ok(!(await page.$("#nspteq-dichiarazione")), "nessuna dicitura separata di N_SPT,eq");
 // la dicitura di β resta quella approvata
 ok((await page.textContent("#beta")).includes("non deve essere utilizzato come N_SPT,eq"), "dicitura di β invariata");

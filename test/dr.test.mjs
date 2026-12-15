@@ -88,9 +88,9 @@ const v = CATALOGO.I_D;
 ok(v.stato_fonte === "bozza" && calcolabile("I_D") && v.unita === "%", "I_D in bozza, calcolabile, in %");
 ok(v.parametro === "Densità relativa Dr da (N1)60,E (Skempton 1986)", v.parametro);
 ok(v.fonte === "Skempton 1986, Géotechnique 36(3), p. 444 e p. 446", v.fonte);
-ok(v.inclusione_documenti_ufficiali === "no" && v.derivazioni_automatiche === "nessuna" && v.avvertenza_obbligatoria === "si"
-  && v.visibilita === "interfaccia_e_test_interni", "proprietà della bozza");
-for (const id of ["N60", "N1_60", "moduli"]) ok(!calcolabile(id), `${id} disabilitata`);
+ok(v.inclusione_documenti_ufficiali === "rapporto_facoltativo" && v.derivazioni_automatiche === "nessuna" && v.avvertenza_obbligatoria === "si"
+  && v.visibilita === "interfaccia_test_e_rapporto_facoltativo", "proprietà della bozza");
+for (const id of ["N60", "N1_60"]) ok(!calcolabile(id), `${id} disabilitata`); // M calcolabile in bozza dalla v1.0
 p = base();
 const pr = colonnePrincipali(p).map((c) => c.id);
 ok(pr.indexOf("I_D") === pr.indexOf("N1_60_E") + 1, "Dr dopo (N1)60,E: " + pr);
