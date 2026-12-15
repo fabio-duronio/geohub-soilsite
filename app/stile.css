@@ -135,7 +135,21 @@ header #stampa-messaggio,header #bozza{color:var(--ink)}header #bozza button{bor
 tr.gruppi th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;border-bottom:2px solid var(--lin);text-align:center}
 .genesi-campione{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:4px;vertical-align:middle}
 .pi-f{font-size:11.5px;color:var(--mut)}
-@media print{#stampa table.st-tab.sintesi td{font-size:7.5pt}.st-param-pannelli{display:flex;flex-wrap:wrap;gap:2mm;justify-content:center}img.profilo-param{width:42mm;height:auto}}
+.stampa-tela-param1{width:300px;height:620px}.stampa-tela-param{width:240px;height:620px}
+/* N2 (secondo audit): sintesi in stampa a larghezza piena con colonne fisse; colonne di testo larghe come nella CPTM */
+@media print{
+  #stampa table.st-tab.sintesi{table-layout:fixed;width:100%}
+  #stampa table.st-tab.sintesi th,#stampa table.st-tab.sintesi td{font-size:7pt;padding:.6mm 1mm;overflow-wrap:anywhere;hyphens:auto}
+  #stampa table.st-tab.sintesi th:nth-child(1){width:4%}#stampa table.st-tab.sintesi th:nth-child(2){width:6%}#stampa table.st-tab.sintesi th:nth-child(3){width:8%}
+  #stampa table.st-tab.sintesi th:nth-child(4){width:6%}#stampa table.st-tab.sintesi th:nth-child(5){width:5%}
+  #stampa table.st-tab.sintesi th:nth-child(n+6):nth-child(-n+11){width:5.5%}
+  #stampa table.st-tab.sintesi th:nth-child(12){width:15%}#stampa table.st-tab.sintesi th:nth-child(13){width:23%}
+  #stampa table.st-tab.sintesi td:nth-child(n+5):nth-child(-n+11){overflow-wrap:normal;hyphens:none;white-space:nowrap;text-align:right}
+  /* N4 e R2: profili in righe di al massimo 4 pannelli, colonna ripetuta, tutto il blocco nella stessa pagina */
+  .st-param-pannelli{break-inside:avoid;page-break-inside:avoid}
+  .st-param-riga{display:flex;gap:1mm;justify-content:center;margin-bottom:2mm;break-inside:avoid}
+  img.profilo-param{height:100mm;width:auto}
+}
 #stampa-conferma-etichetta[hidden],#profilo-scelta[hidden]{display:none}
 @media print{#stampa table.st-tab.ingressi td,#stampa table.st-tab.ingressi th{font-size:7.5pt}}
 @media print{.st-piede{break-before:avoid;page-break-before:avoid}#stampa h3{break-after:avoid;page-break-after:avoid}}

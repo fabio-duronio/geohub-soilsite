@@ -2,7 +2,7 @@
 // Casi interni dichiarati tali.
 import assert from "node:assert/strict";
 import { nuovaProvaCptm } from "../modello/cptm.js";
-import { sintesiParametri, righeSintesi, INTESTAZIONE_SINTESI, QUADRO_CPTM, QUADRO_DP, CONFERMA_STAMPA, ingressiDichiarati } from "../modello/sintesi.js";
+import { sintesiParametri, righeSintesi, INTESTAZIONE_SINTESI, QUADRO_CPTM, QUADRO_DP, CONFERMA_STAMPA, ingressiDichiarati, raggruppaAvvisi } from "../modello/sintesi.js";
 import { cptmSabbieLetture, qcElettrica, calcolaDrCptm } from "../moduli/cptm-sabbie.js";
 import { datiStampa } from "../modello/stampa.js";
 
@@ -53,7 +53,25 @@ ok(T.some((r) => r[3] === "φ′ (°)" && /limo, argilla o torba.*\(2\)/.test(r[
 // voce 2: ingressi dichiarati per strato in stampa
 const ing = sp.ingressi;
 ok(ing.intestazione.includes("Q_C") && ing.intestazione.includes("Curva α sabbie") && ing.intestazione.includes("Motivazione di α"), "ingressi CPTM: intestazione");
-ok(ing.righe[0][3] === "media (1)" && ing.righe[0][4] === "1" && ing.righe[0][5] === "NC (OCR = 1)", "ingressi CPTM: Q_C, OCR, curva: " + JSON.stringify(ing.righe[0]));
+ok(ing.righe[0][3] === "media (1,00)" && ing.righe[0][4] === "1" && ing.righe[0][5] === "NC (OCR = 1)", "ingressi CPTM: Q_C, OCR, curva: " + JSON.stringify(ing.righe[0]));
 // profili interrotti dove manca il valore (migliorie)
 ok(S.profili.find((x) => x.id === "cu").punti.every((q) => q === null || q.y >= 3), "profilo di c_u solo nello strato con valori");
+// N3 (secondo audit): curva NC/OC solo negli strati sabbiosi; Q_C con due decimali
+ok(ing.righe[1][5] === "— (via coesivi)", "ingressi: strato coesivo senza curva NC/OC: " + ing.righe[1][5]);
+const p3 = JSON.parse(JSON.stringify(p)); p3.strati[0].compressibilita = "alta"; p3.strati[1].compressibilita = "bassa";
+const r3 = ingressiDichiarati(p3).righe; ok(r3[0][3] === "alta (0,91)" && r3[1][3] === "bassa (1,09)", "Q_C 0,91 e 1,09");
+// N1 (secondo audit): avvisi numerici raggruppati per tipo con campo dei valori; il totale non cambia
+const el = ["φ′: (q_c/pa)/(σ′v0/pa)^0,5 = 12 fuori da 20–600, campo dei dati della Fig. 4-17", "φ′: (q_c/pa)/(σ′v0/pa)^0,5 = 10,56 fuori da 20–600, campo dei dati della Fig. 4-17",
+  "φ′: (q_c/pa)/(σ′v0/pa)^0,5 = 11,79 fuori da 20–600, campo dei dati della Fig. 4-17", "M: 1 < OCR ≤ 1,5, curva OC: α_OC/α_NC ≈ 3,17 a questo Dr", "M: 1 < OCR ≤ 1,5, curva OC: α_OC/α_NC ≈ 3,22 a questo Dr",
+  "φ′: z < 2 m, correlazione da non usare", "φ′: z < 2 m, correlazione da non usare", "N = 0: avanzamento senza colpi"];
+const g = raggruppaAvvisi(el);
+ok(g.reduce((t, x) => t + x.conteggio, 0) === el.length, "raggruppamento: totale degli avvisi invariato");
+ok(g.length === 4 && g[0].avviso === "φ′: (q_c/pa)/(σ′v0/pa)^0,5 fuori da 20–600, campo dei dati della Fig. 4-17, valori 10,56–12" && g[0].conteggio === 3, "avviso numerico raggruppato: " + JSON.stringify(g[0]));
+ok(g[1].avviso.endsWith("valori 3,17–3,22") && g[1].conteggio === 2 && g.some((x) => x.avviso === "N = 0: avanzamento senza colpi"), "rapporto α e avvisi non numerici invariati: " + JSON.stringify(g));
+// sui dati della prova: totale degli avvisi della sintesi = frammenti di avviso delle letture con valore, per strato e parametro
+const RS = cptmSabbieLetture(p).righe, chiave = { dr: ["dr", "avvisoDr"], phi: ["phi", "avvisoPhi"], m: ["M", "avvisoM"] };
+for (const st of S.strati) for (const [id, [kv, ka]] of Object.entries(chiave)) {
+  const attesi = RS.filter((r) => r.strato === st.id && r[kv] !== null).flatMap((r) => String(r[ka] ?? "").split(" · ").filter(Boolean)).length;
+  ok(st.voci[id].avvisi.reduce((t, x) => t + x.conteggio, 0) === attesi, `strato ${st.id}, ${id}: totale avvisi invariato (${attesi})`);
+}
 console.log(`ok sintesi (${n} controlli)`);

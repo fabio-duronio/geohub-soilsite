@@ -12,7 +12,7 @@ import { drLetture, calcolaDr } from "../moduli/dr.js";
 import { calcolaCN } from "../moduli/cn.js";
 import { phiLetture, cuLetture, eLetture, mLetture, calcolaPhi, calcolaCu, calcolaE, calcolaMdp, fDaPI } from "../moduli/km1990.js";
 import { cuCptmLetture, calcolaCuCptm } from "../moduli/cu-cptm.js";
-import { cptmSabbieLetture, qcElettrica, calcolaDrCptm, calcolaPhiCptm, alfaSabbie, calcolaM, Q_C } from "../moduli/cptm-sabbie.js";
+import { cptmSabbieLetture, qcElettrica, calcolaDrCptm, calcolaPhiCptm, alfaSabbie, calcolaM, Q_C, coesivo } from "../moduli/cptm-sabbie.js";
 
 export const TITOLO_SINTESI = "Parametri stimati da correlazione (bozza)";
 export const CONFERMA_STAMPA = "Ho verificato dati, applicabilità e risultati";
@@ -59,6 +59,26 @@ export function righeSintesi(S) {
   return S.strati.flatMap((s) => S.parametri.map((q, k) => [k ? "" : s.id, k ? "" : `${fmt(s.z_da_m)}–${fmt(s.z_a_m)}`, k ? "" : (s.natura || "—"), q.etichetta, ...celleSintesi(s.voci[q.id])]));
 }
 
+
+// N1 (secondo audit): gli avvisi che contengono il valore della lettura si raggruppano per tipo, con conteggio e campo dei valori;
+// il valore puntuale resta nella tabella delle letture. Il numero totale di avvisi non cambia.
+const NUMERICI = /(q_c,M\/pa = |\^0,5 = |M: α = |α_OC\/α_NC ≈ |N_k = )(−?\d+(?:,\d+)?) ?/;
+const numero = (t) => Number(t.replace("−", "-").replace(",", "."));
+const testoNum = (x) => String(Math.round(x * 100) / 100).replace(".", ",").replace("-", "−");
+export function raggruppaAvvisi(elenco) {
+  const tipi = new Map();
+  for (const a of elenco) {
+    const m = a.match(NUMERICI);
+    const chiave = m ? a.replace(NUMERICI, (t, pre) => pre.replace(/ (=|≈) $/, " ")) : a;
+    const t = tipi.get(chiave) ?? { conteggio: 0, valori: [] };
+    t.conteggio++; if (m) t.valori.push(numero(m[2])); tipi.set(chiave, t);
+  }
+  return [...tipi].map(([chiave, t]) => {
+    if (!t.valori.length) return { avviso: chiave, conteggio: t.conteggio };
+    const lo = Math.min(...t.valori), hi = Math.max(...t.valori);
+    return { avviso: `${chiave}, ${lo === hi ? "valore " + testoNum(lo) : `valori ${testoNum(lo)}–${testoNum(hi)}`}`, conteggio: t.conteggio };
+  });
+}
 
 const media = (v) => v.reduce((t, x) => t + x, 0) / v.length;
 
@@ -121,11 +141,10 @@ export function sintesiParametri(p) {
       for (const r of qui) if (r.valori[id] === null || r.valori[id] === undefined) { const k = r.motivi[id] ?? "valore non calcolato"; motivi.set(k, (motivi.get(k) ?? 0) + 1); }
       const ag = con.length ? daIngressiMedi(p, id, s, con) : null;
       // avvisi delle letture con valore (audit del 15/12/2026, voce 1): testo e conteggio, a schermo e in stampa
-      const avvisi = new Map();
-      for (const r of con) for (const a of String(r.avvisi?.[id] ?? "").split(" · ").filter(Boolean)) avvisi.set(a, (avvisi.get(a) ?? 0) + 1);
+      const avvisi = raggruppaAvvisi(con.flatMap((r) => String(r.avvisi?.[id] ?? "").split(" · ").filter(Boolean)));
       return [id, { n_letture: qui.length, n_validi: d.n, media: d.media, s: d.s, min: d.min, max: d.max,
         aggrega: ag, differenza: ag === null || d.media === null ? null : ag - d.media,
-        motivi: [...motivi].map(([motivo, conteggio]) => ({ motivo, conteggio })), avvisi: [...avvisi].map(([avviso, conteggio]) => ({ avviso, conteggio })) }];
+        motivi: [...motivi].map(([motivo, conteggio]) => ({ motivo, conteggio })), avvisi }];
     }));
     return { id: s.id, z_da_m: s.z_da_m, z_a_m: s.z_a_m, natura: s.natura ?? "", voci };
   });
@@ -155,8 +174,8 @@ export function ingressiDichiarati(p) {
   if (p.tipo_prova === "CPTM") return {
     intestazione: ["Strato", "Natura", "Genesi", "Q_C", "OCR", "Curva α sabbie", "α coesivi", "Origine di α", "Motivazione di α", "N_k (N_k,max)", "Origine di N_k", "Motivazione di N_k"],
     righe: st.map((s) => [s.id, txt(s.natura), GEN[s.genesi] ?? "—",
-      s.compressibilita ? `${s.compressibilita} (${val(Q_C[s.compressibilita])})` : "—", val(s.OCR),
-      typeof s.OCR === "number" ? (s.OCR === 1 ? "NC (OCR = 1)" : "OC (OCR > 1)") : "—",
+      s.compressibilita ? `${s.compressibilita} (${Q_C[s.compressibilita].toFixed(2).replace(".", ",")})` : "—", val(s.OCR),
+      coesivo(s) ? "— (via coesivi)" : typeof s.OCR === "number" ? (s.OCR === 1 ? "NC (OCR = 1)" : "OC (OCR > 1)") : "—",
       val(s.alfa_M), ORIGINE[s.alfa_M_origine] ?? "—", txt(s.alfa_M_motivazione),
       typeof s.N_k === "number" ? val(s.N_k) + (typeof s.N_k_max === "number" ? ` (${val(s.N_k_max)})` : "") : "—", ORIGINE[s.N_k_origine] ?? "—", txt(s.N_k_motivazione)]) };
   return {

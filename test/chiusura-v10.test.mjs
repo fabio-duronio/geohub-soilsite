@@ -42,4 +42,8 @@ const { coloreRetino, COLORI_GENESI } = await import("../modello/genesi.js");
 for (const r of ["B", "AB/BA", "BG/GB"]) for (const g of ["fluviale", "lacustre", "marino"])
   ok(coloreRetino(r, g).colore === COLORI_GENESI[g] && !coloreRetino(r, g).mancante, `${r} ${g} colorato`);
 for (const r of ["B", "AB/BA", "BG/GB"]) ok(coloreRetino(r, "eolico").mancante, `${r} eolico: assente nella libreria, nero`);
+// N5 e N6 (secondo audit)
+ok(readFileSync("NOTICE", "utf8").includes("Liao S.S.C., Whitman R.V. (1986)"), "NOTICE: Liao & Whitman (1986)");
+const { AVVISO_B5 } = await import("../moduli/cptm-sabbie.js");
+ok(AVVISO_B5(400).includes("(Kulhawy & Mayne 1990, Fig. B-5)"), "avviso B-5 con gli autori");
 console.log(`ok chiusura v1.0 (${n} controlli)`);

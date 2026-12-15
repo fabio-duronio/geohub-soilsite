@@ -49,7 +49,7 @@ export const alfaSabbie = (drPerc, nc) => 10 ** (nc ? 1.09 - 0.0075 * drPerc : 1
 export const calcolaM = (alfa, qc) => alfa * qc / 1000;
 
 const v = (x) => String(Math.round(x * 100) / 100).replace(".", ",");
-export const AVVISO_B5 = (r) => `q_c,M/pa = ${v(r)} fuori da 5–300, campo dei dati della Fig. B-5: conversione meccanico → elettrico estrapolata`;
+export const AVVISO_B5 = (r) => `q_c,M/pa = ${v(r)} fuori da 5–300, campo dei dati della Fig. B-5: conversione meccanico → elettrico estrapolata (Kulhawy & Mayne 1990, Fig. B-5)`;
 export const AVVISO_DR_LIMITE = "Dr oltre il 100 %: oltre il limite fisico, valore di sola diagnostica";
 export const AVVISO_COESIVO = "Dr, φ′: strato con limo, argilla o torba; correlazioni per sabbie (Kulhawy & Mayne 1990, pp. 2-30 e 4-19)";
 export const AVVISO_417 = (r) => `φ′: (q_c/pa)/(σ′v0/pa)^0,5 = ${v(r)} fuori da 20–600, campo dei dati della Fig. 4-17`;
