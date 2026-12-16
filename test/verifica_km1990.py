@@ -164,8 +164,11 @@ def atteso(p):
         if n is None:
             out.append([(None, set(), True)] * 3)
             continue
+        if r["N"] == 0:  # v1.0.2 (audit 4, D1): N = 0 → «—» con motivo per phi', c_u, E'
+            out.append([(None, set(), True)] * 3)
+            continue
         comp = componenti(st["natura"]) if st else set()
-        n0 = {AV_N0} if r["N"] == 0 else set()
+        n0 = set()
         s = sigma_eff(p, r["z_m"])
         if s is None:
             phi = (None, set(), True)
@@ -181,7 +184,7 @@ def atteso(p):
     return out
 
 
-ORDINE = [AV_N0, AV_Z, AV_PHI_COE, AV_CU_GRA, AV_E_SAB]
+ORDINE = [AV_Z, AV_PHI_COE, AV_CU_GRA, AV_E_SAB]
 
 
 def confronta(prove, radice_moduli):

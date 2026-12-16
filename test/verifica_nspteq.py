@@ -28,14 +28,36 @@ Q_SPT = 63.5 * 0.76 / (A_SPT * 0.30)  # g si elide nel rapporto
 STATI = ["valida"] * 6 + ["preforo", "rifiuto", "mancante"]
 
 
+# v1.0.2 (audit 5, M4): passo di calcolo ricostruito qui in modo indipendente (EN ISO 22476-2:2005, §5.3, p. 7):
+# con classe EN (senza preset AGI 1977) e passo dichiarato entro 1 mm da 0,10 m (tutte) o 0,20 m (DPSH), il passo della classe.
+PASSI_CLASSE = {"DPL": [0.1], "DPM": [0.1], "DPH": [0.1], "DPSH-A": [0.1, 0.2], "DPSH-B": [0.1, 0.2]}
+
+
+def passo_calcolo(s):
+    d = s.get("passo_m")
+    if not isinstance(d, (int, float)) or isinstance(d, bool):
+        return d
+    c = s.get("classe")
+    if c in PASSI_CLASSE and s.get("preset") != "AGI 1977":
+        for x in PASSI_CLASSE[c]:
+            if abs(x - d) <= 0.001 + 1e-9:
+                return x
+    return d
+
+
+def classe_casuale():
+    return random.choice([(None, None), (None, None), ("DPSH-A", None), ("DPSH-B", None), ("DPM", None), ("DPSH-B", "AGI 1977")])
+
+
 def prova_casuale():
     s = {
         "m_maglio_kg": random.choice([20, 30, 50, 63.5, 73]),
         "h_caduta_m": random.choice([0.2, 0.5, 0.75, 0.76]),
         "A_punta_m2": random.choice([0.001, 0.0015, 0.002, math.pi / 4 * 0.0508 ** 2]),
-        "passo_m": random.choice([0.1, 0.2, 0.3]),
+        "passo_m": random.choice([0.1, 0.2, 0.3, 0.1005, 0.2009, 0.2011]),
         "m_aste_per_m_kg_m": random.choice([None, 6, 8]),
     }
+    s["classe"], s["preset"] = classe_casuale()
     for k in ["m_maglio_kg", "h_caduta_m", "A_punta_m2", "passo_m"]:
         if random.random() < 0.03:
             s[k] = random.choice([None, 0, -1])
@@ -62,7 +84,8 @@ def beta(s):
 def atteso(p):
     """Tratto unico (decisione del 03/12/2026): da z della riga precedente di qualunque stato; prima riga dal fondo
     del preforo (profondita massima delle righe preforo, almeno 0); prima lettura valida sopra il fondo: tratto non definito."""
-    b = beta(p["strumento"])
+    s = dict(p["strumento"], passo_m=passo_calcolo(p["strumento"]))
+    b = beta(s)
     fondo = max([0.0] + [r["z_m"] for r in p["letture"] if r["stato"] == "preforo"])
     out, z_prec, prima = [], None, True
     for r in p["letture"]:
@@ -76,7 +99,7 @@ def atteso(p):
         prima = False
         delta = r["z_m"] - inizio
         ok = (b is not None and r["N"] is not None and definito and delta > 1e-9
-              and abs(delta - p["strumento"]["passo_m"]) <= 0.001 + 1e-9)
+              and abs(delta - s["passo_m"]) <= 0.001 + 1e-9)
         out.append(b * r["N"] if ok else None)
     return out
 
@@ -105,9 +128,10 @@ if diff:
 print(f"ok verifica_nspteq.py: 2000 prove, {letture} letture ({calcolate} con N_SPT,eq) coincidenti")
 
 MUTAZIONI = [
-    ("tolleranza 1 cm invece di 1 mm", "moduli/nspteq.js", "TOLLERANZA_PASSO_M + EPS", "0.01"),
+    ("tolleranza 1 cm invece di 1 mm", "modello/tolleranze.js", "TOLLERANZA_PASSO_M = 0.001", "TOLLERANZA_PASSO_M = 0.01"),
+    ("passo di calcolo = dichiarato (D2 tolta)", "modello/classi.js", "return (c && PASSI_CLASSE[c].find((x) => entroTolleranza(x, s.passo_m))) ?? s.passo_m;", "return s.passo_m;"),
     ("fattore 0,6 inventato", "moduli/nspteq.js", "b.beta * r.N", "b.beta * r.N * 0.6"),
-    ("controllo del tratto tolto", "moduli/nspteq.js", "Math.abs(Delta - passo) > TOLLERANZA_PASSO_M + EPS", "false"),
+    ("controllo del tratto tolto", "moduli/nspteq.js", "!entroTolleranza(Delta, passo)", "false"),
 ]
 for nome, file, originale, mutato in MUTAZIONI:
     with tempfile.TemporaryDirectory() as tmp:

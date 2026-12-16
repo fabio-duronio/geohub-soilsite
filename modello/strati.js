@@ -7,9 +7,12 @@
 // Lo stesso tratto è usato da profilo, colonna «Tratto», stampa e R_pd (Δ = lunghezza del tratto).
 // Anomalie segnalate: tratto di lunghezza nulla; preforo più profondo della prima lettura valida
 // (tratto non definito, lettura non assegnata).
-// Il passo dichiarato è solo un controllo di coerenza. L'assegnazione si ricalcola e non si salva;
+// Il passo è solo un controllo di coerenza: si confronta il passo di calcolo (passoDiCalcolo, modello/classi.js) con la
+// tolleranza unica di 1 mm (v1.0.2, audit 4, D2), la stessa usata da N_SPT,eq e R_pd. L'assegnazione si ricalcola e non si salva;
 // si salva solo la scelta del geologo per le letture a cavallo (campo `assegnazione`).
 // Falda e pesi di volume entrano solo nelle tensioni verticali (moduli/tensioni.js, v0.2), non nell'assegnazione.
+import { passoDiCalcolo } from "./classi.js";
+import { entroTolleranza } from "./tolleranze.js";
 const EPS = 1e-9;
 const num = (x) => typeof x === "number" && Number.isFinite(x);
 export const DICHIARAZIONE_RIFIUTO = "Dopo un rifiuto, il conteggio successivo riparte dalla profondità registrata del rifiuto.";
@@ -21,7 +24,7 @@ const stratiValidi = (p) => (p.strati ?? []).filter((s) => num(s.z_da_m) && num(
 
 export function assegnaLetture(p) {
   const strati = stratiValidi(p), avvisi = [], righe = [];
-  const passo = p.strumento?.passo_m;
+  const passo = passoDiCalcolo(p.strumento);
   const valide = (p.letture ?? []).filter((r) => r.stato === "valida");
   if (valide.length && !num(passo)) avvisi.push("Strumento: passo non dichiarato; l'assegnazione usa il tratto tra letture valide consecutive.");
   if (valide.length && !strati.length) avvisi.push("Strati: nessuno strato dichiarato; le letture valide non sono assegnate.");
@@ -51,8 +54,8 @@ export function assegnaLetture(p) {
     }
     // tratto di lunghezza nulla: anomalia; la lettura non è assegnata e non entra mai nelle statistiche
     if (Math.abs(b - a) <= EPS) { avvisi.push(`${dove}: tratto di lunghezza nulla (inizio ${fmt(a)} m = fine); lettura non assegnata.`); continue; }
-    if (num(passo) && Math.abs(b - a - passo) > 1e-6)
-      avvisi.push(`${dove}: tratto ${fmt(a)}–${fmt(b)} m diverso dal passo dichiarato (${fmt(passo)} m).`);
+    if (num(passo) && !entroTolleranza(b - a, passo))
+      avvisi.push(`${dove}: tratto ${fmt(a)}–${fmt(b)} m diverso dal passo (${fmt(passo)} m) oltre la tolleranza di 1 mm.`);
     if (!strati.length) continue;
 
     const sovr = strati.filter((s) => Math.min(b, s.z_a_m) - Math.max(a, s.z_da_m) > EPS);

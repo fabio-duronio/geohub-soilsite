@@ -1,5 +1,5 @@
 // N_SPT,eq dichiarato da β, riferito all'energia teorica (specifica approvata il 08/12/2026, claude/soilsite-nspteq-specifica.md).
-// Fonte: EN ISO 22476-2, Allegato E (informativo), eq. E.3, p. 29, con m′ = 0 nella DP e nella SPT (convenzione C1):
+// Fonte: EN ISO 22476-2:2005, Allegato E (informativo), eq. E.3, p. 26, con m′ = 0 nella DP e nella SPT (convenzione C1):
 // a parità di q_d, N_SPT,eq = β·N. SPT di riferimento AGI 1977, §8.1; limite d'uso AGI 1977, §8.2.1, p. 81.
 // Caso numerico interno, dichiarato tale: controlla il codice, non convalida la formula.
 import assert from "node:assert/strict";
@@ -52,7 +52,7 @@ p = prova(DPSH_B, [L(0.2, 10), L(0.5, 10), L(0.701, 10), L(0.9025, 10), L(0.9025
 r = nsptEqLetture(p);
 close(r.righe[0].valore, 15.12);                           // tratto 0–0,2 m
 assert.equal(r.righe[1].valore, null);                     // Δ = 0,3 m con passo 0,2 m
-assert.equal(r.righe[1].motivo, "intervallo di conteggio Δ diverso dal passo dichiarato (Δ 0,3 m, passo 0,2 m)");
+assert.equal(r.righe[1].motivo, "intervallo di conteggio Δ diverso dal passo di calcolo (Δ 0,3 m, passo 0,2 m)");
 close(r.righe[2].valore, 15.12);                           // Δ = 0,201 m: entro 1 mm
 assert.equal(r.righe[3].valore, null);                     // Δ = 0,2015 m: oltre 1 mm
 assert.equal(r.righe[4].valore, null); assert.equal(r.righe[4].motivo, "tratto nullo o non definito");

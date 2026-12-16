@@ -7,14 +7,16 @@ import { CATALOGO } from "../catalogo/catalogo.js";
 
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
-ok(VERSIONE_APP === "1.0.1", "VERSIONE_APP = 1.0.1 (solo impaginazione dopo la 1.0.0)");
+ok(VERSIONE_APP === "1.0.2", "VERSIONE_APP = 1.0.2 (correzioni dell'audit del 15/12/2026)");
 ok(VERSIONE_CATALOGO === "1.0", "VERSIONE_CATALOGO = 1.0");
 
 const ch = readFileSync("CHANGELOG.md", "utf8").split("\n");
 const titoli = ch.filter((r) => r.startsWith("## "));
+ok(titoli[0] === "## App 1.0.2 — 2026-12-15", "CHANGELOG: 1.0.2 in testa");
+titoli.shift();
 ok(titoli[0] === "## App 1.0.1 — 2026-12-15" && titoli[1] === "## App 1.0.0 — 2026-12-15", "CHANGELOG: 1.0.1 e 1.0.0");
-ok(titoli[2] === "## App 0.5.2 — 2026-12-14", "terzo titolo = App 0.5.2");
-const s101 = ch.slice(1, ch.indexOf(titoli[1])).join("\n");
+ok(titoli[2] === "## App 0.5.2 — 2026-12-14", "quarto titolo = App 0.5.2");
+const s101 = ch.slice(ch.indexOf(titoli[0]), ch.indexOf(titoli[1])).join("\n");
 ok(/Solo impaginazione/.test(s101) && /nessun valore/.test(s101), "CHANGELOG 1.0.1: solo impaginazione");
 const s10 = ch.slice(ch.indexOf(titoli[1]), ch.indexOf(titoli[2])).join("\n");
 for (const f of ["Fig. B-5", "eq. 2-21c", "Fig. 4-17", "Fig. 5-16", "eq. 6-14", "eq. 6-13", "Fig. 6-9", "genesi", "Includi i parametri stimati", "0.5.2 restano validi", "bozza"])
@@ -48,4 +50,11 @@ for (const r of ["B", "AB/BA", "BG/GB"]) ok(coloreRetino(r, "eolico").mancante, 
 ok(readFileSync("NOTICE", "utf8").includes("Liao S.S.C., Whitman R.V. (1986)"), "NOTICE: Liao & Whitman (1986)");
 const { AVVISO_B5 } = await import("../moduli/cptm-sabbie.js");
 ok(AVVISO_B5(400).includes("(Kulhawy & Mayne 1990, Fig. B-5)"), "avviso B-5 con gli autori");
+// v1.0.2 (N1–N3): citazioni dell'edizione consultata; nessuna citazione non verificata fuori dalla cronologia del CHANGELOG
+const { execSync } = await import("node:child_process");
+const vecchie = execSync("git ls-files --cached --others --exclude-standard", { encoding: "utf8" }).split("\n").filter((f) => /\.(js|mjs|py|md|html)$|^NOTICE$/.test(f) && f !== "CHANGELOG.md" && !f.startsWith("vendor/") && f !== "test/chiusura-v10.test.mjs")
+  .filter((f) => /p\. 29\b|p\. 300\b|§5\.11|ed\. 2005|A1:2011[^ ]|\+A1|127\(4\), p\.|Youd & Idriss|3\.11, p\. 5/.test(readFileSync(f, "utf8")));
+ok(vecchie.length === 0, "citazioni non verificate ancora presenti in: " + vecchie.join(", "));
+for (const t of [met, readFileSync("NOTICE", "utf8"), ch.join("\n")])
+  ok(t.replace(/\s+/g, " ").includes("A1:2011 non consultato; nessun valore di calcolo o riferimento di test della release dipende dall'emendamento"), "nota sull'A1:2011");
 console.log(`ok chiusura v1.0 (${n} controlli)`);

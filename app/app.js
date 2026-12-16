@@ -7,7 +7,7 @@ import { datiProfilo } from "../modello/profilo.js";
 import { creaGrafico, aggiornaGrafico, disegnaLegenda, disegnaLegendaRetini } from "./grafico.js";
 import { datiColonna, DICHIARAZIONE_RETINI } from "../modello/colonna.js";
 import { RETINI, RETINO_NESSUNO, riconosciNatura } from "../modello/retini.js";
-import { CLASSI_DP, valoriNominali, avvisiClasse, RIF_CLASSI } from "../modello/classi.js";
+import { CLASSI_DP, valoriNominali, avvisiClasse, avvisiCampoNormale, strumentoDiCalcolo, passoDiCalcolo, RIF_CLASSI } from "../modello/classi.js";
 import { rpdLetture, AVVERTENZA, DICHIARAZIONI } from "../moduli/rpd.js";
 import { tensioniLetture } from "../moduli/tensioni.js";
 import { calcolaBeta, DICITURA_BETA, RIFERIMENTI_BETA } from "../moduli/beta.js";
@@ -377,7 +377,7 @@ function controlla() {
   // avvisi su strati e assegnazione: non bloccanti, mostrati quando i dati sono senza errori
   const rpd = e.length ? null : rpdLetture(p);
   const ten = e.length ? null : tensioniLetture(p);
-  const a = notifiche.concat(avvisiClasse(p.strumento), e.length ? [] : assegnaLetture(p).avvisi, e.length ? [] : datiColonna(p).avvisi, ten ? ten.avvisi : [], rpd && colonneVisibili(p).some((c) => c.id === "R_pd") ? rpd.avvisi : []);
+  const a = notifiche.concat(avvisiClasse(p.strumento), e.length ? [] : avvisiCampoNormale(p), e.length ? [] : assegnaLetture(p).avvisi, e.length ? [] : datiColonna(p).avvisi, ten ? ten.avvisi : [], rpd && colonneVisibili(p).some((c) => c.id === "R_pd") ? rpd.avvisi : []);
   $("avvisi").replaceChildren(...a.map((m) => el("li", {}, m)));
   notifiche = []; // mostrate una volta: la modifica, l'aggiunta o il caricamento successivi le azzerano
   $("titolo-avvisi").hidden = !a.length;
@@ -396,10 +396,10 @@ function controlla() {
 // dai soli dati dello strumento; solo interfaccia, mai salvato né stampato.
 const virgola = (x, c) => x.toFixed(c).replace(".", ",");
 function disegnaBeta() {
-  const b = calcolaBeta(p.strumento);
+  const b = calcolaBeta(strumentoDiCalcolo(p.strumento));
   const esito = b.ok
     ? el("p", {}, `β = ${virgola(b.beta, 3)} (bozza) · lavoro specifico nominale per colpo: DP ${virgola(b.lavoro_DP_kJ_m2, 1)} kJ/m² ` +
-        `su passo ${virgola(p.strumento.passo_m, 2)} m; SPT di riferimento ${virgola(b.lavoro_SPT_kJ_m2, 1)} kJ/m² su 0,30 m`)
+        `su passo ${virgola(passoDiCalcolo(p.strumento), 2)} m; SPT di riferimento ${virgola(b.lavoro_SPT_kJ_m2, 1)} kJ/m² su 0,30 m`)
     : el("p", {}, `β non calcolata (${b.motivo})`);
   $("beta").replaceChildren(esito, el("ul", {}, el("li", {}, DICITURA_BETA), ...RIFERIMENTI_BETA.map((r) => el("li", {}, r))));
 }
@@ -508,8 +508,9 @@ function anteprimaCptm() {
   $("import-conferma").hidden = true;
   const testo = $("import-testo").value;
   esitoImport = testo.trim() ? leggiLettureCptm(testo, p) : null;
-  const e = esitoImport?.errori ?? [], L = esitoImport?.letture ?? [];
-  $("import-errori").replaceChildren(...e.map((x) => el("li", {}, (x.riga ? `Riga ${x.riga}: ` : "") + x.messaggio)));
+  const e = esitoImport?.errori ?? [], L = esitoImport?.letture ?? [], w = esitoImport?.avvisi ?? [];
+  $("import-errori").replaceChildren(...e.map((x) => el("li", {}, (x.riga ? `Riga ${x.riga}: ` : "") + x.messaggio)),
+    ...w.map((x) => el("li", { class: "avviso" }, `Avviso, riga ${x.riga}: ${x.messaggio}`)));
   $("import-anteprima").replaceChildren(...(L.length ? [el("table", {},
     el("thead", {}, el("tr", {}, ...["z (m)", "q_c", "f_s", "Stato"].map((h) => el("th", {}, h)))),
     el("tbody", {}, ...L.map((r) => el("tr", {}, el("td", { class: "num" }, mostra(r.z_m)), el("td", { class: "num" }, mostra(r.qc)), el("td", { class: "num" }, mostra(r.fs)), el("td", {}, r.stato)))))] : []));

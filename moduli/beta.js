@@ -2,7 +2,7 @@
 // Specifica approvata il 08/12/2026, claude/soilsite-beta-specifica.md.
 // Copyright (C) 2026 Fabio Duronio — AGPL-3.0 con i termini aggiuntivi del file NOTICE.
 //
-// Fonte: EN ISO 22476-2, Allegato E (informativo), eq. E.3, p. 29: q_d = m/(m + m′) · m·g·h / (A·e).
+// Fonte: EN ISO 22476-2:2005, Allegato E (informativo), eq. E.3, p. 26: q_d = m/(m + m′) · m·g·h / (A·e).
 // Convenzione C1: m′ = 0 nella DP e nella SPT. Con e = δ/N e uguale q_d nelle due prove: N_SPT = β·N, con
 //   β = [m·g·h/(A·δ)]_DP / [m·g·h/(A·δ)]_SPT.
 // Prova SPT di riferimento: AGI 1977, §8.1 — maglio 63,5 kg, caduta 0,76 m (§8.1.2, pp. 77–78); campionatore

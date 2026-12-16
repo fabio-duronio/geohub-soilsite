@@ -1,7 +1,8 @@
 // GeoHub-SoilSite — fattore C_N per la tensione verticale efficace (specifica approvata il 09/12/2026,
 // claude/soilsite-n1-specifica.md). Copyright (C) 2026 Fabio Duronio — AGPL-3.0 con i termini aggiuntivi del file NOTICE.
 //
-// Fonte operativa: Youd T.L., Idriss I.M. (2001), J. Geotech. Geoenviron. Eng. 127(4), 297–313, p. 300, eq. 9:
+// Fonte operativa: Youd T.L., Idriss I.M. et al. (2001), J. Geotech. Geoenviron. Eng. 127(10), 817–833, p. 820, eq. 9 (edizione consultata;
+// contenuto identico a 127(4), 297–313); soglie di 200 e 300 kPa alle pp. 820–821:
 //   C_N = (p_a / σ′v0)^0,5, p_a ≈ 100 kPa; C_N non deve superare 1,7 (il 2,0 degli atti NCEER ridotto per consenso);
 //   per σ′v0 > 200 kPa i risultati sono incerti; per σ′v0 > 300 kPa l'eq. 9 non va applicata.
 //   σ′v0 è quella del momento della prova (falda misurata), non con una falda più alta ipotizzata per cautela.
@@ -15,8 +16,8 @@ export const SOGLIA_AVVISO_KPA = 200;
 export const SOGLIA_BLOCCO_KPA = 300;
 // Dichiarazione: unica per N_SPT,eq, N60,E e (N1)60,E, in moduli/bozze.js (v0.4, specifica approvata il 10/12/2026).
 
-const AVVISO = "σ′v0 > 200 kPa: risultati dell'eq. 9 incerti (Youd & Idriss 2001, p. 300)";
-const BLOCCO = "σ′v0 > 300 kPa: oltre 300 kPa l'eq. 9 non va applicata (Youd & Idriss 2001, p. 300)";
+const AVVISO = "σ′v0 > 200 kPa: risultati dell'eq. 9 incerti (Youd, Idriss et al. 2001, p. 820)";
+const BLOCCO = "σ′v0 > 300 kPa: oltre 300 kPa l'eq. 9 non va applicata (Youd, Idriss et al. 2001, p. 821)";
 
 /** C_N da σ′v0 in kPa: { valore, avviso, motivo }. Mai 0: senza valore c'è sempre un motivo. */
 export function calcolaCN(s) {

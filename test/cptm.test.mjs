@@ -1,5 +1,5 @@
 // CPT a punta meccanica (CPTM), v0.5.0 – specifica approvata il 12/12/2026 (claude/soilsite-v050-cpt-specifica.md, D1–D3).
-// I numeri attesi sono calcolati a mano dalle definizioni: R_f = f_s / q_c × 100 (ASTM D3441, §3.1.7, ed. 2005, anteprima);
+// I numeri attesi sono calcolati a mano dalle definizioni: R_f = f_s / q_c × 100 (ASTM D3441-98, §3.1.7);
 // 1 kg/cm² = 98,0665 kPa. Nessun valore è ricavato da una correlazione.
 import assert from "node:assert/strict";
 import { nuovaProva, valida, serializza, deserializza, VERSIONE_SCHEMA } from "../modello/prova.js";

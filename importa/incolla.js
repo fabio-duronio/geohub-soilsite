@@ -34,6 +34,11 @@ export function leggiLetture(testo, prova) {
     errori.push({ riga: null, messaggio: "Separatore «,» non accettato (ambiguo con la virgola decimale): salvare il file con «;» oppure incollare da Excel." });
     return esito();
   }
+  // v1.0.2 (audit 4, M4): righe con spazi tra i valori e nessun separatore ammesso
+  if (!sep && righe.some((r) => /\S\s+\S/.test(r.t.trim()))) {
+    errori.push({ riga: null, messaggio: "Separatore non riconosciuto: usare tabulatore o «;»." });
+    return esito();
+  }
   const celle = (t) => {
     const c = (sep ? t.split(sep) : [t]).map((x) => x.trim());
     while (c.length > attese && c.at(-1) === "") c.pop(); // celle vuote in coda

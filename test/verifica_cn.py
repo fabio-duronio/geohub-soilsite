@@ -3,7 +3,7 @@
 Ricalcola in Python, senza usare il codice di SoilSite, sigma'v0 (strati con gamma sopra la falda e gamma_sat sotto,
 u0 = 9,81 * (z - z_w), falda dichiarata, non rilevata o assente) e
 C_N = min((100 / sigma'v0) ** 0,5; 1,7) per 3000 prove casuali, e lo confronta con moduli/cn.js.
-Fonte operativa: Youd & Idriss (2001), J. Geotech. Geoenviron. Eng. 127(4), p. 300, eq. 9 (da Liao & Whitman 1986a).
+Fonte operativa: Youd, Idriss et al. (2001), J. Geotech. Geoenviron. Eng. 127(10), 817–833, p. 820, eq. 9 (Liao & Whitman 1986a: citazione indiretta).
 Regole: avviso per 200 < sigma'v0 <= 300 kPa; nessun valore oltre 300 kPa; sigma'v0 assente, nulla, negativa
 o non numerica: nessun valore e un motivo, mai 0.
 Poi introduce apposta tre errori in copie temporanee e verifica che il confronto li rilevi:

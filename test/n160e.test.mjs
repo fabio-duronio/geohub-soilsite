@@ -1,6 +1,6 @@
 // (N1)60,E = C_N · N60,E (specifica approvata il 09/12/2026, claude/soilsite-n1-60e-specifica.md).
 // Fonti: Skempton (1986), Géotechnique 36(3), p. 443, eq. (18): N1 = C_N · N; N60,E da Skempton (1986), p. 430, eq. (8);
-// C_N da Youd & Idriss (2001), p. 300, eq. 9. Grandezza distinta da (N1)60: senza C_B, C_S, C_R (Skempton 1986, Tab. 7).
+// C_N da Youd, Idriss et al. (2001), p. 820, eq. 9. Grandezza distinta da (N1)60: senza C_B, C_S, C_R (Skempton 1986, Tab. 7).
 // Casi numerici interni, dichiarati tali: controllano il codice, non convalidano la formula.
 import assert from "node:assert/strict";
 import { n160eLetture } from "../moduli/n160e.js";
@@ -66,7 +66,7 @@ assert.ok(v, "voce N1_60_E nel catalogo");
 assert.equal(v.stato_fonte, "bozza"); assert.ok(calcolabile("N1_60_E")); assert.equal(v.unita, "colpi");
 assert.equal(v.inclusione_documenti_ufficiali, "no"); assert.equal(v.derivazioni_automatiche, "nessuna");
 assert.equal(v.avvertenza_obbligatoria, "si"); assert.equal(v.visibilita, "interfaccia_e_test_interni");
-assert.ok(v.fonte.includes("Skempton 1986") && v.fonte.includes("eq. (18)") && v.fonte.includes("Youd & Idriss 2001"));
+assert.ok(v.fonte.includes("Skempton 1986") && v.fonte.includes("eq. (18)") && v.fonte.includes("Youd, Idriss et al. 2001"));
 for (const id of ["N60", "N1_60"]) assert.ok(!calcolabile(id), id); // M (moduli) calcolabile in bozza dalla v1.0
 p = base();
 const cols = colonneVisibili(p), ids = cols.map((c) => c.id);

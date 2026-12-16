@@ -22,7 +22,7 @@ ok(DICHIARAZIONE_BOZZE ===
   "N_SPT,eq, N60,E, (N1)60,E, Dr, φ′, c_u, E′ e M derivano da una prova DP convertita in SPT e non sono valori misurati. " +
   "N_SPT,eq applica la relazione energetica della EN ISO 22476-2, Allegato E, eq. E.3, con la convenzione C1 sulle masse. " +
   "N60,E applica la sola correzione energetica di Skempton (1986), eq. (8). " +
-  "(N1)60,E applica la normalizzazione di Youd & Idriss (2001), eq. (9), con C_N ≤ 1,7. " +
+  "(N1)60,E applica la normalizzazione di Youd, Idriss et al. (2001), eq. (9), con C_N ≤ 1,7. " +
   "Non sono incluse correzioni per lunghezza delle aste, campionatore e diametro del foro. " +
   "L'applicazione dell'E_R del penetrometro DP a N_SPT,eq è un'ipotesi di progetto; la validità delle correlazioni SPT per la punta conica non è generalmente provata (AGI 1977, §8.2.1). " +
   "Dr deriva da (N1)60,E con la relazione di Skempton (1986), (N1)60/Dr² = 60, correlazione media per sabbie naturali normalmente consolidate; fuori da 0,35–0,85 di Dr e da 49–245 kPa di σ′v0 il valore è un'estensione. " +
@@ -31,6 +31,8 @@ ok(DICHIARAZIONE_BOZZE ===
   "c_u = 0,06·pa·N60,E (eq. 4-59, p. 4-53), per terreni coesivi; le correlazioni tra c_u e N sono deboli. " +
   "E′ = k·pa·N60,E con k = 5 per sabbie con fini, 10 per sabbie pulite NC e 15 per sabbie pulite OC, scelto per strato (eq. 5-26a–c, pp. 5-17 e 5-18), stima di primo ordine. " +
   "M = f·pa·N60,E (eq. 6-13, p. 6-8) per terreni coesivi, con f dalla Fig. 6-9 (p. 6-9) in funzione dell'indice di plasticità PI dello strato: valori letti dalla Fig. 6-9, precisione ±0,05 (±0,1 vicino a PI 15), interpolati linearmente solo tra PI 15 e 65, senza estrapolazione; correlazione poco robusta, da usare con cautela. " +
+  "Con N = 0 Dr, φ′, c_u, E′ e M non sono calcolati (correlazione non applicabile). " +
+  "L'attrito laterale sulle aste non è misurato né corretto: le correlazioni presuppongono che sia trascurabile (EN ISO 22476-2:2005, §6). " +
   "Non usare questi valori come N60 o (N1)60 in una relazione geotecnica.", "testo della dichiarazione unica (M dalla v1.0)");
 // le quattro dichiarazioni separate non esistono più
 ok(!("DICHIARAZIONE_CN" in cn) && !("DICHIARAZIONE_N60E" in n60e) && !("DICHIARAZIONE_N160E" in n160e)
