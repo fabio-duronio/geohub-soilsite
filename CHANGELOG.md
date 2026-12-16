@@ -1,5 +1,13 @@
 # Changelog
 
+## App 1.0.3 — 2026-12-16
+
+Voce M5 dell'audit del 15/12/2026 e correzione di un commento. Nessuna formula e nessun valore di calcolo cambiano.
+
+- **Data della prova** (M5): formato dichiarato AAAA-MM-GG, accettato anche GG/MM/AAAA; avviso non bloccante a schermo per formato non riconosciuto o data inesistente. Il testo resta libero e si salva e si stampa come inserito. L'avviso è annunciato dai lettori di schermo (`role="status"`, `aria-live="polite"`).
+- Commento di `moduli/nspteq.js` allineato al passo di calcolo introdotto nella 1.0.2.
+- Rinviate: M9 (traslazione di f_s nella CPTM), campo coppia sulle aste, comportamento sabbioso o coesivo per strato, soglia di frantumazione dei granuli.
+
 ## App 1.0.2 — 2026-12-15
 
 Correzioni dell'audit tecnico-scientifico del 15/12/2026 (scheda 1.0.2 approvata il 15/12/2026). Formule invariate; i valori cambiano dove prima comparivano zeri con N = 0 e, per la tolleranza unica, dove passo o quote differiscono dal nominale di non più di 1 mm (β, N_SPT,eq e derivati, R_pd, assegnazione CPTM). La versione del catalogo resta 1.0; cambiano le stringhe di fonte di C_N, (N1)60,E e R_f. I file della 1.0.1 restano validi.

@@ -2,7 +2,7 @@
 
 Elaborazione di prove penetrometriche dinamiche (DP) e CPT a punta meccanica, direttamente nel browser.
 
-**[Apri l'app](https://fabio-duronio.github.io/geohub-soilsite/)** · versione 1.0.2 · gratuita e open source
+**[Apri l'app](https://fabio-duronio.github.io/geohub-soilsite/)** · versione 1.0.3 · gratuita e open source
 
 ## A cosa serve
 - Inserisci le letture di una prova DP o CPT meccanica, oppure incollale da Excel o CSV.

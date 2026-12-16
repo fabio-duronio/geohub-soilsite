@@ -7,8 +7,9 @@
 // Riferito all'energia teorica di caduta libera: non è N60 e nessun rapporto E_R è applicato.
 // Limite d'uso: AGI 1977, §8.2.1, p. 81 (validità delle correlazioni SPT per la punta conica non generalmente provata).
 // Solo letture «valida» con N inserito; altrimenti valore null con motivo (mai 0 inventato). Nulla si salva né si stampa.
-// D6 (approvata il 09/12/2026): β usa il passo dichiarato δ, N è contato sul tratto Δ della lettura (tratto unico di
-// assegnaLetture): valore solo se |Δ − passo| ≤ 1 mm, stessa regola e stessi motivi di R_pd; nessun riscalamento di N.
+// D6 (approvata il 09/12/2026, aggiornata nella 1.0.2): β usa il passo di calcolo (strumentoDiCalcolo/passoDiCalcolo: con classe EN il passo
+// della classe se il dichiarato è entro 1 mm, altrimenti il dichiarato), N è contato sul tratto Δ della lettura (tratto unico di
+// assegnaLetture): valore solo se |Δ − passo di calcolo| ≤ 1 mm, stessa regola e stessi motivi di R_pd; nessun riscalamento di N.
 import { calcolaBeta } from "./beta.js";
 import { MOTIVI } from "./rpd.js";
 import { strumentoDiCalcolo, passoDiCalcolo } from "../modello/classi.js";
