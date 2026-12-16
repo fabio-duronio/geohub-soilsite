@@ -40,8 +40,8 @@ await page.evaluate(() => {
 const AV_DR = "Dr fuori da 0,35–0,85: estensione della correlazione (Skempton 1986, p. 446)";
 const AV_SV = "σ′v0 fuori da 49–245 kPa: estensione della correlazione (Skempton 1986, p. 446)";
 const intest = await page.$$eval("#letture thead tr:last-child th", (th) => th.map((x) => x.textContent));
-const iN1 = intest.indexOf("(N1)60,E (bozza)");
-ok(iN1 >= 0 && intest[iN1 + 1] === "Dr (%, bozza)" && intest.indexOf("Avviso") > iN1 + 1, "Dr dopo (N1)60,E, prima di Avviso: " + intest);
+const iN1 = intest.indexOf("(N1)60,E");
+ok(iN1 >= 0 && intest[iN1 + 1] === "Dr (%)" && intest.indexOf("Avviso") > iN1 + 1, "Dr dopo (N1)60,E, prima di Avviso: " + intest);
 ok(intestazioniN60NonAmmesse(intest).length === 0, "intestazioni N60 non ammesse: " + intestazioniN60NonAmmesse(intest));
 const celle = () => page.$$eval("#letture tbody td.dr", (td) => td.map((x) => x.textContent));
 // dalla v0.4.2 la colonna Avviso contiene anche gli avvisi di φ′, c_u ed E′ (in coda): qui si controlla solo la parte di Dr
@@ -80,8 +80,10 @@ if (process.env.SCREENSHOT) await page.locator("#s-letture").screenshot({ path: 
 // mai salvato, niente in stampa
 const salvato = await page.evaluate(() => JSON.stringify(window.__soilsite.prova));
 ok(!/I_D|Densità relativa|"Dr/.test(salvato), "Dr non salvato nella prova");
+await page.uncheck("#stampa-parametri"); // v1.0.4: rapporto base (parametri inclusi per impostazione)
 await page.evaluate(() => window.__soilsite.preparaStampa());
-const st = await page.textContent("#stampa");
+const st = await page.$eval("#stampa", (e) => { const c = e.cloneNode(true); c.querySelectorAll(".st-dichiarazioni, .st-differenze").forEach((x) => x.remove()); return c.textContent; });
+await page.check("#stampa-parametri");
 ok(!st.includes("Dr (") && !st.includes("Densità relativa") && !st.includes("Skempton"), "Dr escluso dalla stampa");
 
 ok(errori.length === 0, "nessun errore in console: " + errori.join(" | "));

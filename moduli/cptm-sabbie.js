@@ -63,7 +63,7 @@ export const MOTIVO_SV_ZERO = "σ′v0 = 0 (piano campagna): correlazione non de
 export const avvisoAlfa = (a) => `M: α = ${String(a).replace(".", ",")} fuori da 1–3, intervallo della maggior parte dei valori (Kulhawy & Mayne 1990, p. 6-9)`;
 
 export const DICHIARAZIONE_CPTM_SABBIE =
-  "Dr, φ′ e M (bozza) da CPT a punta meccanica con Kulhawy & Mayne (1990), EPRI EL-6800, pa = 101,3 kPa. " +
+  "Dr, φ′ e M da CPT a punta meccanica con Kulhawy & Mayne (1990), EPRI EL-6800, pa = 101,3 kPa. " +
   "Per Dr, φ′ e M delle sabbie q_c meccanica è convertita in q_c elettrica equivalente con (q_c/pa)_E = 0,47·(q_c/pa)_M^1,19 (App. B, Fig. B-5, p. B-5), " +
   "perché queste correlazioni sono tarate su coni elettrici in camera di calibrazione; c_u e M dei terreni coesivi restano su q_c meccanica. " +
   "Dr² = (q_c,E/pa)/[305·Q_C·OCR^0,18·(σ′v0/pa)^0,5] (eq. 2-21c, p. 2-33), per sabbie non invecchiate; Q_C e OCR dichiarati per strato. " +

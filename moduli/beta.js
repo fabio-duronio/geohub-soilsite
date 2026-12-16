@@ -1,4 +1,5 @@
-// GeoHub-SoilSite — coefficiente β di normalizzazione energetica DP/SPT. STATO: bozza (solo interfaccia e test interni).
+// GeoHub-SoilSite — coefficiente β di normalizzazione energetica DP/SPT. STATO: metodo Pasqualini (1983) ricostruito da fonte secondaria
+// (v1.0.4; promozione rinviata alla 1.1). Interfaccia, test e rapporto (sezione Strumento).
 // Specifica approvata il 08/12/2026, claude/soilsite-beta-specifica.md.
 // Copyright (C) 2026 Fabio Duronio — AGPL-3.0 con i termini aggiuntivi del file NOTICE.
 //
@@ -19,13 +20,16 @@ export const SPT_RIFERIMENTO = Object.freeze({
 });
 
 export const DICITURA_BETA =
-  "β — coefficiente di normalizzazione energetica DP/SPT, stato bozza. Rapporto tra il lavoro specifico nominale per colpo " +
-  "della prova DP e quello della prova SPT di riferimento. Le masse delle aste e dell'incudine non sono incluse né nella DP " +
+  "β — coefficiente di normalizzazione energetica DP/SPT, metodo di Pasqualini (1983) ricostruito da fonte secondaria (originale non consultato). " +
+  "Rapporto tra il lavoro specifico nominale per colpo e per unità di avanzamento della prova DP e quello della prova SPT di riferimento: " +
+  "N_SPT,eq = β · N_DP. Le masse delle aste e dell'incudine non sono incluse né nella DP " +
   "né nella SPT. L'ipotesi di uguale resistenza dinamica tra punta conica DP e campionatore SPT è un'assunzione di " +
   "normalizzazione, non una misura. Il valore non è una conversione normativa NDP→NSPT e non deve essere utilizzato come N_SPT,eq.";
 
 export const RIFERIMENTI_BETA = [
-  "Formula: EN ISO 22476-2, Allegato E (informativo), eq. E.3, con m′ = 0 in entrambe le prove: β = [m·g·h/(A·δ)]_DP / [m·g·h/(A·δ)]_SPT.",
+  "Formula: rapporto delle energie specifiche per colpo attribuito a Pasqualini (1983), ricostruito da letteratura tecnica secondaria: β = Q_DP / Q_SPT, " +
+  "Q = m·g·h/(A·δ); con m′ = 0 in entrambe le prove coincide con la EN ISO 22476-2:2005, Allegato E (informativo), eq. E.3. β > 1 quando la DP trasmette " +
+  "più energia per unità di area e di avanzamento della SPT di riferimento; con la massa reale delle aste nella DP il coefficiente si riduce.",
   "Prova SPT di riferimento: AGI 1977, §8.1 — maglio 63,5 kg, caduta 0,76 m, campionatore Ø esterno 51 mm (A = 20,43 cm²), avanzamento 0,30 m.",
   "Test numerico interno: controlla il codice, non convalida la formula.",
 ];

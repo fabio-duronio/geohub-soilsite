@@ -1,4 +1,4 @@
-// R_pd – resistenza dinamica alla punta. STATO: bozza (solo interfaccia e test interni).
+// R_pd – resistenza dinamica alla punta. STATO: calcolabile con avvertenza (v1.0.4): interfaccia, test e rapporto.
 // Fonte: EN ISO 22476-2:2005, Allegato E (informativo), eq. E.1 ed E.3, p. 26; E_theor = m·g·h (def. 3.11, p. 2).
 export const G = 9.81; // m/s²
 
@@ -22,7 +22,7 @@ export function calcolaRpd({ m, mPrime, h, A, e, g = G }) {
   const Etheor = m * g * h;           // J
   const rd = Etheor / (A * e);        // Pa (E.1)
   const qd = (m / (m + mPrime)) * rd; // Pa (E.3)
-  return { ok: true, Etheor, rd, qd, unita: "Pa", formula: "E.1, E.3", stato: "bozza", avvisi, avvertenza: AVVERTENZA };
+  return { ok: true, Etheor, rd, qd, unita: "Pa", formula: "E.1, E.3", stato: "calcolabile_con_avvertenza", avvisi, avvertenza: AVVERTENZA };
 }
 
 // ── R_pd per lettura (specifica approvata il 02/12/2026, claude/soilsite-rpd-specifica.md) ──────────────

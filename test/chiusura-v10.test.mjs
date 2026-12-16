@@ -1,4 +1,4 @@
-// Chiusura della v1.0.0 (scheda SoilSite 1.0 approvata il 15/12/2026): funzioni complete, metodi in bozza.
+// Chiusura della v1.0.x (scheda SoilSite 1.0 del 15/12/2026; scheda 1.0.4 del 16/12/2026: stati promossi).
 // Sostituisce test/chiusura-v05.test.mjs.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -7,12 +7,16 @@ import { CATALOGO } from "../catalogo/catalogo.js";
 
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
-ok(VERSIONE_APP === "1.0.3", "VERSIONE_APP = 1.0.3 (formato della data, 16/12/2026)");
+ok(VERSIONE_APP === "1.0.4", "VERSIONE_APP = 1.0.4 (versione stabile e confrontabile, 16/12/2026)");
 ok(VERSIONE_CATALOGO === "1.0", "VERSIONE_CATALOGO = 1.0");
 
 const ch = readFileSync("CHANGELOG.md", "utf8").split("\n");
 const titoli = ch.filter((r) => r.startsWith("## "));
-ok(titoli[0] === "## App 1.0.3 — 2026-12-16", "CHANGELOG: 1.0.3 in testa");
+ok(titoli[0] === "## App 1.0.4 — 2026-12-16", "CHANGELOG: 1.0.4 in testa");
+const s104 = ch.slice(ch.indexOf(titoli[0]), ch.indexOf(titoli[1])).join("\n");
+for (const f of ["calcolabile con avvertenza", "metodo Pasqualini ricostruito", "Differenze attese", "CSV", "Nessuna formula e nessun valore"]) ok(s104.includes(f), `CHANGELOG 1.0.4 contiene «${f}»`);
+titoli.shift();
+ok(titoli[0] === "## App 1.0.3 — 2026-12-16", "CHANGELOG: 1.0.3 subito dopo");
 titoli.shift();
 ok(titoli[0] === "## App 1.0.2 — 2026-12-15", "CHANGELOG: 1.0.2 subito dopo");
 titoli.shift();
@@ -26,7 +30,7 @@ for (const f of ["Fig. B-5", "eq. 2-21c", "Fig. 4-17", "Fig. 5-16", "eq. 6-14", 
 ok(!titoli.some((t) => /non rilasciato/i.test(t)), "nessuna sezione «Non rilasciato»");
 
 const met = readFileSync("METODI.md", "utf8");
-ok(/## Cosa fa la v1\.0/.test(met) && /## Cosa non fa/.test(met) && /non metodi promossi/.test(met), "METODI: v1.0, cosa non fa, metodi non promossi");
+ok(/## Cosa fa la v1\.0/.test(met) && /## Cosa non fa/.test(met) && /## Novità della v1\.0\.4/.test(met) && /calcolabili con avvertenza/.test(met), "METODI: v1.0.4, cosa non fa, stati promossi");
 ok(/solo\*\* per Dr, φ′ e M delle sabbie/.test(met), "METODI: conversione solo per Dr, φ′ e M delle sabbie");
 const rdm = readFileSync("README.md", "utf8");
 ok(rdm.includes("](METODI.md)") && rdm.includes("https://fabio-duronio.github.io/geohub-soilsite/") && /NTC 2018, §6\.2\.2/.test(rdm), "README: collegamenti e dicitura");
@@ -36,9 +40,10 @@ ok(/discontinuità di α/.test(s10) && /1 < OCR ≤ 1,5/.test(s10), "CHANGELOG: 
 
 for (const id of ["qc", "fs", "Rf"]) ok(CATALOGO[id]?.stato_uso === "calcolabile", `catalogo: ${id} calcolabile`);
 for (const id of ["I_D", "phi", "S_u", "E_ds", "moduli", "Su_cpt", "Dr_cpt", "phi_cpt", "M_cpt"])
-  ok(CATALOGO[id]?.stato_fonte === "bozza" && CATALOGO[id]?.stato_uso === "calcolabile" && CATALOGO[id].inclusione_documenti_ufficiali === "rapporto_facoltativo", `catalogo: ${id} in bozza, rapporto facoltativo`);
+  ok(CATALOGO[id]?.stato_fonte === "calcolabile_con_avvertenza" && CATALOGO[id]?.stato_uso === "calcolabile" && CATALOGO[id].inclusione_documenti_ufficiali === "si", `catalogo: ${id} calcolabile con avvertenza, nel rapporto`);
 ok(CATALOGO.E_cpt?.stato_uso === "disabilitata", "catalogo: E_cpt disabilitato");
-ok(CATALOGO.R_pd?.inclusione_documenti_ufficiali === "no", "catalogo: R_pd fuori dal rapporto");
+ok(CATALOGO.R_pd?.inclusione_documenti_ufficiali === "si" && CATALOGO.R_pd.stato_fonte === "calcolabile_con_avvertenza", "catalogo: R_pd nel rapporto (v1.0.4)");
+for (const id of ["beta", "N_SPT_eq"]) ok(CATALOGO[id]?.stato_fonte === "metodo_ricostruito", `catalogo: ${id} metodo ricostruito (promozione nella 1.1)`);
 // f(PI) dichiarata come lettura della figura (decisione del 15/12/2026)
 const FR = "valori letti dalla Fig. 6-9, precisione ±0,05 (±0,1 vicino a PI 15)";
 ok(met.includes(FR) && CATALOGO.moduli.nota_f.startsWith(FR) && /PI 30, 40, 45 e 55/.test(met) && /PI 30, 40, 45 e 55/.test(CATALOGO.moduli.nota_f), "f(PI): precisione e punti interpolati in METODI e catalogo");

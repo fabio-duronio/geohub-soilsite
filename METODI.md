@@ -1,6 +1,38 @@
 # GeoHub-SoilSite – Metodi, formule e fonti
 
-Dettaglio tecnico della versione 1.0.3: cosa calcola l'app, con quali formule e fonti, e in quale stato. Le voci in **bozza** compaiono nell'interfaccia con avvertenza; dalla v1.0 i parametri stimati (Dr, φ′, c_u, E′, M) entrano nel rapporto solo con la casella «Includi i parametri stimati (bozza)» e la conferma «Ho verificato dati, applicabilità e risultati». La versione 1.0 indica funzioni complete, non metodi promossi: tutte le correlazioni restano in bozza. Presentazione generale: [README.md](README.md). Modifiche per versione: [CHANGELOG.md](CHANGELOG.md).
+Dettaglio tecnico della versione 1.0.4: cosa calcola l'app, con quali formule e fonti, e in quale stato. Dalla 1.0.4 le voci verificate sono **calcolabili con avvertenza** ed entrano nel rapporto; β e N_SPT,eq restano un **metodo ricostruito** (vedi sotto). Le sezioni «Cosa fa la v1.0» e precedenti descrivono le funzioni come introdotte, con lo stato di allora («bozza»). Presentazione generale: [README.md](README.md). Modifiche per versione: [CHANGELOG.md](CHANGELOG.md).
+
+## Novità della v1.0.4 (16/12/2026)
+Nessuna formula e nessun valore di calcolo cambiano rispetto alla 1.0.3.
+- **Stati del catalogo.** Passano da «bozza» a **calcolabile con avvertenza**, con le stesse avvertenze di validità e gli stessi avvisi non bloccanti: R_pd (EN ISO 22476-2:2005, Allegato E, informativo: m′ è la massa di aste, incudine e guide, punta esclusa; la Figura E.1 è un esempio di dati), C_N, N60,E, (N1)60,E, Dr, φ′, c_u, E′ e M della DP, Dr, φ′, c_u e M della CPTM. E′ da CPTM, N60 completo e (N1)60 restano disabilitati.
+- **β e N_SPT,eq: metodo ricostruito.** β = Q_DP / Q_SPT con Q = m·g·h/(A·δ) (m massa del maglio, h altezza di caduta, A area della punta o del campionatore, δ avanzamento di riferimento) e N_SPT,eq = β · N_DP. È il rapporto delle energie specifiche per colpo attribuito a Pasqualini (1983); l'originale non è stato consultato e la formula è ricostruita da letteratura tecnica secondaria, che la riporta anche con il fattore m/(m + m′) delle aste. SoilSite usa m′ = 0 nella DP e nella SPT (convenzione C1): in questa forma coincide con la EN ISO 22476-2:2005, Allegato E, eq. E.3. Direzione del coefficiente: β > 1 quando la DP trasmette più energia per unità di area e di avanzamento della SPT di riferimento (AGI 1977, §8.1); con la massa reale delle aste nella DP il coefficiente si riduce. Promozione a «calcolabile con avvertenza» rinviata alla 1.1.
+- **Rapporto.** R_pd per lettura (colonna della tabella delle letture) e per strato (sezione 5), β nello Strumento e N_SPT,eq nelle letture, con le rispettive dichiarazioni. La sezione dei parametri stimati è inclusa per impostazione, con l'avvertenza in testa; la casella «Includi i parametri stimati» serve solo a escluderla. Tolta la conferma «Ho verificato dati, applicabilità e risultati». Il rapporto riporta sempre versione dell'app e data di stampa. I passaggi intermedi (C_N, N60,E, (N1)60,E, q_c,E) restano fuori dalla stampa.
+- **Esportazione CSV** (pulsanti «CSV letture» e «CSV strati»): separatore «;», virgola decimale, UTF-8 con BOM, per Excel in italiano. Prima riga con app, versione, prova e avvertenza, poi una riga vuota e la tabella con le unità nelle intestazioni. Stessi decimali dell'interfaccia; celle vuote al posto dei «—», motivi e avvisi in una colonna. CSV strati: N (o q_c, f_s, R_f), R_pd per la DP e ogni parametro con i due percorsi (correla → aggrega, aggrega → correla) e la differenza.
+- **Differenze attese rispetto ad altri programmi**: sezione qui sotto e in fondo al rapporto.
+
+## Differenze attese rispetto ad altri programmi
+A parità di dati, un altro programma può dare valori diversi per le convenzioni elencate qui sotto. Le differenze non indicano un errore di calcolo: confrontare sempre convenzione e ingressi prima dei numeri.
+
+**Prova DP**
+1. β è calcolato dallo strumento dichiarato (metodo di Pasqualini, 1983, con le masse di aste e incudine escluse nella DP e nella SPT) e dalla SPT di riferimento AGI 1977, §8.1 (63,5 kg; 0,76 m; Ø 51 mm). Altri programmi usano un coefficiente fisso o una SPT di riferimento diversa (es. caduta 0,762 m e Ø 50,8 mm): lo scarto tipico è dell'1 %, maggiore se il coefficiente non è ricalcolato dall'area della punta dichiarata.
+2. N_SPT,eq = β · N è riferito all'energia teorica di caduta libera: non è N60. N60,E applica l'E_R dichiarato dall'utente; non si applicano correzioni per aste, campionatore e foro.
+3. R_pd: m′ comprende aste intere e incudine e guida, con n = ⌊z/L⌋ + 1 aste, punta esclusa (EN ISO 22476-2:2005, Allegato E). Programmi che contano le aste da una prima giunzione diversa (es. a 0,40 m, poi una ogni metro) danno scarti locali, fino a circa il 10 % nei primi metri, nelle letture in cui il conteggio differisce di un'asta.
+4. Nessuna correzione di N in falda (del tipo N′ = 15 + 0,5·(N − 15)).
+5. Nessun coefficiente di riduzione della resistenza dinamica privo di fonte dichiarata.
+6. Una sola correlazione per parametro, con autore, equazione e pagina; nessuna tabella con più autori per lo stesso parametro.
+7. C_N ≤ 1,7 (Youd, Idriss et al. 2001); altri programmi usano limiti diversi (es. 2).
+8. Valore per strato con due percorsi, correla → aggrega e aggrega → correla, con la differenza mostrata; altri programmi usano la sola media di N dello strato moltiplicata per il coefficiente.
+9. Nessuna pressione ammissibile ricavata dalla resistenza dinamica e nessun valore caratteristico (NTC 2018, §6.2.2; Circolare n. 7/2019, C6.2.2.4).
+10. Unità SI (kPa, MPa); i rapporti in kg/cm² arrotondano in modo diverso.
+
+**CPT a punta meccanica**
+1. q_c e f_s sono usate come fornite dall'operatore: l'app non corregge q_c per il peso delle aste interne (campo informativo, ASTM D3441-98) e non applica costanti di trasformazione.
+2. f_s è attribuita alla stessa quota di q_c (convenzione dell'app); altri programmi la spostano di un passo sopra o sotto, con valori di R_f e medie per strato diversi.
+3. Una lettura con f_s mancante è esclusa dalle statistiche di f_s, non contata come zero; le righe di preforo non entrano nelle medie.
+4. Le letture sul limite tra due strati restano fuori dalle statistiche finché il geologo non sceglie lo strato.
+5. Una sola correlazione per parametro, con autore, equazione e pagina; nessuna tabella con più autori per lo stesso parametro. Dr, φ′ e M delle sabbie usano q_c convertita da meccanica a elettrica (Kulhawy & Mayne 1990, Fig. B-5).
+6. Nessun valore caratteristico (NTC 2018, §6.2.2; Circolare n. 7/2019, C6.2.2.4).
+7. Unità SI (kPa, MPa); i rapporti in kg/cm² arrotondano in modo diverso.
 
 ## Novità della v1.0.3 (16/12/2026)
 - **Data della prova** (convenzione dell'app, non di una norma): formato dichiarato AAAA-MM-GG, accettato anche GG/MM/AAAA. Il campo resta testo libero; un formato non riconosciuto o una data inesistente dà un avviso a schermo, non bloccante, che non compare nella stampa. Il testo si salva e si stampa come inserito, senza conversioni.
@@ -59,7 +91,7 @@ Dettaglio tecnico della versione 1.0.3: cosa calcola l'app, con quali formule e 
 - E′ = k·pa·N60,E con k = 5, 10 o 15 (sabbie con fini, pulite NC, pulite OC; Kulhawy & Mayne 1990, eq. 5-26a–c, pp. 5-17 e 5-18) in stato **bozza**: stima di primo ordine; il caso si sceglie per ogni strato (obbligatorio, senza default, salvato nel file); avviso non bloccante per strati senza sabbia; solo nell'interfaccia, escluso dalla stampa.
 
 ## Cosa non fa
-Non propone valori caratteristici né di progetto (NTC 2018, §6.2.2; Circolare 7/2019, C6.2.2.3 e C6.2.2.4). Non calcola N60 completo né (N1)60; le correzioni della Tab. 7 di Skempton (1986) si valuteranno solo in presenza di dati SPT reali. Per la CPT a punta meccanica non calcola E′. R_pd resta in bozza ed è esclusa dal rapporto. Non esporta i risultati in CSV.
+Non propone valori caratteristici né di progetto (NTC 2018, §6.2.2; Circolare 7/2019, C6.2.2.3 e C6.2.2.4) né pressioni ammissibili. Non calcola N60 completo né (N1)60; le correzioni della Tab. 7 di Skempton (1986) si valuteranno solo in presenza di dati SPT reali. Per la CPT a punta meccanica non calcola E′. Non applica correzioni di N in falda né coefficienti di riduzione senza fonte; una sola correlazione per parametro.
 
 ## Dati
 L'app funziona nel browser, senza server: i dati restano sul dispositivo. Il file salvato (JSON) contiene solo i dati inseriti; i risultati si ricalcolano all'apertura. Il lavoro in corso è conservato anche nella memoria del browser e ripristinato alla riapertura della pagina, con un avviso; questa copia non sostituisce il file JSON, che resta il documento della prova. Chiudendo la pagina con modifiche non salvate su file, il browser chiede conferma.

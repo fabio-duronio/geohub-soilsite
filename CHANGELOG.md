@@ -1,5 +1,15 @@
 # Changelog
 
+## App 1.0.4 — 2026-12-16
+
+Versione stabile e confrontabile (scheda 1.0.4 approvata il 16/12/2026). Nessuna formula e nessun valore di calcolo cambiano rispetto alla 1.0.3; la versione del catalogo resta 1.0. I file della 1.0.3 restano validi.
+
+- **Stati**: R_pd, C_N, N60,E, (N1)60,E, Dr, φ′, c_u, E′ e M della DP, Dr, φ′, c_u e M della CPTM passano da «bozza» a «calcolabile con avvertenza», con le stesse avvertenze di validità. β e N_SPT,eq: «metodo Pasqualini ricostruito da fonte secondaria» (forma con m′ = 0 coincidente con EN ISO 22476-2:2005, Allegato E, eq. E.3), promozione rinviata alla 1.1. Tolta la parola «bozza» da intestazioni, titoli e nomi dei file PNG.
+- **Rapporto**: R_pd per lettura e per strato, β nello Strumento, N_SPT,eq nelle letture, con le dichiarazioni; parametri stimati inclusi per impostazione con l'avvertenza in testa (la casella serve a escluderli); tolta la conferma di stampa; nuova sezione «Differenze attese rispetto ad altri programmi».
+- **CSV**: pulsanti «CSV letture» e «CSV strati» (separatore «;», virgola decimale, UTF-8 con BOM).
+- **METODI.md**: nota sulla fonte e sulla direzione di β; sezione «Differenze attese rispetto ad altri programmi».
+- **Test**: catalogo e stati, rapporto (R_pd, β, N_SPT,eq, differenze), CSV con controllo indipendente in Python e nel browser, convenzioni di confronto su dati sintetici (β con altra SPT di riferimento, R_pd con altro conteggio delle aste, media di N per strato × coefficiente).
+
 ## App 1.0.3 — 2026-12-16
 
 Voce M5 dell'audit del 15/12/2026 e correzione di un commento. Nessuna formula e nessun valore di calcolo cambiano.

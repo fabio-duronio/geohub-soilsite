@@ -126,9 +126,9 @@ delete dp.strati[0].PI; M = mLetture(dp).righe; ok(M[0].valore === null && /PI n
 dp.strati[0].PI = "x"; ok(valida(dp).some((x) => /PI/.test(x)), "PI non numerico: errore");
 dp.strati[0].PI = 30; dp.strati[0].genesi = "lacustre";
 ok(deserializza(serializza(dp)).strati[0].genesi === "lacustre", "genesi e PI salvati nel file");
-const dS = datiStampa(dp, { dataStampa: "15/12/2026", parametri: true, conferma: true });
+const dS = datiStampa(dp, { dataStampa: "15/12/2026" }); // v1.0.4: parametri inclusi per impostazione
 ok(dS.sezioni[1].righe.some(([k, v]) => k === "E_R del penetrometro (%)" && v === "60") && dS.sezioni[1].righe.some(([k, v]) => k === "Motivazione di E_R" && v === "caso interno"), "E_R in Strumento (audit, voce 2)");
-const ingDp = dS.sezioni.at(-1).ingressi;
+const ingDp = dS.sezioni.find((x) => x.parametri).ingressi;
 ok(ingDp.intestazione.includes("f usato (Fig. 6-9)") && ingDp.righe[0][3] === "30" && ingDp.righe[0][4] === fDaPI(30).toFixed(2).replace(".", ","), "ingressi DP: PI e f usato: " + JSON.stringify(ingDp.righe[0]));
 
 // 5. Colori CARG (C1–C2)

@@ -37,7 +37,7 @@ await page.evaluate(() => {
 });
 const intest = await page.$$eval("#letture thead tr:last-child th", (th) => th.map((x) => x.textContent));
 // v0.4 (10/12/2026): N_SPT,eq non è più una colonna della vista principale; compare nel dettaglio di (N1)60,E
-ok(!intest.some((h) => h.startsWith("N_SPT,eq")) && intest.includes("(N1)60,E (bozza)"), "intestazione: " + intest);
+ok(!intest.some((h) => h.startsWith("N_SPT,eq")) && intest.includes("(N1)60,E"), "intestazione: " + intest);
 ok(intestazioniN60NonAmmesse(intest).length === 0 && !intest.some((h) => /β/.test(h)), "nessuna colonna N60/(N1)60 non ammessa né β: " + intest);
 const dettagli = () => page.$$eval("#letture tbody td.n160e", (td) => td.map((x) => x.title));
 // dalla v0.4.2 la colonna Avviso contiene in coda anche gli avvisi di φ′, c_u ed E′: qui non si controllano
@@ -84,7 +84,7 @@ const salvato = await page.evaluate(() => JSON.stringify(window.__soilsite.prova
 ok(!/N_SPT|nspt/.test(salvato), "N_SPT,eq non salvato nella prova");
 await page.evaluate(() => window.__soilsite.preparaStampa());
 const st = await page.textContent("#stampa");
-ok(!st.includes("N_SPT") && !st.includes("energia teorica"), "N_SPT,eq escluso dalla stampa");
+ok(st.includes("N_SPT,eq"), "N_SPT,eq nel rapporto (v1.0.4)");
 
 ok(errori.length === 0, "nessun errore in console: " + errori.join(" | "));
 await browser.close(); server.close();

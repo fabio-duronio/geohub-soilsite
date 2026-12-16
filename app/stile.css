@@ -158,7 +158,7 @@ tr.gruppi th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;border
   .st-param-riga{display:flex;gap:1mm;justify-content:center;margin-bottom:2mm;break-inside:avoid}
   img.profilo-param{height:100mm;width:auto}
 }
-#stampa-conferma-etichetta[hidden],#profilo-scelta[hidden]{display:none}
+#profilo-scelta[hidden]{display:none}
 @media print{#stampa table.st-tab.ingressi td,#stampa table.st-tab.ingressi th{font-size:7.5pt}}
 @media print{.st-piede{break-before:avoid;page-break-before:avoid}#stampa h3{break-after:avoid;page-break-after:avoid}}
 

@@ -39,13 +39,13 @@ await page.evaluate(() => {
   window.__soilsite.imposta(p);
 });
 const intest = await page.$$eval("#letture thead tr:last-child th", (th) => th.map((x) => x.textContent));
-// vista principale (v0.4, specifica approvata il 10/12/2026): σ′v0, (N1)60,E (bozza), Avviso; C_N, N_SPT,eq, N60,E nel dettaglio
+// vista principale (v0.4, specifica approvata il 10/12/2026): σ′v0, (N1)60,E, Avviso; C_N, N_SPT,eq, N60,E nel dettaglio
 // dal 10/12/2026 tra (N1)60,E e Avviso c'è la colonna di Dr (claude/soilsite-dr-specifica.md);
 // dalla v0.4.2 anche φ′, c_u ed E′ (claude/soilsite-v042-km1990-specifica.md)
-ok(intest.includes("(N1)60,E (bozza)") && intest.indexOf("Avviso") === intest.indexOf("(N1)60,E (bozza)") + 6
-  && intest[intest.indexOf("(N1)60,E (bozza)") + 1] === "Dr (%, bozza)", "(N1)60,E, Dr, φ′, c_u, E′, Avviso: " + intest);
-ok(intest.indexOf("σ′v0 (kPa)") >= 0 && intest.indexOf("σ′v0 (kPa)") < intest.indexOf("(N1)60,E (bozza)"), "σ′v0 prima di (N1)60,E: " + intest);
-for (const h of ["C_N (bozza)", "N60,E (bozza)", "N_SPT,eq (energia teorica, bozza)"]) ok(!intest.includes(h), `colonna «${h}» tolta: ` + intest);
+ok(intest.includes("(N1)60,E") && intest.indexOf("Avviso") === intest.indexOf("(N1)60,E") + 6
+  && intest[intest.indexOf("(N1)60,E") + 1] === "Dr (%)", "(N1)60,E, Dr, φ′, c_u, E′, Avviso: " + intest);
+ok(intest.indexOf("σ′v0 (kPa)") >= 0 && intest.indexOf("σ′v0 (kPa)") < intest.indexOf("(N1)60,E"), "σ′v0 prima di (N1)60,E: " + intest);
+for (const h of ["C_N", "N60,E", "N_SPT,eq (energia teorica, bozza)"]) ok(!intest.includes(h), `colonna «${h}» tolta: ` + intest);
 ok(intestazioniN60NonAmmesse(intest).length === 0, "intestazioni N60 non ammesse: " + intestazioniN60NonAmmesse(intest));
 const celle = () => page.$$eval("#letture tbody td.n160e", (td) => td.map((x) => x.textContent));
 const dettagli = () => page.$$eval("#letture tbody td.n160e", (td) => td.map((x) => x.title));
@@ -66,10 +66,10 @@ ok(D[1].startsWith("N_SPT,eq — · N60,E — · C_N "), "passaggi non calcolati
 
 // dichiarazione unica al posto delle quattro separate
 const d = await page.textContent("#bozze-dichiarazione");
-ok(await page.isVisible("#bozze-dichiarazione") && d.startsWith("Valori in bozza — solo per diagnostica e confronto.")
+ok(await page.isVisible("#bozze-dichiarazione") && d.startsWith("Valori stimati da correlazione, calcolabili con avvertenza.")
   && d.includes("Non usare questi valori come N60 o (N1)60 in una relazione geotecnica.")
   && d.includes("a N_SPT,eq è un'ipotesi di progetto; la validità delle correlazioni SPT per la punta conica non è generalmente provata (AGI 1977, §8.2.1)."), "dichiarazione unica: " + d);
-ok((await page.textContent("#bozze-dichiarazione strong")) === "Valori in bozza — solo per diagnostica e confronto.", "prima frase in grassetto");
+ok((await page.textContent("#bozze-dichiarazione strong")) === "Valori stimati da correlazione, calcolabili con avvertenza.", "prima frase in grassetto");
 for (const id of ["cn-dichiarazione", "nspteq-dichiarazione", "n60e-dichiarazione", "n160e-dichiarazione"]) ok(!(await page.$(`#${id}`)), `nessun #${id}`);
 
 // senza E_R: «—» con il motivo di N60,E, mai 0
@@ -83,9 +83,11 @@ if (process.env.SCREENSHOT) await page.locator("#s-letture").screenshot({ path: 
 // mai salvato, niente in stampa
 const salvato = await page.evaluate(() => JSON.stringify(window.__soilsite.prova));
 ok(!/N1_60_E|\(N1\)60,E/.test(salvato), "(N1)60,E non salvato nella prova");
+await page.uncheck("#stampa-parametri"); // v1.0.4: rapporto base (parametri inclusi per impostazione)
 await page.evaluate(() => window.__soilsite.preparaStampa());
-const st = await page.textContent("#stampa");
-ok(!st.includes("(N1)60,E") && !st.includes("Skempton"), "(N1)60,E escluso dalla stampa");
+const st = await page.$eval("#stampa", (e) => { const c = e.cloneNode(true); c.querySelectorAll(".st-dichiarazioni, .st-differenze").forEach((x) => x.remove()); return c.textContent; });
+await page.check("#stampa-parametri");
+ok(!st.includes("(N1)60,E") && !st.includes("Skempton"), "(N1)60,E escluso dal rapporto base");
 
 ok(errori.length === 0, "nessun errore in console: " + errori.join(" | "));
 await browser.close(); server.close();

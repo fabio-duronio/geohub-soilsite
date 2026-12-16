@@ -36,7 +36,7 @@ await page.evaluate(() => {
 });
 const intest = await page.$$eval("#letture thead tr:last-child th", (th) => th.map((x) => x.textContent));
 // v0.4 (10/12/2026): N60,E non è più una colonna della vista principale; compare nel dettaglio di (N1)60,E
-ok(!intest.includes("N60,E (bozza)") && intest.includes("(N1)60,E (bozza)"), "intestazione: " + intest);
+ok(!intest.includes("N60,E") && intest.includes("(N1)60,E"), "intestazione: " + intest);
 ok(intestazioniN60NonAmmesse(intest).length === 0, "intestazioni N60 non ammesse: " + intestazioniN60NonAmmesse(intest));
 const dettagli = () => page.$$eval("#letture tbody td.n160e", (td) => td.map((x) => x.title));
 // dalla v0.4.2 la colonna Avviso contiene in coda anche gli avvisi di φ′, c_u ed E′: qui non si controllano
@@ -86,8 +86,10 @@ const salvato = await page.evaluate(() => JSON.stringify(window.__soilsite.prova
 const s = JSON.parse(salvato).strumento;
 ok(s.E_R_percento === 75 && s.E_R_origine === "misurato" && s.E_R_motivazione === "certificato di taratura n. 1", "E_R salvato: " + JSON.stringify(s));
 ok(!/N60_E|N60,E/.test(salvato), "N60,E non salvato nella prova");
+await page.uncheck("#stampa-parametri"); // v1.0.4: rapporto base (parametri inclusi per impostazione)
 await page.evaluate(() => window.__soilsite.preparaStampa());
-const st = await page.textContent("#stampa");
+const st = await page.$eval("#stampa", (e) => { const c = e.cloneNode(true); c.querySelectorAll(".st-dichiarazioni, .st-differenze").forEach((x) => x.remove()); return c.textContent; });
+await page.check("#stampa-parametri");
 ok(!st.includes("N60,E") && !st.includes("E_R") && !st.includes("Skempton"), "N60,E ed E_R esclusi dalla stampa");
 
 ok(errori.length === 0, "nessun errore in console: " + errori.join(" | "));

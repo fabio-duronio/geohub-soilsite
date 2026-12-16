@@ -49,30 +49,33 @@ assert.equal(calcolaBeta(undefined).ok, false);
 
 // 5. dicitura approvata e riferimenti
 assert.equal(DICITURA_BETA,
-  "β — coefficiente di normalizzazione energetica DP/SPT, stato bozza. Rapporto tra il lavoro specifico nominale per colpo " +
-  "della prova DP e quello della prova SPT di riferimento. Le masse delle aste e dell'incudine non sono incluse né nella DP " +
+  "β — coefficiente di normalizzazione energetica DP/SPT, metodo di Pasqualini (1983) ricostruito da fonte secondaria (originale non consultato). " +
+  "Rapporto tra il lavoro specifico nominale per colpo e per unità di avanzamento della prova DP e quello della prova SPT di riferimento: " +
+  "N_SPT,eq = β · N_DP. Le masse delle aste e dell'incudine non sono incluse né nella DP " +
   "né nella SPT. L'ipotesi di uguale resistenza dinamica tra punta conica DP e campionatore SPT è un'assunzione di " +
   "normalizzazione, non una misura. Il valore non è una conversione normativa NDP→NSPT e non deve essere utilizzato come N_SPT,eq.");
-assert.ok(RIFERIMENTI_BETA.some((r) => r.includes("EN ISO 22476-2") && r.includes("E.3")));
+assert.ok(RIFERIMENTI_BETA.some((r) => r.includes("EN ISO 22476-2") && r.includes("E.3") && r.includes("Pasqualini (1983)") && r.includes("β > 1")));
 assert.ok(RIFERIMENTI_BETA.some((r) => r.includes("AGI 1977") && r.includes("§8.1")));
 
 // 6. catalogo: bozza, calcolabile, fuori dai documenti ufficiali; le correlazioni restano disabilitate
 // (N_SPT,eq è abilitato in bozza dalla specifica del 08/12/2026: test/nspteq.test.mjs)
-assert.equal(CATALOGO.beta.stato_fonte, "bozza");
+assert.equal(CATALOGO.beta.stato_fonte, "metodo_ricostruito");
 assert.ok(calcolabile("beta"));
-assert.equal(CATALOGO.beta.inclusione_documenti_ufficiali, "no");
+assert.equal(CATALOGO.beta.inclusione_documenti_ufficiali, "si"); // v1.0.4: β nello Strumento del rapporto
 assert.equal(CATALOGO.beta.derivazioni_automatiche, "nessuna");
-assert.equal(CATALOGO.beta.visibilita, "interfaccia_e_test_interni");
+assert.equal(CATALOGO.beta.visibilita, "interfaccia_test_e_rapporto");
 for (const id of ["N60", "N1_60"]) assert.ok(!calcolabile(id), id); // M (moduli) calcolabile in bozza dalla v1.0
 // β è un valore per prova, non una colonna delle letture
 const p = nuovaProva(); Object.assign(p.strumento, strumento());
 assert.ok(!colonneVisibili(p).some((c) => c.id === "beta"));
 
-// 7. non salvata nel JSON, assente dalla stampa
+// 7. non salvata nel JSON; dalla v1.0.4 nel rapporto
 assert.ok(!serializza(p).includes("beta"));
 p.cantiere = "Esempio"; p.id = "DP1";
 p.letture = [{ z_m: 0.2, N: 5, Nr: 0, stato: "valida" }, { z_m: 0.4, N: 6, Nr: 0, stato: "valida" }];
-const t = JSON.stringify(datiStampa(p, { dataStampa: "08/12/2026" }));
-for (const parola of ["β", "beta", "normalizzazione energetica", "N_SPT", "SPT di riferimento", "energia teorica"]) assert.ok(!t.includes(parola), `«${parola}» nella stampa`);
+// v1.0.4: β nello Strumento del rapporto (metodo ricostruito) e dicitura tra le dichiarazioni delle letture
+const ds = datiStampa(p, { dataStampa: "08/12/2026" });
+assert.equal(Object.fromEntries(ds.sezioni[1].righe)["β (Pasqualini 1983, metodo ricostruito)"], calcolaBeta(p.strumento).beta.toFixed(3).replace(".", ","));
+assert.ok(ds.sezioni[5].dichiarazioni.includes(DICITURA_BETA), "dicitura di β nel rapporto");
 
 console.log("ok beta");

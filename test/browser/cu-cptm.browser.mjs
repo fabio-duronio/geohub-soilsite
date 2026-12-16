@@ -37,7 +37,7 @@ await page.evaluate(() => {
   window.__soilsite.imposta(p);
 });
 const intest = await page.$$eval("#cptm-letture thead tr:last-child th", (th) => th.map((x) => x.textContent));
-ok(["σv0 (kPa)", "σ′v0 (kPa)", "c_u (kPa, bozza)", "Avviso c_u"].every((h) => intest.includes(h)), "colonne tensioni e c_u: " + intest);
+ok(["σv0 (kPa)", "σ′v0 (kPa)", "c_u (kPa)", "Avviso c_u"].every((h) => intest.includes(h)), "colonne tensioni e c_u: " + intest);
 const col = (cls) => page.$$eval(`#cptm-letture tbody td.${cls}`, (td) => td.map((x) => x.textContent));
 ok(JSON.stringify(await col("sv0")) === JSON.stringify(["9,0", "18,0", "37,0", "76,0", "135,0"]), "σv0: " + await col("sv0"));
 ok((await col("cu")).every((x) => x === "—"), "senza N_k nessun c_u");
@@ -83,10 +83,12 @@ ok((await page.textContent("#cptm-tensioni-dichiarazione")).includes("AGI 1977")
 
 // profilo: quattro pannelli; stampa: tensioni sì, c_u no, tre immagini di profilo
 ok((await page.$$eval("#cptm-profilo canvas", (c) => c.length)) === 4, "quattro pannelli del profilo");
+await page.uncheck("#stampa-parametri"); // v1.0.4: rapporto base (parametri inclusi per impostazione)
 ok(await page.evaluate(() => window.__soilsite.preparaStampa()) === null, "stampa non bloccata");
-const st = await page.$eval("#stampa", (e) => e.textContent);
+const st = await page.$eval("#stampa", (e) => { const c = e.cloneNode(true); c.querySelectorAll(".st-differenze").forEach((x) => x.remove()); return c.textContent; });
 ok(st.includes("σv0 (kPa)") && st.includes("σ′v0 (kPa)") && !/c_u|N_k/.test(st), "stampa: tensioni senza c_u");
 ok((await page.$$eval("#stampa img.profilo-cptm", (im) => im.length)) === 3, "stampa: tre immagini di profilo");
+await page.check("#stampa-parametri");
 
 ok(errori.length === 0, "errori in console: " + errori.join(" | "));
 await browser.close(); server.close();

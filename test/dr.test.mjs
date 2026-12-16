@@ -87,16 +87,16 @@ ok(calcolaDr(15, 48.9).avviso === AV_SV && calcolaDr(15, 245.1).avviso === AV_SV
 
 // 4. catalogo e colonne
 const v = CATALOGO.I_D;
-ok(v.stato_fonte === "bozza" && calcolabile("I_D") && v.unita === "%", "I_D in bozza, calcolabile, in %");
+ok(v.stato_fonte === "calcolabile_con_avvertenza" && calcolabile("I_D") && v.unita === "%", "I_D in bozza, calcolabile, in %");
 ok(v.parametro === "Densità relativa Dr da (N1)60,E (Skempton 1986)", v.parametro);
 ok(v.fonte === "Skempton 1986, Géotechnique 36(3), p. 444 e p. 446", v.fonte);
-ok(v.inclusione_documenti_ufficiali === "rapporto_facoltativo" && v.derivazioni_automatiche === "nessuna" && v.avvertenza_obbligatoria === "si"
-  && v.visibilita === "interfaccia_test_e_rapporto_facoltativo", "proprietà della bozza");
+ok(v.inclusione_documenti_ufficiali === "si" && v.derivazioni_automatiche === "nessuna" && v.avvertenza_obbligatoria === "si"
+  && v.visibilita === "interfaccia_test_e_rapporto", "proprietà della bozza");
 for (const id of ["N60", "N1_60"]) ok(!calcolabile(id), `${id} disabilitata`); // M calcolabile in bozza dalla v1.0
 p = base();
 const pr = colonnePrincipali(p).map((c) => c.id);
 ok(pr.indexOf("I_D") === pr.indexOf("N1_60_E") + 1, "Dr dopo (N1)60,E: " + pr);
-ok(colonneVisibili(p).find((c) => c.id === "I_D").etichetta === "Dr (%, bozza)", "etichetta");
+ok(colonneVisibili(p).find((c) => c.id === "I_D").etichetta === "Dr (%)", "etichetta");
 const rc = righeCalcolate(p);
 ok(Math.abs(rc[0].I_D - drLetture(p).righe[0].valore) <= 1e-15 && rc[1].I_D === null, "righe calcolate");
 
@@ -106,7 +106,8 @@ ok(!/I_D|"Dr|Densità relativa/.test(txt), "Dr nel file");
 assert.deepEqual(deserializza(txt), p);
 ok(Object.keys(nuovaProva().strumento).every((k) => !/dr|I_D|A_DR/i.test(k)), "nessun campo nuovo");
 p.cantiere = "Esempio"; p.id = "DP1";
-const t = JSON.stringify(datiStampa(p, { dataStampa: "10/12/2026" }));
+const testoBase = (d) => JSON.stringify({ ...d, sezioni: d.sezioni.filter((s) => !s.differenze).map(({ dichiarazioni, ...s }) => s) }); // v1.0.4: rapporto base, senza parametri, differenze e dichiarazioni di R_pd e β
+const t = testoBase(datiStampa(p, { dataStampa: "10/12/2026", parametri: false }));
 for (const parola of ["Dr", "I_D", "Densità relativa", "Skempton"]) ok(!t.includes(parola), `«${parola}» nella stampa`);
 
 console.log("ok dr:", n, "controlli");

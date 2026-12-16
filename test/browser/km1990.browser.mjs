@@ -40,8 +40,8 @@ await page.evaluate(() => {
 const AV_Z = "φ′: z < 2 m, correlazione da non usare a profondità molto basse (Kulhawy & Mayne 1990, p. 4-14)";
 const AV_CU = "c_u: strato senza limo, argilla o torba; l'eq. 4-59 è per terreni coesivi (Kulhawy & Mayne 1990, p. 4-53)";
 const intest = await page.$$eval("#letture thead tr:last-child th", (th) => th.map((x) => x.textContent));
-const iDr = intest.indexOf("Dr (%, bozza)");
-ok(iDr >= 0 && JSON.stringify(intest.slice(iDr, iDr + 6)) === JSON.stringify(["Dr (%, bozza)", "φ′ (°, bozza)", "c_u (kPa, bozza)", "E′ (MPa, bozza)", "M (MPa, bozza)", "Avviso"]),
+const iDr = intest.indexOf("Dr (%)");
+ok(iDr >= 0 && JSON.stringify(intest.slice(iDr, iDr + 6)) === JSON.stringify(["Dr (%)", "φ′ (°)", "c_u (kPa)", "E′ (MPa)", "M (MPa)", "Avviso"]),
   "colonne dopo Dr: " + intest);
 ok(intestazioniN60NonAmmesse(intest).length === 0, "intestazioni N60 non ammesse: " + intestazioniN60NonAmmesse(intest));
 const col = (cls) => page.$$eval(`#letture tbody td.${cls}`, (td) => td.map((x) => x.textContent));
@@ -105,8 +105,10 @@ if (process.env.SCREENSHOT) await page.locator("#s-letture").screenshot({ path: 
 // valori mai salvati; caso_E nel file; niente in stampa
 const salvato = await page.evaluate(() => JSON.stringify(window.__soilsite.prova));
 ok(salvato.includes('"caso_E":"con_fini"') && !/"phi"|"S_u"|"E_ds"|Kulhawy/.test(salvato), "nel file solo caso_E");
+await page.uncheck("#stampa-parametri"); // v1.0.4: rapporto base (parametri inclusi per impostazione)
 await page.evaluate(() => window.__soilsite.preparaStampa());
-const st = await page.textContent("#stampa");
+const st = await page.$eval("#stampa", (e) => { const c = e.cloneNode(true); c.querySelectorAll(".st-dichiarazioni, .st-differenze").forEach((x) => x.remove()); return c.textContent; });
+await page.check("#stampa-parametri");
 ok(!st.includes("φ′") && !st.includes("c_u") && !st.includes("E′") && !st.includes("Kulhawy"), "esclusi dalla stampa");
 
 ok(errori.length === 0, "nessun errore in console: " + errori.join(" | "));

@@ -37,7 +37,7 @@ await page.evaluate(() => {
   window.__soilsite.imposta(p);
 });
 const intest = await page.$$eval("#letture thead tr:last-child th", (th) => th.map((x) => x.textContent));
-ok(intest.includes("R_pd (MPa) – bozza"), "intestazione della colonna: " + intest);
+ok(intest.includes("R_pd (MPa)"), "intestazione della colonna: " + intest);
 const celle = () => page.$$eval("#letture tbody td.rpd", (td) => td.map((x) => ({ valore: x.querySelector(".valore").textContent, riga: x.querySelector(".tratto").textContent, titolo: x.title })));
 let C = await celle();
 ok(C.length === 8, "una cella R_pd per riga");

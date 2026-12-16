@@ -1,5 +1,5 @@
 // Sintesi dei parametri stimati per strato, profili e quadro delle correlazioni (v1.0, scheda approvata il 15/12/2026, D1).
-// Funzione pura, per l'interfaccia e per la sezione facoltativa del rapporto; nulla si salva. Tutte le voci restano in bozza.
+// Funzione pura, per l'interfaccia e per la sezione del rapporto; nulla si salva. v1.0.4: voci «calcolabili con avvertenza», sezione inclusa per impostazione.
 // Per ogni strato e parametro: letture valide assegnate, numero di valori validi, media, s (n − 1), min, max (correla → aggrega),
 // valore dagli ingressi medi (aggrega → correla), differenza, e motivi degli eventuali «—» con il loro conteggio.
 import { assegnaLetture, fmt } from "./strati.js";
@@ -14,8 +14,11 @@ import { phiLetture, cuLetture, eLetture, mLetture, calcolaPhi, calcolaCu, calco
 import { cuCptmLetture, calcolaCuCptm } from "../moduli/cu-cptm.js";
 import { cptmSabbieLetture, qcElettrica, calcolaDrCptm, calcolaPhiCptm, alfaSabbie, calcolaM, Q_C, coesivo } from "../moduli/cptm-sabbie.js";
 
-export const TITOLO_SINTESI = "Parametri stimati da correlazione (bozza)";
-export const CONFERMA_STAMPA = "Ho verificato dati, applicabilità e risultati";
+export const TITOLO_SINTESI = "Parametri stimati da correlazione";
+// v1.0.4 (scheda approvata il 16/12/2026): tolta la conferma di stampa; l'avvertenza resta in testa alla sezione.
+export const AVVERTENZA_PARAMETRI = "Avvertenza: valori stimati da correlazioni empiriche, calcolabili con avvertenza. Non sono valori misurati, " +
+  "né caratteristici né di progetto: l'utente verifica dati, applicabilità e risultati; la scelta dei valori caratteristici resta del progettista " +
+  "(NTC 2018, §6.2.2; Circolare n. 7/2019, C6.2.2.3 e C6.2.2.4).";
 export const NOTA_SINTESI = "Correla → aggrega: statistiche dei valori di riga (n validi, media, s con divisore n − 1, min, max). " +
   "Aggrega → correla: parametro calcolato dagli ingressi medi delle stesse righe. La differenza è mostrata sempre; nessun valore caratteristico (NTC 2018, §6.2.2).";
 
@@ -170,7 +173,7 @@ export function sintesiParametri(p) {
       punti.push({ x: v, y: r.z }); prec = r.strato;
     }
     while (punti.at(-1) === null) punti.pop();
-    return { id, etichetta: `${etichetta.replace(")", ", bozza)")}`, punti };
+    return { id, etichetta: `${etichetta}`, punti };
   });
   return { parametri, strati, profili, quadro: p.tipo_prova === "CPTM" ? QUADRO_CPTM : QUADRO_DP };
 }
@@ -203,16 +206,15 @@ export function baseProfilo(p) {
   return base;
 }
 
-/** Sezione facoltativa del rapporto (D1–D2): null se non richiesta; { bloccata } senza la conferma di verifica. */
+/** Sezione del rapporto con i parametri stimati: null se esclusa dall'utente (opz.parametri === false). */
 export function sezioneParametri(p, opz, numero, dichiarazioni) {
-  if (!opz.parametri) return null;
-  if (!opz.conferma) return { bloccata: `Stampa non disponibile: per includere i parametri stimati confermare «${CONFERMA_STAMPA}».` };
+  if (opz.parametri === false) return null;
   const S = sintesiParametri(p);
   const base = baseProfilo(p);
-  return { base, colonna: datiColonna(p), titolo: `${numero}. ${TITOLO_SINTESI}`, parametri: true, dichiarazioni, nota: NOTA_SINTESI,
+  return { base, colonna: datiColonna(p), titolo: `${numero}. ${TITOLO_SINTESI}`, parametri: true, avvertenza: AVVERTENZA_PARAMETRI, dichiarazioni, nota: NOTA_SINTESI,
     ingressi: ingressiDichiarati(p),
     tabella: { intestazione: INTESTAZIONE_SINTESI, righe: righeSintesi(S) }, sintesiStrati: { intestazione: INTESTAZIONE_SINTESI_BREVE, gruppi: tabellaSintesi(S) },
     profili: S.profili,
     quadro: { intestazione: INTESTAZIONE_QUADRO, righe: S.quadro.map((r) => [...r]) },
-    conferma: `Il redattore ha confermato in stampa: «${CONFERMA_STAMPA}». Esclusi R_pd e i passaggi intermedi (N_SPT,eq, N60,E, C_N, q_c,E).` };
+    conferma: "Esclusi da questa sezione i passaggi intermedi (N60,E, C_N, (N1)60,E, q_c,E)." };
 }

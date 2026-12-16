@@ -7,6 +7,7 @@ import { fmt } from "./strati.js";
 import { DICITURA, VERSIONE_APP, VERSIONE_CATALOGO } from "./stampa.js";
 import { tensioniLetture } from "../moduli/tensioni.js";
 import { sezioneParametri } from "./sintesi.js";
+import { sezioneDifferenze } from "./differenze.js";
 import { DICHIARAZIONE_CU_CPTM } from "../moduli/cu-cptm.js";
 import { DICHIARAZIONE_CPTM_SABBIE } from "../moduli/cptm-sabbie.js";
 
@@ -28,7 +29,7 @@ export function datiStampaCptm(p, opz = {}) {
   if (validaCptm(p).length) return esito("Stampa non disponibile: i dati hanno errori (vedi Controlli).");
   if (!(p.letture ?? []).length) return esito("Stampa non disponibile: nessuna lettura inserita.");
 
-  const par = sezioneParametri(p, opz, 9, [DICHIARAZIONE_CU_CPTM, DICHIARAZIONE_CPTM_SABBIE]); // v1.0, D1–D2: sezione facoltativa
+  const par = sezioneParametri(p, opz, 9, [DICHIARAZIONE_CU_CPTM, DICHIARAZIONE_CPTM_SABBIE]); // v1.0.4: inclusa per impostazione, esclusa solo con opz.parametri === false
   if (par?.bloccata) return esito(par.bloccata);
   const s = p.strumento, ten = tensioniLetture(p), R = righeCptm(p), S = statisticheCptm(p), prof = datiProfiloCptm(p), colonna = datiColonna(p), av = avvisiCptm(p);
   const id = [["Cantiere", testo(p.cantiere)], ["Identificativo prova", testo(p.id)], ["Data della prova", testo(p.data_prova)],
@@ -67,5 +68,6 @@ export function datiStampaCptm(p, opz = {}) {
     { titolo: "7. Letture", tabella: letture, descrizione: "q_c e f_s sono convertite in kPa dall'unità dichiarata; R_f è calcolata solo con q_c > 0 e f_s inserita. " + ten.dichiarazioni.join(" ") },
     { titolo: "8. Avvisi, note e dicitura", avvisi, note, dicitura: DICITURA },
     ...(par ? [par] : []),
+    sezioneDifferenze(p, par ? 10 : 9), // v1.0.4, voce 3
   ]);
 }

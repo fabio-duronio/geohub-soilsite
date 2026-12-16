@@ -66,9 +66,9 @@ p = prova(AGI, [L(0.2, 10), L(0.4, 10)]); assert.deepEqual(valori(p), [null, nul
 
 // 5. D4: catalogo bozza/calcolabile, solo interfaccia; N60, (N1)60 e correlazioni restano disabilitate
 const v = CATALOGO.N_SPT_eq;
-assert.equal(v.stato_fonte, "bozza"); assert.ok(calcolabile("N_SPT_eq"));
-assert.equal(v.inclusione_documenti_ufficiali, "no"); assert.equal(v.derivazioni_automatiche, "nessuna");
-assert.equal(v.visibilita, "interfaccia_e_test_interni"); assert.equal(v.avvertenza_obbligatoria, "si");
+assert.equal(v.stato_fonte, "metodo_ricostruito"); assert.ok(calcolabile("N_SPT_eq"));
+assert.equal(v.inclusione_documenti_ufficiali, "si"); assert.equal(v.derivazioni_automatiche, "nessuna");
+assert.equal(v.visibilita, "interfaccia_test_e_rapporto"); assert.equal(v.avvertenza_obbligatoria, "si");
 assert.ok(v.fonte.includes("E.3") && v.fonte.includes("AGI 1977"));
 for (const id of ["N60", "N1_60"]) assert.ok(!calcolabile(id), id); // M (moduli) calcolabile in bozza dalla v1.0
 p = prova(DPSH_B, [L(0.2, 10), L(0.4, null, "rifiuto")]);
@@ -77,12 +77,12 @@ assert.ok(!colonneVisibili(p).some((c) => ["N60", "N1_60", "beta"].includes(c.id
 const rc = righeCalcolate(p);
 close(rc[0].N_SPT_eq, 15.12); assert.equal(rc[1].N_SPT_eq, null); assert.equal(rc[0].N60, null); assert.equal(rc[0].N1_60, null);
 
-// 6. mai salvato nel JSON, assente dalla stampa
+// 6. mai salvato nel JSON; dalla v1.0.4 nel rapporto (colonna N_SPT,eq e β nello Strumento)
 const txt = serializza(p);
 assert.ok(!txt.includes("N_SPT") && !txt.includes("nspt"), "N_SPT,eq nel file");
 assert.deepEqual(deserializza(txt), p);
 p.cantiere = "Esempio"; p.id = "DP1";
 const t = JSON.stringify(datiStampa(p, { dataStampa: "08/12/2026" }));
-for (const parola of ["N_SPT", "energia teorica", "β", "SPT equivalente"]) assert.ok(!t.includes(parola), `«${parola}» nella stampa`);
+for (const parola of ["N_SPT,eq", "β (Pasqualini 1983, metodo ricostruito)", "Pasqualini (1983) ricostruito"]) assert.ok(t.includes(parola), `«${parola}» nella stampa`);
 
 console.log("ok nspteq");

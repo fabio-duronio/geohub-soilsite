@@ -1,5 +1,6 @@
 import { nuovaProva, valida, serializza, deserializza, STATI_LETTURA, SOGLIE_PREDEFINITE } from "../modello/prova.js";
 import { statisticheStrati } from "../modello/statistiche.js";
+import { csvLetture, csvStrati, nomeCsv, BOM } from "../modello/csv.js";
 import { colonneVisibili, colonnePrincipali } from "../modello/colonne.js";
 import { leggiLetture } from "../importa/incolla.js";
 import { assegnaLetture, eliminaStrato, nuovoIdStrato, fmt } from "../modello/strati.js";
@@ -175,8 +176,8 @@ function disegnaLetture() {
     ...gr("Resistenza", nRes), ...gr("Deformabilità", nDef), ...gr("Avvisi", conN160e ? 1 : 0), el("th", {}, ""));
   const t = el("table", {}, el("thead", {}, gruppi, el("tr", {}, ...cols.map((c) => el("th", {}, intest[c.id])), el("th", {}, "Stato"), el("th", {}, "Strato"),
     ...colTens.map((c) => thNum(c.etichetta)),
-    ...(conRpd ? [thNum("R_pd (MPa) – bozza")] : []),
-    ...(conN160e ? [thNum("(N1)60,E (bozza)"), ...(conDr ? [thNum("Dr (%, bozza)")] : []),
+    ...(conRpd ? [thNum("R_pd (MPa)")] : []),
+    ...(conN160e ? [thNum("(N1)60,E"), ...(conDr ? [thNum("Dr (%)")] : []),
       ...KM.map(([id]) => thNum(etKM[id])), el("th", {}, "Avviso")] : []), el("th", {}, ""))));
   const tb = el("tbody");
   const ass = assegnaLetture(p).righe;
@@ -211,7 +212,7 @@ function disegnaStrati() {
   const t = el("table", {}, el("thead", {}, el("tr", {}, ...["Strato", "Da (m)", "A (m)", "Natura del terreno", "Retino CARG (colonna)", "γ (kN/m³)", "γsat (kN/m³)",
     "Genesi (colore CARG)",
     ...(conE ? ["Caso di E′ (Kulhawy & Mayne 1990, eq. 5-26)"] : []), ...(conPI ? ["PI (%) per M (f usato)"] : []),
-    ...(isCptm() ? ["N_k (c_u, bozza)", "N_k,max (facoltativo)", "Origine di N_k", "Motivazione di N_k", "",
+    ...(isCptm() ? ["N_k (c_u)", "N_k,max (facoltativo)", "Origine di N_k", "Motivazione di N_k", "",
       "Compressibilità (Q_C)", "OCR", "α di M (coesivi)", "Origine di α", "Motivazione di α", ""] : []), ""].map((h) => el("th", {}, h)))));
   const tb = el("tbody");
   p.strati.forEach((s, i) => {
@@ -407,7 +408,7 @@ const virgola = (x, c) => x.toFixed(c).replace(".", ",");
 function disegnaBeta() {
   const b = calcolaBeta(strumentoDiCalcolo(p.strumento));
   const esito = b.ok
-    ? el("p", {}, `β = ${virgola(b.beta, 3)} (bozza) · lavoro specifico nominale per colpo: DP ${virgola(b.lavoro_DP_kJ_m2, 1)} kJ/m² ` +
+    ? el("p", {}, `β = ${virgola(b.beta, 3)} (metodo Pasqualini ricostruito) · lavoro specifico nominale per colpo: DP ${virgola(b.lavoro_DP_kJ_m2, 1)} kJ/m² ` +
         `su passo ${virgola(passoDiCalcolo(p.strumento), 2)} m; SPT di riferimento ${virgola(b.lavoro_SPT_kJ_m2, 1)} kJ/m² su 0,30 m`)
     : el("p", {}, `β non calcolata (${b.motivo})`);
   $("beta").replaceChildren(esito, el("ul", {}, el("li", {}, DICITURA_BETA), ...RIFERIMENTI_BETA.map((r) => el("li", {}, r))));
@@ -593,15 +594,31 @@ $("salva").addEventListener("click", () => {
 let ultimaColonnaStampa = null; // posizione della colonna nell'immagine stampata (per i controlli)
 function preparaStampa() {
   const d = datiStampa(p, { allegato: $("stampa-allegato").value, avvisoPreset: p.strumento.preset === "AGI 1977" ? AVVISO_AGI : null,
-    parametri: $("stampa-parametri").checked, conferma: $("stampa-conferma").checked });
+    parametri: $("stampa-parametri").checked });
   ultimaColonnaStampa = costruisciStampa($("stampa"), d);
   $("stampa-messaggio").hidden = !d.bloccata; $("stampa-messaggio").textContent = d.bloccata ?? "";
   return d.bloccata;
 }
 $("stampa-avvia").addEventListener("click", () => { if (!preparaStampa()) window.print(); });
-// D1–D2 (v1.0): casella dei parametri stimati, spenta di default; con la casella accesa la stampa chiede la conferma di verifica
-$("stampa-parametri").addEventListener("change", () => { $("stampa-conferma-etichetta").hidden = !$("stampa-parametri").checked; if (!$("stampa-parametri").checked) $("stampa-conferma").checked = false; $("stampa-messaggio").hidden = true; });
+// v1.0.4: casella dei parametri stimati accesa per impostazione, senza conferma (l'avvertenza è stampata in testa alla sezione)
+$("stampa-parametri").addEventListener("change", () => { $("stampa-messaggio").hidden = true; });
 window.addEventListener("beforeprint", preparaStampa); // anche con Ctrl+P
+
+// v1.0.4 (voce 4): esportazione CSV per lettura e per strato; con errori nei dati l'esportazione è bloccata con il motivo.
+function scaricaCsv(tipo) {
+  const errori = valida(p).concat(p.letture.some((r) => Number.isNaN(r.z_m) || Number.isNaN(r.N) || Number.isNaN(r.qc) || Number.isNaN(r.fs)) ? ["valore non leggibile"] : []);
+  if (errori.length || !(p.letture ?? []).length) {
+    $("stampa-messaggio").textContent = errori.length ? "Esportazione CSV non disponibile: i dati hanno errori (vedi Controlli)." : "Esportazione CSV non disponibile: nessuna lettura inserita.";
+    $("stampa-messaggio").hidden = false; return;
+  }
+  $("stampa-messaggio").hidden = true;
+  const testo = BOM + (tipo === "letture" ? csvLetture(p) : csvStrati(p));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([testo], { type: "text/csv;charset=utf-8" }));
+  a.download = nomeCsv(p, tipo); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$("csv-letture").addEventListener("click", () => scaricaCsv("letture"));
+$("csv-strati").addEventListener("click", () => scaricaCsv("strati"));
 
 // B03 – bozza locale e avviso all'uscita (specifica del 08/12/2026). La bozza si aggiorna a ogni controllo,
 // anche con dati incompleti; il riferimento «salvato» è l'ultimo file salvato o aperto. Se il browser non

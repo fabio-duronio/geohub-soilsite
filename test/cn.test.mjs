@@ -70,7 +70,7 @@ assert.deepEqual(cnLetture(nuovaProva()).righe, []);
 // 6. catalogo, colonna e righe calcolate
 const v = CATALOGO.C_N;
 assert.ok(v, "voce C_N nel catalogo");
-assert.equal(v.stato_fonte, "bozza"); assert.ok(calcolabile("C_N"));
+assert.equal(v.stato_fonte, "calcolabile_con_avvertenza"); assert.ok(calcolabile("C_N"));
 assert.equal(v.inclusione_documenti_ufficiali, "no"); assert.equal(v.derivazioni_automatiche, "nessuna");
 assert.equal(v.avvertenza_obbligatoria, "si"); assert.equal(v.visibilita, "interfaccia_e_test_interni");
 assert.ok(v.fonte.includes("Youd, Idriss et al. 2001") && v.fonte.includes("eq. 9"));
@@ -78,7 +78,7 @@ for (const id of ["N60", "N1_60"]) assert.ok(!calcolabile(id), id); // M (moduli
 p = base(); p.letture = [L(5)];
 const ids = colonneVisibili(p).map((c) => c.id);
 assert.equal(ids.indexOf("C_N"), ids.indexOf("sigma_v0_eff") + 1, "C_N dopo σ′v0: " + ids);
-assert.equal(colonneVisibili(p).find((c) => c.id === "C_N").etichetta, "C_N (bozza)");
+assert.equal(colonneVisibili(p).find((c) => c.id === "C_N").etichetta, "C_N");
 const rc = righeCalcolate(p);
 close(rc[0].C_N, 1.0); assert.equal(rc[0].N1_60, null);
 
@@ -87,7 +87,8 @@ const txt = serializza(p);
 assert.ok(!txt.includes("C_N") && !txt.includes("\"cn"), "C_N nel file");
 assert.deepEqual(deserializza(txt), p);
 p.cantiere = "Esempio"; p.id = "DP1";
-const t = JSON.stringify(datiStampa(p, { dataStampa: "09/12/2026" }));
+const testoBase = (d) => JSON.stringify({ ...d, sezioni: d.sezioni.filter((s) => !s.differenze).map(({ dichiarazioni, ...s }) => s) }); // v1.0.4: rapporto base, senza parametri, differenze e dichiarazioni di R_pd e β
+const t = testoBase(datiStampa(p, { dataStampa: "09/12/2026", parametri: false }));
 for (const parola of ["C_N", "Youd", "Liao"]) assert.ok(!t.includes(parola), `«${parola}» nella stampa`);
 
 console.log("ok cn");

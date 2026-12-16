@@ -18,9 +18,9 @@ const ok = (c, m) => { assert.ok(c, m); n++; };
 //    frase su Dr aggiunta prima dell'ultima (specifica approvata il 10/12/2026, claude/soilsite-dr-specifica.md, §5);
 //    φ′, c_u ed E′ nella prima frase e nelle frasi prima dell'ultima (claude/soilsite-v042-km1990-specifica.md, §3)
 ok(DICHIARAZIONE_BOZZE ===
-  "Valori in bozza — solo per diagnostica e confronto. " +
+  "Valori stimati da correlazione, calcolabili con avvertenza. " + // v1.0.4 (scheda approvata il 16/12/2026)
   "N_SPT,eq, N60,E, (N1)60,E, Dr, φ′, c_u, E′ e M derivano da una prova DP convertita in SPT e non sono valori misurati. " +
-  "N_SPT,eq applica la relazione energetica della EN ISO 22476-2, Allegato E, eq. E.3, con la convenzione C1 sulle masse. " +
+  "N_SPT,eq applica il β di Pasqualini (1983), ricostruito da fonte secondaria, nella forma della EN ISO 22476-2, Allegato E, eq. E.3, con la convenzione C1 sulle masse. " +
   "N60,E applica la sola correzione energetica di Skempton (1986), eq. (8). " +
   "(N1)60,E applica la normalizzazione di Youd, Idriss et al. (2001), eq. (9), con C_N ≤ 1,7. " +
   "Non sono incluse correzioni per lunghezza delle aste, campionatore e diametro del foro. " +

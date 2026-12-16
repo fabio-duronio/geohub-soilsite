@@ -113,17 +113,17 @@ for (const [id, par, fonte, unita] of [
   ["S_u", "Resistenza non drenata c_u da N60,E (Kulhawy & Mayne 1990)", "Kulhawy & Mayne 1990, EPRI EL-6800, eq. 4-59, p. 4-53", "kPa"],
   ["E_ds", "Modulo di Young drenato E′ da N60,E (Kulhawy & Mayne 1990)", "Kulhawy & Mayne 1990, EPRI EL-6800, eq. 5-26a–c, pp. 5-17 e 5-18", "MPa"]]) {
   const v = CATALOGO[id];
-  ok(v && v.parametro === par && v.fonte === fonte && v.unita === unita && v.stato_fonte === "bozza" && calcolabile(id), `${id}: ` + JSON.stringify(v));
-  ok(v.inclusione_documenti_ufficiali === "rapporto_facoltativo" && v.derivazioni_automatiche === "nessuna" && v.avvertenza_obbligatoria === "si"
-    && v.visibilita === "interfaccia_test_e_rapporto_facoltativo", `${id}: proprietà della bozza`);
+  ok(v && v.parametro === par && v.fonte === fonte && v.unita === unita && v.stato_fonte === "calcolabile_con_avvertenza" && calcolabile(id), `${id}: ` + JSON.stringify(v));
+  ok(v.inclusione_documenti_ufficiali === "si" && v.derivazioni_automatiche === "nessuna" && v.avvertenza_obbligatoria === "si"
+    && v.visibilita === "interfaccia_test_e_rapporto", `${id}: proprietà della bozza`);
 }
-ok(calcolabile("moduli") && CATALOGO.moduli.stato_fonte === "bozza" && /edometrico/.test(CATALOGO.moduli.parametro), "M in bozza dalla v1.0: " + CATALOGO.moduli.parametro);
+ok(calcolabile("moduli") && CATALOGO.moduli.stato_fonte === "calcolabile_con_avvertenza" && /edometrico/.test(CATALOGO.moduli.parametro), "M in bozza dalla v1.0: " + CATALOGO.moduli.parametro);
 for (const id of ["N60", "N1_60"]) ok(!calcolabile(id), `${id} disabilitata`);
 p = base();
 const pr = colonnePrincipali(p).map((x) => x.id);
 ok(JSON.stringify(pr.slice(pr.indexOf("N1_60_E"))) === JSON.stringify(["N1_60_E", "I_D", "phi", "S_u", "E_ds", "moduli"]), "ordine (M dalla v1.0): " + pr);
 const et = Object.fromEntries(colonneVisibili(p).map((x) => [x.id, x.etichetta]));
-ok(et.phi === "φ′ (°, bozza)" && et.S_u === "c_u (kPa, bozza)" && et.E_ds === "E′ (MPa, bozza)", "etichette: " + JSON.stringify(et));
+ok(et.phi === "φ′ (°)" && et.S_u === "c_u (kPa)" && et.E_ds === "E′ (MPa)", "etichette: " + JSON.stringify(et));
 const rc = righeCalcolate(p);
 ok(rc[4].phi === phi[4].valore && rc[4].S_u === cu[4].valore && rc[4].E_ds === e[4].valore && rc[1].phi === null && rc[4].moduli === null, "righe calcolate");
 
@@ -137,7 +137,8 @@ for (const x of [null, "con_fini", "pulite_NC", "pulite_OC"]) { const q = base(u
 const err = base(undefined, "sabbia", "NC");
 ok(valida(err).includes("strati[0].caso_E: ammessi solo «con_fini», «pulite_NC», «pulite_OC» o vuoto"), "caso_E non valido: " + valida(err));
 p.cantiere = "Esempio"; p.id = "DP1";
-const t = JSON.stringify(datiStampa(p, { dataStampa: "10/12/2026" }));
+const testoBase = (d) => JSON.stringify({ ...d, sezioni: d.sezioni.filter((s) => !s.differenze).map(({ dichiarazioni, ...s }) => s) }); // v1.0.4: rapporto base, senza parametri, differenze e dichiarazioni di R_pd e β
+const t = testoBase(datiStampa(p, { dataStampa: "10/12/2026", parametri: false }));
 for (const parola of ["φ′", "c_u", "E′", "Kulhawy", "caso_E"]) ok(!t.includes(parola), `«${parola}» nella stampa`);
 
 console.log("ok km1990:", n, "controlli");
