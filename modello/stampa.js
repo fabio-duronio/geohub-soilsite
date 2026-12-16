@@ -143,7 +143,8 @@ export function datiStampa(p, opz = {}) {
     { titolo: "6. Letture", tabella: letture,
       descrizione: "Tratto: dalla profondità della riga precedente, di qualunque stato (o, per la prima riga, dal fondo del preforo o dal piano campagna), " +
         `alla profondità z della lettura. ${DICHIARAZIONE_RIFIUTO} ${ten.dichiarazioni.join(" ")}`,
-      dichiarazioni: [DICITURA_BETA, `R_pd: ${AVVERTENZA_RPD}`, ...DICHIARAZIONI_RPD, ...rpd.avvisi] },
+      // C5 dell'audit: la nota sul test numerico interno resta nell'interfaccia, non nel rapporto
+      dichiarazioni: [DICITURA_BETA, `R_pd: ${AVVERTENZA_RPD}`, ...DICHIARAZIONI_RPD.filter((x) => !x.startsWith("Test numerico interno")), ...rpd.avvisi] },
     { titolo: "7. Avvisi, note e dicitura", avvisi, note, dicitura: DICITURA },
     ...(par ? [par] : []),
     sezioneDifferenze(p, par ? 9 : 8),

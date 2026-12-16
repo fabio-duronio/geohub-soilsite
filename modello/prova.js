@@ -19,7 +19,7 @@ export function nuovaProva() {
       classe: null, preset: null, m_maglio_kg: null, h_caduta_m: null, A_punta_m2: null,
       angolo_punta_deg: null, passo_m: null, m_aste_per_m_kg_m: null, lunghezza_aste_m: null,
       m_incudine_guida_kg: null,
-      // E_R (v0.3, bozza): rapporto energetico del penetrometro DP in %, senza default; facoltativo nei file v0.2
+      // E_R (v0.3): rapporto energetico del penetrometro DP in %, senza default; facoltativo nei file v0.2
       E_R_percento: null, E_R_origine: null, E_R_motivazione: "",
       rivestimento_usato: false, H_rivestimento_m: null, // H': caduta sul rivestimento
       note: "",
@@ -111,7 +111,7 @@ export function valida(p) {
 }
 
 // Riga calcolata: misure + colonne derivate vuote. Le derivate si riempiono solo se calcolabili.
-// R_pd (voce bozza, calcolabile): q_d in MPa calcolata a ogni chiamata, mai salvata.
+// R_pd (calcolabile con avvertenza, v1.0.4): q_d in MPa calcolata a ogni chiamata, mai salvata.
 import { rpdLetture } from "../moduli/rpd.js";
 import { calcolabile } from "../catalogo/catalogo.js";
 import { tensioniLetture } from "../moduli/tensioni.js";
@@ -123,14 +123,14 @@ import { drLetture } from "../moduli/dr.js";
 export function righeCalcolate(p) {
   const rpd = calcolabile("R_pd") ? rpdLetture(p).righe : [];
   const ten = tensioniLetture(p).righe; // σv0, u0, σ′v0 in kPa (v0.2), mai salvate
-  const cn = calcolabile("C_N") ? cnLetture(p).righe : []; // bozza (v0.3), non applicato a N, mai salvato
-  const nspt = calcolabile("N_SPT_eq") ? nsptEqLetture(p).righe : []; // bozza, energia teorica (v0.2), mai salvato
-  const n60e = calcolabile("N60_E") ? n60eLetture(p).righe : []; // bozza, sola correzione energetica (v0.3), mai salvato
-  const n160e = calcolabile("N1_60_E") ? n160eLetture(p).righe : []; // bozza, C_N · N60,E (v0.3), non è (N1)60, mai salvato
-  const dr = calcolabile("I_D") ? drLetture(p).righe : []; // bozza, √[(N1)60,E / 60] (v0.4), rapporto, mai salvato
-  const phi = calcolabile("phi") ? phiLetture(p).righe : []; // bozza, Kulhawy & Mayne 1990 eq. 4-11 (v0.4.2), °, mai salvato
-  const cu = calcolabile("S_u") ? cuLetture(p).righe : []; // bozza, eq. 4-59 (v0.4.2), kPa, mai salvato
-  const ed = calcolabile("E_ds") ? eLetture(p).righe : []; // bozza, eq. 5-26a–c (v0.4.2), MPa, mai salvato
+  const cn = calcolabile("C_N") ? cnLetture(p).righe : []; // calcolabile con avvertenza dalla v1.0.4 (v0.3), non applicato a N, mai salvato
+  const nspt = calcolabile("N_SPT_eq") ? nsptEqLetture(p).righe : []; // calcolabile con avvertenza dalla v1.0.4 (introdotto in bozza), energia teorica (v0.2), mai salvato
+  const n60e = calcolabile("N60_E") ? n60eLetture(p).righe : []; // calcolabile con avvertenza dalla v1.0.4 (introdotto in bozza), sola correzione energetica (v0.3), mai salvato
+  const n160e = calcolabile("N1_60_E") ? n160eLetture(p).righe : []; // calcolabile con avvertenza dalla v1.0.4 (introdotto in bozza), C_N · N60,E (v0.3), non è (N1)60, mai salvato
+  const dr = calcolabile("I_D") ? drLetture(p).righe : []; // calcolabile con avvertenza dalla v1.0.4 (introdotto in bozza), √[(N1)60,E / 60] (v0.4), rapporto, mai salvato
+  const phi = calcolabile("phi") ? phiLetture(p).righe : []; // calcolabile con avvertenza dalla v1.0.4 (introdotto in bozza), Kulhawy & Mayne 1990 eq. 4-11 (v0.4.2), °, mai salvato
+  const cu = calcolabile("S_u") ? cuLetture(p).righe : []; // calcolabile con avvertenza dalla v1.0.4 (introdotto in bozza), eq. 4-59 (v0.4.2), kPa, mai salvato
+  const ed = calcolabile("E_ds") ? eLetture(p).righe : []; // calcolabile con avvertenza dalla v1.0.4 (introdotto in bozza), eq. 5-26a–c (v0.4.2), MPa, mai salvato
   return p.letture.map((r, i) => ({
     z: r.z_m, N: r.N, Nr: r.Nr ?? null, stato: r.stato,
     sigma_v0: ten[i].sigma_v0, u0: ten[i].u0, sigma_v0_eff: ten[i].sigma_v0_eff, C_N: cn[i]?.valore ?? null,

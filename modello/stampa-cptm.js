@@ -1,6 +1,6 @@
 // Stampa A4 della prova CPTM (v0.5.0, specifica 12/12/2026). Funzione pura: prepara testi e tabelle; nulla si salva.
 // Ordine: identificazione, strumento, strati e falda, dichiarazione, profilo, statistiche, letture, avvisi e dicitura.
-// Dalla v0.5.2 le letture riportano le tensioni verticali σv0, u0, σ′v0 (come la DP); c_u (bozza) e N_k non si stampano. Nessuna voce DP.
+// Dalla v0.5.2 le letture riportano le tensioni verticali σv0, u0, σ′v0 (come la DP); c_u e N_k non si stampano nelle letture (c_u è nella sezione dei parametri). Nessuna voce DP.
 import { validaCptm, righeCptm, avvisiCptm, statisticheCptm, datiProfiloCptm, DICHIARAZIONE_CPTM } from "./cptm.js";
 import { datiColonna, DICHIARAZIONE_RETINI } from "./colonna.js";
 import { fmt } from "./strati.js";

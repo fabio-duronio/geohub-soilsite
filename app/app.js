@@ -402,8 +402,8 @@ function controlla() {
   aggiornaRisultati(p, e);
 }
 
-// β di normalizzazione energetica DP/SPT (bozza, specifica approvata il 08/12/2026): un valore per prova,
-// dai soli dati dello strumento; solo interfaccia, mai salvato né stampato.
+// β di normalizzazione energetica DP/SPT (metodo Pasqualini ricostruito, v1.0.4): un valore per prova,
+// dai soli dati dello strumento; mai salvato, nello Strumento del rapporto dalla v1.0.4.
 const virgola = (x, c) => x.toFixed(c).replace(".", ",");
 function disegnaBeta() {
   const b = calcolaBeta(strumentoDiCalcolo(p.strumento));
@@ -426,7 +426,7 @@ function aggiornaColonneTensioni(ten) {
   $("tensioni-dichiarazione").textContent = ten ? ten.dichiarazioni.join(" ") : "";
 }
 
-// R_pd per lettura e per strato (specifica approvata il 02/12/2026): voce bozza, solo interfaccia; nulla si salva.
+// R_pd per lettura e per strato (specifica approvata il 02/12/2026; calcolabile con avvertenza e nel rapporto dalla v1.0.4); nulla si salva.
 const f2 = (x) => (x === null ? "—" : x.toFixed(2).replace(".", ","));
 function cellaRpd(x) {
   const td = el("td", { class: "rpd" });

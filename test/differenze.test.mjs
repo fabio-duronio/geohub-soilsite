@@ -17,17 +17,17 @@ const vicino = (a, b, tol, m) => ok(Math.abs(a - b) <= tol, `${m}: ${a} contro $
 
 // 1. Testo bloccato: impronta SHA-256 di titolo, introduzione e voci (cambiarlo richiede di aggiornare questa riga)
 const impronta = createHash("sha256").update(JSON.stringify([TITOLO_DIFFERENZE, INTRO_DIFFERENZE, DIFFERENZE_DP, DIFFERENZE_CPTM])).digest("hex");
-ok(impronta === "58a4eff1d5c3f9daacb23b27fa33c9a80313844c8247da05f3ddab47b09ba9cc", "testo delle differenze attese invariato: " + impronta);
+ok(impronta === "fec8d68ce63f39b6140ce38f8adf0575dcb8f84a58657f83d50f1099120e8363", "testo delle differenze attese invariato: " + impronta);
 ok(DIFFERENZE_DP.length === 10 && DIFFERENZE_CPTM.length === 7, "10 voci DP e 7 CPTM");
 // voci richieste dalla scheda
 const dp = DIFFERENZE_DP.join(" ");
-for (const f of ["Pasqualini", "non è N60", "Nessuna correzione di N in falda", "coefficiente di riduzione", "nessuna tabella con più autori",
-  "Nessuna pressione ammissibile", "nessun valore caratteristico", "C_N ≤ 1,7", "correla → aggrega", "Unità SI"]) ok(dp.includes(f), `voce DP «${f}»`);
+for (const f of ["Pasqualini, 1983, ricostruito da fonte secondaria", "non è N60", "Nessuna correzione di N in falda", "coefficiente di riduzione", "nessuna tabella con più autori",
+  "Nessuna pressione ammissibile", "Nessun valore caratteristico", "C_N ≤ 1,7", "correla → aggrega", "Unità SI"]) ok(dp.includes(f), `voce DP «${f}»`);
 const cp = DIFFERENZE_CPTM.join(" ");
 for (const f of ["peso delle aste interne", "stessa quota di q_c", "non contata come zero", "limite tra due strati", "Fig. B-5"]) ok(cp.includes(f), `voce CPTM «${f}»`);
 
 // 2. Nessun nome di programma o di ditta (regola del Progetto): solo convenzioni generiche
-for (const t of [...DIFFERENZE_DP, ...DIFFERENZE_CPTM, INTRO_DIFFERENZE]) ok(!/software|Software|programma di calcolo|®|™/.test(t), "nessun nome di programma: " + t.slice(0, 40));
+for (const t of [...DIFFERENZE_DP, ...DIFFERENZE_CPTM, INTRO_DIFFERENZE]) ok(!/software|Software|programma di calcolo|®|™|[Aa]ltri programmi usano/.test(t), "nessun nome di programma né affermazioni generali su «altri programmi»: " + t.slice(0, 40));
 
 // 3. Uguale in METODI.md (DP e CPTM, testo identico) e nel rapporto
 const met = readFileSync("METODI.md", "utf8");

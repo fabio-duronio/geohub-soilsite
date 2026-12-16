@@ -1,4 +1,4 @@
-// GeoHub-SoilSite — N60,E: N_SPT,eq normalizzato al 60 % dell'energia teorica con l'E_R dichiarato. STATO: bozza
+// GeoHub-SoilSite — N60,E: N_SPT,eq normalizzato al 60 % dell'energia teorica con l'E_R dichiarato. STATO: calcolabile con avvertenza (v1.0.4)
 // (solo interfaccia e test interni). Specifica approvata il 09/12/2026, claude/soilsite-n60e-specifica.md.
 // Copyright (C) 2026 Fabio Duronio — AGPL-3.0 con i termini aggiuntivi del file NOTICE.
 //

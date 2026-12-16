@@ -87,7 +87,7 @@ ok(calcolaDr(15, 48.9).avviso === AV_SV && calcolaDr(15, 245.1).avviso === AV_SV
 
 // 4. catalogo e colonne
 const v = CATALOGO.I_D;
-ok(v.stato_fonte === "calcolabile_con_avvertenza" && calcolabile("I_D") && v.unita === "%", "I_D in bozza, calcolabile, in %");
+ok(v.stato_fonte === "calcolabile_con_avvertenza" && calcolabile("I_D") && v.unita === "%", "I_D calcolabile con avvertenza, in %");
 ok(v.parametro === "Densità relativa Dr da (N1)60,E (Skempton 1986)", v.parametro);
 ok(v.fonte === "Skempton 1986, Géotechnique 36(3), p. 444 e p. 446", v.fonte);
 ok(v.inclusione_documenti_ufficiali === "si" && v.derivazioni_automatiche === "nessuna" && v.avvertenza_obbligatoria === "si"

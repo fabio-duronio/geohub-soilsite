@@ -8,7 +8,7 @@
 //   β = [m·g·h/(A·δ)]_DP / [m·g·h/(A·δ)]_SPT.
 // Prova SPT di riferimento: AGI 1977, §8.1 — maglio 63,5 kg, caduta 0,76 m (§8.1.2, pp. 77–78); campionatore
 // Ø esterno 51 mm (Fig. 8.1, p. 78); avanzamento 0,30 m (N2 + N3, §8.1.4, p. 79).
-// Unità: kg, m, m²; lavoro specifico per colpo in kJ/m². β è un valore per prova: non si salva e non entra in stampa.
+// Unità: kg, m, m²; lavoro specifico per colpo in kJ/m². β è un valore per prova: non si salva; dalla v1.0.4 compare nello Strumento del rapporto.
 export const G = 9.81; // m/s²
 
 export const SPT_RIFERIMENTO = Object.freeze({

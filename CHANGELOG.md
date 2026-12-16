@@ -8,6 +8,7 @@ Versione stabile e confrontabile (scheda 1.0.4 approvata il 16/12/2026). Nessuna
 - **Rapporto**: R_pd per lettura e per strato, β nello Strumento, N_SPT,eq nelle letture, con le dichiarazioni; parametri stimati inclusi per impostazione con l'avvertenza in testa (la casella serve a escluderli); tolta la conferma di stampa; nuova sezione «Differenze attese rispetto ad altri programmi».
 - **CSV**: pulsanti «CSV letture» e «CSV strati» (separatore «;», virgola decimale, UTF-8 con BOM).
 - **METODI.md**: nota sulla fonte e sulla direzione di β; sezione «Differenze attese rispetto ad altri programmi».
+- **Correzioni dell'audit indipendente** (prima del rilascio): CSV strati della CPTM in kPa con R_f a 2 decimali, come interfaccia e rapporto (con MPa f_s risultava «0,0»); colonne numeriche «Validi» e «Letture» al posto di «3/5», che Excel legge come data; nel CSV letture il motivo di ogni cella vuota; Np e Nr con rivestimento; testi che iniziano con =, +, - o @ protetti dall'interpretazione come formule; etichetta «ricostruito da fonte secondaria» anche nelle differenze attese; nel rapporto tolta la nota sul test numerico interno di R_pd.
 - **Test**: catalogo e stati, rapporto (R_pd, β, N_SPT,eq, differenze), CSV con controllo indipendente in Python e nel browser, convenzioni di confronto su dati sintetici (β con altra SPT di riferimento, R_pd con altro conteggio delle aste, media di N per strato × coefficiente).
 
 ## App 1.0.3 — 2026-12-16

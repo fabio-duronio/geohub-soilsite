@@ -1,4 +1,4 @@
-// GeoHub-SoilSite — c_u da CPT a punta meccanica (CPTM). STATO: bozza (solo interfaccia e test interni).
+// GeoHub-SoilSite — c_u da CPT a punta meccanica (CPTM). STATO: calcolabile con avvertenza (v1.0.4).
 // Specifica claude/soilsite-v052-cu-cptm-specifica.md (approvata il 14/12/2026).
 // Copyright (C) 2026 Fabio Duronio — AGPL-3.0 con i termini aggiuntivi del file NOTICE.
 //

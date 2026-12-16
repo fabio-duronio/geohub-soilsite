@@ -1,4 +1,4 @@
-// GeoHub-SoilSite — (N1)60,E = C_N · N60,E. STATO: bozza (solo interfaccia e test interni).
+// GeoHub-SoilSite — (N1)60,E = C_N · N60,E. STATO: calcolabile con avvertenza (v1.0.4).
 // Specifica approvata il 09/12/2026, claude/soilsite-n1-60e-specifica.md.
 // Copyright (C) 2026 Fabio Duronio — AGPL-3.0 con i termini aggiuntivi del file NOTICE.
 //

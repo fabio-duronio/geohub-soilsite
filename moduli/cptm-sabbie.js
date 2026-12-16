@@ -1,4 +1,4 @@
-// GeoHub-SoilSite — Dr, φ′ e M da CPT a punta meccanica (CPTM). STATO: bozza (interfaccia, test interni, rapporto facoltativo).
+// GeoHub-SoilSite — Dr, φ′ e M da CPT a punta meccanica (CPTM). STATO: calcolabile con avvertenza (v1.0.4): interfaccia, test e rapporto.
 // Scheda SoilSite 1.0 approvata il 15/12/2026 (A1–A5, con le correzioni di pari data).
 // Copyright (C) 2026 Fabio Duronio — AGPL-3.0 con i termini aggiuntivi del file NOTICE.
 //

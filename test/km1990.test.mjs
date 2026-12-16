@@ -117,7 +117,7 @@ for (const [id, par, fonte, unita] of [
   ok(v.inclusione_documenti_ufficiali === "si" && v.derivazioni_automatiche === "nessuna" && v.avvertenza_obbligatoria === "si"
     && v.visibilita === "interfaccia_test_e_rapporto", `${id}: proprietà della bozza`);
 }
-ok(calcolabile("moduli") && CATALOGO.moduli.stato_fonte === "calcolabile_con_avvertenza" && /edometrico/.test(CATALOGO.moduli.parametro), "M in bozza dalla v1.0: " + CATALOGO.moduli.parametro);
+ok(calcolabile("moduli") && CATALOGO.moduli.stato_fonte === "calcolabile_con_avvertenza" && /edometrico/.test(CATALOGO.moduli.parametro), "M calcolabile con avvertenza (v1.0.4): " + CATALOGO.moduli.parametro);
 for (const id of ["N60", "N1_60"]) ok(!calcolabile(id), `${id} disabilitata`);
 p = base();
 const pr = colonnePrincipali(p).map((x) => x.id);
