@@ -1,4 +1,4 @@
-// GeoHub-SoilSite — dichiarazione unica e vista principale delle voci in bozza N_SPT,eq, N60,E, (N1)60,E, Dr, φ′, c_u ed E′.
+// GeoHub-SoilSite — dichiarazione unica e vista principale delle voci derivate (calcolabili con avvertenza dalla v1.0.4) N_SPT,eq, N60,E, (N1)60,E, Dr, φ′, c_u ed E′.
 // φ′, c_u ed E′ dal 10/12/2026 (v0.4.2), claude/soilsite-v042-km1990-specifica.md, §3.
 // Specifica approvata il 10/12/2026, claude/soilsite-v04-vista-bozze-specifica.md. Solo presentazione: nessuna formula
 // cambia; i valori vengono dai moduli nspteq.js, n60e.js, cn.js, n160e.js, dr.js. Nulla si salva né si stampa.
@@ -10,10 +10,11 @@ import { n160eLetture } from "./n160e.js";
 import { drLetture } from "./dr.js";
 import { phiLetture, cuLetture, eLetture, mLetture } from "./km1990.js";
 
-export const TITOLO_BOZZE = "Valori in bozza — solo per diagnostica e confronto.";
+// v1.0.4 (scheda approvata il 16/12/2026, β promosso il 17/12/2026): voci calcolabili con avvertenza.
+export const TITOLO_BOZZE = "Valori stimati da correlazione, calcolabili con avvertenza.";
 export const DICHIARAZIONE_BOZZE = TITOLO_BOZZE + " " +
   "N_SPT,eq, N60,E, (N1)60,E, Dr, φ′, c_u, E′ e M derivano da una prova DP convertita in SPT e non sono valori misurati. " +
-  "N_SPT,eq applica la relazione energetica della EN ISO 22476-2, Allegato E, eq. E.3, con la convenzione C1 sulle masse. " +
+  "N_SPT,eq applica il β di Pasqualini (1983, Tav. 11.2, p. 82) con la SPT di riferimento AGI 1977 e la convenzione C1 sulle masse (stessa forma della EN ISO 22476-2, Allegato E, eq. E.3). " +
   "N60,E applica la sola correzione energetica di Skempton (1986), eq. (8). " +
   "(N1)60,E applica la normalizzazione di Youd, Idriss et al. (2001), eq. (9), con C_N ≤ 1,7. " +
   "Non sono incluse correzioni per lunghezza delle aste, campionatore e diametro del foro. " +

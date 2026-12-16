@@ -1,7 +1,8 @@
 // Stampa A4 del rapporto di prova (specifica approvata il 02/12/2026, claude/soilsite-stampa-specifica.md).
 // Funzione pura: prepara testi e tabelle; nessuna interfaccia, nulla si salva.
 // Ordine delle sezioni approvato: identificazione, strumento, strati e falda, profilo N, statistiche, letture, avvisi.
-// R_pd (voce bozza, inclusione nei documenti ufficiali = no) non compare: nessuna colonna, sezione o dichiarazione.
+// v1.0.4 (scheda approvata il 16/12/2026): R_pd (calcolabile con avvertenza) per lettura e per strato, β nello Strumento e N_SPT,eq
+// nelle letture (Pasqualini 1983, SPT di riferimento AGI 1977), parametri stimati inclusi per impostazione, «Differenze attese» in fondo.
 import { valida } from "./prova.js";
 import { datiStampaCptm } from "./stampa-cptm.js";
 import { assegnaLetture, fmt, DICHIARAZIONE_RIFIUTO } from "./strati.js";
@@ -12,10 +13,15 @@ import { avvisiClasse, avvisiCampoNormale } from "./classi.js";
 import { tensioniLetture, DICHIARAZIONE_TENSIONI } from "../moduli/tensioni.js";
 import { sezioneParametri } from "./sintesi.js";
 import { DICHIARAZIONE_BOZZE } from "../moduli/bozze.js";
+import { statisticheRpdStrati } from "./statistiche.js";
+import { rpdLetture, AVVERTENZA as AVVERTENZA_RPD, DICHIARAZIONI as DICHIARAZIONI_RPD } from "../moduli/rpd.js";
+import { nsptEqLetture } from "../moduli/nspteq.js";
+import { DICITURA_BETA } from "../moduli/beta.js";
+import { sezioneDifferenze } from "./differenze.js";
 
 export const TITOLO = "GeoHub-SoilSite – Prova penetrometrica dinamica";
 // Versioni del rilascio (verificate da test/rilascio.test.mjs e da pubblica.yml).
-export const VERSIONE_APP = "1.0.3";
+export const VERSIONE_APP = "1.0.4";
 export const VERSIONE_CATALOGO = "1.0";
 // NTC 2018 §6.2.2 (S.O. n. 8 alla G.U. n. 42/2018, p. 185); Circolare n. 7/2019, C6.2.2.3 e C6.2.2.4 (S.O. n. 5 alla G.U. n. 35/2019, p. 177).
 export const DICITURA = "Il presente documento non attribuisce valori caratteristici né di progetto ai parametri geotecnici. " +
@@ -28,6 +34,7 @@ const testo = (s) => (typeof s === "string" && s.trim() ? s.trim() : NF);
 // valori dello strumento e dei pesi di volume come inseriti, fino a 6 cifre significative, con virgola decimale
 const valore = (x) => (num(x) ? String(Number(x.toPrecision(6))).replace(".", ",") : NF);
 const f1 = (x) => (x === null ? "—" : x.toFixed(1).replace(".", ","));
+const f2 = (x) => (x === null ? "—" : x.toFixed(2).replace(".", ","));
 
 const STRUMENTO = [
   ["m_maglio_kg", "Massa del maglio (kg)", "massa del maglio"], ["h_caduta_m", "Altezza di caduta (m)", "altezza di caduta"],
@@ -53,6 +60,7 @@ export function datiStampa(p, opz = {}) {
   if (par?.bloccata) return esito(par.bloccata);
   const s = p.strumento, riv = s.rivestimento_usato === true;
   const ass = assegnaLetture(p), st = statisticheStrati(p), prof = datiProfilo(p), colonna = datiColonna(p), ten = tensioniLetture(p);
+  const rpd = rpdLetture(p), stRpd = statisticheRpdStrati(p), nsp = nsptEqLetture(p);
 
   // 1. Identificazione
   const id = [["Cantiere", testo(p.cantiere)], ["Identificativo prova", testo(p.id)], ["Data della prova", testo(p.data_prova)],
@@ -63,6 +71,7 @@ export function datiStampa(p, opz = {}) {
   const strumento = [["Classe", s.classe ?? NF], ...(s.preset ? [["Preset", s.preset]] : []),
     ...STRUMENTO.map(([k, et]) => [et, valore(s[k])]), ["Prova con rivestimento", riv ? "sì" : "no"],
     ...(riv ? [["Caduta sul rivestimento H′ (m)", valore(s.H_rivestimento_m)]] : []),
+    ["β (Pasqualini 1983; SPT di riferimento AGI 1977)", nsp.beta.ok ? nsp.beta.beta.toFixed(3).replace(".", ",") : `non calcolato (${nsp.beta.motivo})`],
     // E_R dichiarato (audit del 15/12/2026, voce 2): solo con la sezione dei parametri stimati (fuori dal rapporto base, decisione del 09/12)
     ...(par ? [["E_R del penetrometro (%)", valore(s.E_R_percento)], ["Origine di E_R", s.E_R_origine ?? NF], ["Motivazione di E_R", testo(s.E_R_motivazione)]] : [])];
 
@@ -88,6 +97,12 @@ export function datiStampa(p, opz = {}) {
       `«numero di letture limitato» con n < ${st.soglie.soglia_limitato}.`,
     definizioni: "Entrano solo le letture valide assegnate a uno strato (automaticamente o per scelta). Media aritmetica; mediana (con n pari, " +
       "media dei due valori centrali); s = deviazione standard campionaria (divisore n − 1). Nessun valore caratteristico.",
+    // v1.0.4: R_pd per strato (correla → aggrega), stesse definizioni e soglie di N
+    rpd: { titolo: "R_pd per strato (MPa)",
+      tabella: { intestazione: ["Strato", "Intervallo (m)", "Natura", "n", "Media", "Mediana", "s", "Min", "Max", "N = 0", "Avviso"],
+        righe: stRpd.strati.map((x) => [x.id, `${fmt(x.z_da_m)}–${fmt(x.z_a_m)}`, x.natura || "—", String(x.n), f2(x.media), f2(x.mediana),
+          x.n === 1 ? "non definita" : f2(x.s), f2(x.min), f2(x.max), String(x.n_N0), [x.avviso, x.avviso_N0].filter(Boolean).join("; ")]) },
+      nota: `${AVVERTENZA_RPD} R_pd = q_d calcolata per lettura e poi aggregata per strato; mai da un N medio.` },
     istogrammi: st.strati.filter((x) => x.istogramma).map((x) => ({
       titolo: `Strato ${x.id}${x.natura ? " – " + x.natura : ""}: istogramma di N, classi di ampiezza ${x.istogramma.ampiezza} ${x.istogramma.ampiezza === 1 ? "colpo" : "colpi"}`,
       classi: x.istogramma.classi.map((k) => ({ etichetta: x.istogramma.ampiezza === 1 ? String(k.da) : `${k.da}–${k.a}`, conteggio: k.conteggio })) })),
@@ -100,13 +115,15 @@ export function datiStampa(p, opz = {}) {
   const cellaTratto = (a) => a.stato_assegnazione === "non_applicabile" || a.z_inizio === null ? "—"
     : Math.abs(a.z_fine - a.z_inizio) <= 1e-9 ? "0,0" : `${fmt(a.z_inizio)}–${fmt(a.z_fine)}`;
   const letture = {
-    intestazione: ["z (m)", riv ? "Np (colpi punta)" : "N (colpi)", ...(riv ? ["Nr (colpi rivestimento)"] : []), "Stato", "Strato", "Tratto (m)", "σv0 (kPa)", "u0 (kPa)", "σ′v0 (kPa)"],
+    intestazione: ["z (m)", riv ? "Np (colpi punta)" : "N (colpi)", ...(riv ? ["Nr (colpi rivestimento)"] : []), "Stato", "Strato", "Tratto (m)", "σv0 (kPa)", "u0 (kPa)", "σ′v0 (kPa)",
+      "N_SPT,eq", "R_pd (MPa)"],
     righe: p.letture.map((r, i) => [fmt(r.z_m), r.stato === "valida" ? String(r.N) : "—", ...(riv ? [r.stato === "valida" ? String(r.Nr) : "—"] : []),
       r.stato, cellaStrato(ass.righe[i]), cellaTratto(ass.righe[i]),
-      f1(ten.righe[i].sigma_v0), f1(ten.righe[i].u0), f1(ten.righe[i].sigma_v0_eff)]),
+      f1(ten.righe[i].sigma_v0), f1(ten.righe[i].u0), f1(ten.righe[i].sigma_v0_eff),
+      f1(nsp.righe[i].valore), rpd.righe[i].codice === "calcolata" ? f2(rpd.righe[i].qd / 1e6) : "—"]),
   };
 
-  // 7. Avvisi (assegnazione e strumento; nessun avviso di R_pd), note e dicitura
+  // 7. Avvisi (assegnazione e strumento), note e dicitura
   const mancanti = [...(s.classe ? [] : ["classe"]), ...STRUMENTO.filter(([k]) => !num(s[k])).map(([, , nome]) => nome),
     ...(riv && !num(s.H_rivestimento_m) ? ["caduta sul rivestimento H′"] : [])];
   const avvisi = [...(opz.avvisoPreset ? [opz.avvisoPreset] : []),
@@ -125,8 +142,11 @@ export function datiStampa(p, opz = {}) {
     statistiche,
     { titolo: "6. Letture", tabella: letture,
       descrizione: "Tratto: dalla profondità della riga precedente, di qualunque stato (o, per la prima riga, dal fondo del preforo o dal piano campagna), " +
-        `alla profondità z della lettura. ${DICHIARAZIONE_RIFIUTO} ${ten.dichiarazioni.join(" ")}` },
+        `alla profondità z della lettura. ${DICHIARAZIONE_RIFIUTO} ${ten.dichiarazioni.join(" ")}`,
+      // C5 dell'audit: la nota sul test numerico interno resta nell'interfaccia, non nel rapporto
+      dichiarazioni: [DICITURA_BETA, `R_pd: ${AVVERTENZA_RPD}`, ...DICHIARAZIONI_RPD.filter((x) => !x.startsWith("Test numerico interno")), ...rpd.avvisi] },
     { titolo: "7. Avvisi, note e dicitura", avvisi, note, dicitura: DICITURA },
     ...(par ? [par] : []),
+    sezioneDifferenze(p, par ? 9 : 8),
   ]);
 }

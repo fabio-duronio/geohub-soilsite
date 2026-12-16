@@ -63,7 +63,7 @@ assert.deepEqual(n160eLetture(nuovaProva()).righe, []);
 // 4. catalogo, colonna, righe calcolate
 const v = CATALOGO.N1_60_E;
 assert.ok(v, "voce N1_60_E nel catalogo");
-assert.equal(v.stato_fonte, "bozza"); assert.ok(calcolabile("N1_60_E")); assert.equal(v.unita, "colpi");
+assert.equal(v.stato_fonte, "calcolabile_con_avvertenza"); assert.ok(calcolabile("N1_60_E")); assert.equal(v.unita, "colpi");
 assert.equal(v.inclusione_documenti_ufficiali, "no"); assert.equal(v.derivazioni_automatiche, "nessuna");
 assert.equal(v.avvertenza_obbligatoria, "si"); assert.equal(v.visibilita, "interfaccia_e_test_interni");
 assert.ok(v.fonte.includes("Skempton 1986") && v.fonte.includes("eq. (18)") && v.fonte.includes("Youd, Idriss et al. 2001"));
@@ -71,7 +71,7 @@ for (const id of ["N60", "N1_60"]) assert.ok(!calcolabile(id), id); // M (moduli
 p = base();
 const cols = colonneVisibili(p), ids = cols.map((c) => c.id);
 assert.equal(ids.indexOf("N1_60_E"), ids.indexOf("N60_E") + 1, "(N1)60,E dopo N60,E: " + ids);
-assert.equal(cols.find((c) => c.id === "N1_60_E").etichetta, "(N1)60,E (bozza)");
+assert.equal(cols.find((c) => c.id === "N1_60_E").etichetta, "(N1)60,E");
 const rc = righeCalcolate(p);
 assert.ok(Math.abs(rc[4].N1_60_E - n160eLetture(p).righe[4].valore) <= 1e-12);
 assert.equal(rc[4].N1_60, null); assert.equal(rc[4].N60, null);
@@ -82,7 +82,8 @@ assert.ok(!txt.includes("N1_60_E") && !txt.includes("(N1)60,E"), "(N1)60,E nel f
 assert.deepEqual(deserializza(txt), p);
 assert.deepEqual(Object.keys(nuovaProva().strumento).filter((k) => /N1|n160/.test(k)), []);
 p.cantiere = "Esempio"; p.id = "DP1";
-const t = JSON.stringify(datiStampa(p, { dataStampa: "09/12/2026" }));
+const testoBase = (d) => JSON.stringify({ ...d, sezioni: d.sezioni.filter((s) => !s.differenze).map(({ dichiarazioni, ...s }) => s) }); // v1.0.4: rapporto base, senza parametri, differenze e dichiarazioni di R_pd e β
+const t = testoBase(datiStampa(p, { dataStampa: "09/12/2026", parametri: false }));
 for (const parola of ["(N1)60,E", "N1_60_E", "C_N", "Skempton"]) assert.ok(!t.includes(parola), `«${parola}» nella stampa`);
 
 console.log("ok n160e");

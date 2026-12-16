@@ -1,12 +1,13 @@
 // Stampa A4 della prova CPTM (v0.5.0, specifica 12/12/2026). Funzione pura: prepara testi e tabelle; nulla si salva.
 // Ordine: identificazione, strumento, strati e falda, dichiarazione, profilo, statistiche, letture, avvisi e dicitura.
-// Dalla v0.5.2 le letture riportano le tensioni verticali σv0, u0, σ′v0 (come la DP); c_u (bozza) e N_k non si stampano. Nessuna voce DP.
+// Dalla v0.5.2 le letture riportano le tensioni verticali σv0, u0, σ′v0 (come la DP); c_u e N_k non si stampano nelle letture (c_u è nella sezione dei parametri). Nessuna voce DP.
 import { validaCptm, righeCptm, avvisiCptm, statisticheCptm, datiProfiloCptm, DICHIARAZIONE_CPTM } from "./cptm.js";
 import { datiColonna, DICHIARAZIONE_RETINI } from "./colonna.js";
 import { fmt } from "./strati.js";
 import { DICITURA, VERSIONE_APP, VERSIONE_CATALOGO } from "./stampa.js";
 import { tensioniLetture } from "../moduli/tensioni.js";
 import { sezioneParametri } from "./sintesi.js";
+import { sezioneDifferenze } from "./differenze.js";
 import { DICHIARAZIONE_CU_CPTM } from "../moduli/cu-cptm.js";
 import { DICHIARAZIONE_CPTM_SABBIE } from "../moduli/cptm-sabbie.js";
 
@@ -28,7 +29,7 @@ export function datiStampaCptm(p, opz = {}) {
   if (validaCptm(p).length) return esito("Stampa non disponibile: i dati hanno errori (vedi Controlli).");
   if (!(p.letture ?? []).length) return esito("Stampa non disponibile: nessuna lettura inserita.");
 
-  const par = sezioneParametri(p, opz, 9, [DICHIARAZIONE_CU_CPTM, DICHIARAZIONE_CPTM_SABBIE]); // v1.0, D1–D2: sezione facoltativa
+  const par = sezioneParametri(p, opz, 9, [DICHIARAZIONE_CU_CPTM, DICHIARAZIONE_CPTM_SABBIE]); // v1.0.4: inclusa per impostazione, esclusa solo con opz.parametri === false
   if (par?.bloccata) return esito(par.bloccata);
   const s = p.strumento, ten = tensioniLetture(p), R = righeCptm(p), S = statisticheCptm(p), prof = datiProfiloCptm(p), colonna = datiColonna(p), av = avvisiCptm(p);
   const id = [["Cantiere", testo(p.cantiere)], ["Identificativo prova", testo(p.id)], ["Data della prova", testo(p.data_prova)],
@@ -67,5 +68,6 @@ export function datiStampaCptm(p, opz = {}) {
     { titolo: "7. Letture", tabella: letture, descrizione: "q_c e f_s sono convertite in kPa dall'unità dichiarata; R_f è calcolata solo con q_c > 0 e f_s inserita. " + ten.dichiarazioni.join(" ") },
     { titolo: "8. Avvisi, note e dicitura", avvisi, note, dicitura: DICITURA },
     ...(par ? [par] : []),
+    sezioneDifferenze(p, par ? 10 : 9), // v1.0.4, voce 3
   ]);
 }

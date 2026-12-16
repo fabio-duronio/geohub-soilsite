@@ -2,24 +2,26 @@
 
 Elaborazione di prove penetrometriche dinamiche (DP) e CPT a punta meccanica, direttamente nel browser.
 
-**[Apri l'app](https://fabio-duronio.github.io/geohub-soilsite/)** · versione 1.0.3 · gratuita e open source
+**[Apri l'app](https://fabio-duronio.github.io/geohub-soilsite/)** · versione 1.0.4 · gratuita e open source
 
 ## A cosa serve
 - Inserisci le letture di una prova DP o CPT meccanica, oppure incollale da Excel o CSV.
 - Definisci strati e falda: l'app assegna le letture agli strati e calcola le statistiche per strato.
 - Ottieni il profilo con la colonna stratigrafica (retini CARG) e il rapporto di prova A4 da stampare.
-- Consulti, in bozza e con le avvertenze del caso, i parametri stimati da correlazione: per la DP Dr, φ′, c_u, E′ e M; per la CPT meccanica c_u, Dr, φ′ e M.
-- Vedi la sintesi per strato dei parametri, il profilo della grandezza che scegli e, se lo chiedi con una conferma, li includi nel rapporto.
+- Ottieni R_pd e N_SPT,eq per la DP e i parametri stimati da correlazione, calcolabili con avvertenza: per la DP Dr, φ′, c_u, E′ e M; per la CPT meccanica c_u, Dr, φ′ e M.
+- Vedi la sintesi per strato dei parametri e il profilo della grandezza che scegli; il rapporto li include, con l'avvertenza in testa.
+- Esporti i risultati per lettura e per strato in CSV (separatore «;», virgola decimale) da aprire in Excel.
 
 ## Come si usa
 1. Scegli il tipo di prova e compila i dati dello strumento (per la DP puoi applicare i valori nominali della classe).
 2. Inserisci o incolla le letture, poi strati e falda.
 3. Per i parametri stimati completa i dati per strato (caso di E′, PI, N_k, compressibilità, OCR, α), controlla avvisi e grafici.
-4. Salva il file della prova e stampa il rapporto; i parametri stimati entrano solo se spunti la casella e confermi la verifica.
+4. Salva il file della prova, stampa il rapporto (togli la spunta «Includi i parametri stimati» per escluderli) ed esporta i CSV.
 
 ## Da sapere
 - Non propone valori caratteristici né di progetto: la scelta resta del progettista (NTC 2018, §6.2.2).
-- Le grandezze in bozza servono per controllo e confronto; i risultati vanno verificati dal professionista che usa l'app.
+- I valori stimati da correlazione sono calcolabili con avvertenza: vanno verificati dal professionista che usa l'app. β e N_SPT,eq seguono il metodo di Pasqualini (1983) con la SPT di riferimento AGI 1977.
+- Se confronti i risultati con un altro programma, leggi le «Differenze attese» in [METODI.md](METODI.md) e in fondo al rapporto.
 - Limite di modello (CPT meccanica): uno strato la cui natura contiene limo, argilla o torba, come una «sabbia limosa», segue per M la via dei terreni coesivi (M = α·q_c) e richiede α dichiarato; non è un errore. Una scelta esplicita del comportamento per strato è da valutare per la 1.1.
 - I dati restano sul tuo dispositivo: nessun server e nessun account. Il file della prova (JSON) contiene solo i dati inseriti.
 

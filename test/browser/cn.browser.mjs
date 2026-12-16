@@ -40,7 +40,7 @@ await page.evaluate(() => {
 });
 const intest = await page.$$eval("#letture thead tr:last-child th", (th) => th.map((x) => x.textContent));
 // v0.4 (10/12/2026): C_N non è più una colonna della vista principale; compare nel dettaglio di (N1)60,E
-ok(!intest.includes("C_N (bozza)") && intest.includes("(N1)60,E (bozza)"), "intestazione: " + intest);
+ok(!intest.includes("C_N") && intest.includes("(N1)60,E"), "intestazione: " + intest);
 ok(intestazioniN60NonAmmesse(intest).length === 0, "nessuna colonna N60/(N1)60 non ammessa: " + intest);
 const dettagli = () => page.$$eval("#letture tbody td.n160e", (td) => td.map((x) => x.title));
 // dal 10/12/2026 la colonna Avviso riporta anche gli avvisi di Dr (claude/soilsite-dr-specifica.md): qui si controlla solo C_N
@@ -72,8 +72,10 @@ if (process.env.SCREENSHOT) await page.locator("#s-letture").screenshot({ path: 
 // nulla salvato, niente in stampa
 const salvato = await page.evaluate(() => JSON.stringify(window.__soilsite.prova));
 ok(!/C_N|"cn/.test(salvato), "C_N non salvato nella prova");
+await page.uncheck("#stampa-parametri"); // v1.0.4: rapporto base (parametri inclusi per impostazione)
 await page.evaluate(() => window.__soilsite.preparaStampa());
-const st = await page.textContent("#stampa");
+const st = await page.$eval("#stampa", (e) => { const c = e.cloneNode(true); c.querySelectorAll(".st-dichiarazioni, .st-differenze").forEach((x) => x.remove()); return c.textContent; });
+await page.check("#stampa-parametri");
 ok(!st.includes("C_N") && !st.includes("Youd"), "C_N escluso dalla stampa");
 
 ok(errori.length === 0, "nessun errore in console: " + errori.join(" | "));

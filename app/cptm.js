@@ -41,7 +41,7 @@ export function disegnaLettureCptm(p, cb) {
   const g = (t, n) => el("th", { colspan: String(n) }, t);
   const t = el("table", {}, el("thead", {}, el("tr", { class: "gruppi" }, g("Dati", 6), g("Tensioni", 2), g("Resistenza", 3), g("Deformabilità", 1), g("Avvisi", 2), g("", 1)),
     el("tr", {}, ...[`z (m)`, `q_c (${u})`, `f_s (${u})`, "Stato", "R_f (%) – rapporto di attrito meccanico", "Strato",
-    "σv0 (kPa)", "σ′v0 (kPa)", "c_u (kPa, bozza)", "Dr (%, bozza)", "φ′ (°, bozza)", "M (MPa, bozza)", "Avviso c_u", "Avviso Dr, φ′, M", ""].map((h) => el("th", {}, h)))));
+    "σv0 (kPa)", "σ′v0 (kPa)", "c_u (kPa)", "Dr (%)", "φ′ (°)", "M (MPa)", "Avviso c_u", "Avviso Dr, φ′, M", ""].map((h) => el("th", {}, h)))));
   const tb = el("tbody");
   p.letture.forEach((r, i) => {
     const inp = (k) => { const x = el("input", { type: "text", inputmode: "decimal", class: "num", value: mostra(r[k]) }); x.disabled = k !== "z_m" && r.stato !== "valida";
@@ -141,7 +141,7 @@ export function aggiornaCptm(p, errori, cb) {
   $("cptm-profilo-messaggio").hidden = !errori.length; $("cptm-profilo").hidden = errori.length > 0;
   if (errori.length) return;
   if (!grafici) {
-    grafici = ["qc", "fs", "rf", "cu"].map((id, k) => { const c = el("canvas", { "aria-label": `Profilo di ${["q_c", "f_s", "R_f", "c_u (bozza)"][k]} con la profondità` }); const box = el("div", { class: "cptm-pannello" }, c); $("cptm-profilo").append(box); return creaGraficoCptm(c, k === 0); });
+    grafici = ["qc", "fs", "rf", "cu"].map((id, k) => { const c = el("canvas", { "aria-label": `Profilo di ${["q_c", "f_s", "R_f", "c_u"][k]} con la profondità` }); const box = el("div", { class: "cptm-pannello" }, c); $("cptm-profilo").append(box); return creaGraficoCptm(c, k === 0); });
   }
   const d = datiProfiloCptm(p);
   const pannelli = [...d.pannelli, pannelloCuCptm(p)];

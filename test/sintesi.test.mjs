@@ -2,7 +2,7 @@
 // Casi interni dichiarati tali.
 import assert from "node:assert/strict";
 import { nuovaProvaCptm } from "../modello/cptm.js";
-import { sintesiParametri, righeSintesi, INTESTAZIONE_SINTESI, QUADRO_CPTM, QUADRO_DP, CONFERMA_STAMPA, ingressiDichiarati, raggruppaAvvisi } from "../modello/sintesi.js";
+import { sintesiParametri, righeSintesi, INTESTAZIONE_SINTESI, QUADRO_CPTM, QUADRO_DP, AVVERTENZA_PARAMETRI, ingressiDichiarati, raggruppaAvvisi } from "../modello/sintesi.js";
 import { cptmSabbieLetture, qcElettrica, calcolaDrCptm } from "../moduli/cptm-sabbie.js";
 import { datiStampa } from "../modello/stampa.js";
 
@@ -37,14 +37,16 @@ ok(/solo per Dr, φ′ e M delle sabbie/.test(QUADRO_CPTM[0][4]) && /c_u e M dei
 ok(QUADRO_DP.some((r) => r[0] === "M" && /solo tra PI 15 e 65/.test(r[4])), "quadro DP: M e campo di PI");
 ok(S.profili.map((x) => x.id).join() === "dr,phi,cu,m", "profili CPTM");
 // D1–D2: rapporto
-const d0 = datiStampa(p, { dataStampa: "15/12/2026" });
-ok(!d0.bloccata && !d0.sezioni.some((x) => x.parametri), "di default nessuna sezione dei parametri");
-const d1 = datiStampa(p, { dataStampa: "15/12/2026", parametri: true });
-ok(d1.bloccata?.includes(CONFERMA_STAMPA), "senza conferma: stampa bloccata con il motivo");
-const d2 = datiStampa(p, { dataStampa: "15/12/2026", parametri: true, conferma: true });
-const sp = d2.sezioni.at(-1);
-ok(sp.parametri && sp.titolo === "9. Parametri stimati da correlazione (bozza)" && sp.dichiarazioni.length === 2, "sezione 9 con due dichiarazioni");
-ok(!JSON.stringify(sp).includes("R_pd (") && /Esclusi R_pd/.test(sp.conferma), "R_pd esclusa, dichiarato");
+// v1.0.4 (scheda approvata il 16/12/2026): sezione inclusa per impostazione, senza conferma; esclusa con parametri: false
+const d0 = datiStampa(p, { dataStampa: "15/12/2026", parametri: false });
+ok(!d0.bloccata && !d0.sezioni.some((x) => x.parametri), "con parametri: false nessuna sezione dei parametri");
+const d2 = datiStampa(p, { dataStampa: "15/12/2026" });
+ok(!d2.bloccata, "nessuna conferma richiesta");
+const sp = d2.sezioni.find((x) => x.parametri);
+ok(sp.avvertenza === AVVERTENZA_PARAMETRI && /NTC 2018, §6\.2\.2/.test(sp.avvertenza) && /calcolabili con avvertenza/.test(sp.avvertenza), "avvertenza in testa alla sezione");
+ok(d2.sezioni.at(-1).differenze && d2.sezioni.at(-1).titolo === "10. Differenze attese rispetto ad altri programmi", "CPTM: differenze attese in fondo (sezione 10)");
+ok(sp.parametri && sp.titolo === "9. Parametri stimati da correlazione" && sp.dichiarazioni.length === 2, "sezione 9 con due dichiarazioni");
+ok(!JSON.stringify(sp).includes("R_pd (") && /passaggi intermedi/.test(sp.conferma), "passaggi intermedi esclusi, dichiarato");
 ok(sp.profili.length === 4 && sp.quadro.righe.length === QUADRO_CPTM.length, "profili e quadro in stampa");
 // audit del 15/12/2026, voce 1: avvisi delle letture nella sintesi (argilla: avviso sui coesivi per Dr e φ′)
 ok(INTESTAZIONE_SINTESI.at(-1) === "Avvisi (letture)", "colonna «Avvisi (letture)»");

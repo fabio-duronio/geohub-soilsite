@@ -37,9 +37,9 @@ const fondoCampione = async (loc) => page.evaluate(async (s) => {
   for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - 0xe4) < 10 && Math.abs(d[i + 1] - 0xe7) < 10 && Math.abs(d[i + 2] - 0xe5) < 10) k++;
   return k;
 }, (await loc.screenshot()).toString("base64"));
-const VIETATE = ["R_pd", "q_d", "bozza"];
+const VIETATE = ["bozza", "Ho verificato dati"]; // v1.0.4: R_pd nel rapporto; nessuna «bozza» né conferma
 
-// esempio: strumento completo per R_pd (che non deve comparire), angolo della punta non fornito, testi ostili
+// esempio: strumento completo per R_pd (nel rapporto dalla v1.0.4), angolo della punta non fornito, testi ostili
 await page.evaluate(() => {
   const p = window.__soilsite.prova;
   p.cantiere = 'Ortona <img src=x onerror="window.__xss=1"> & "prova"'; p.id = "DP1"; p.data_prova = "28/11/2026";
@@ -55,7 +55,8 @@ await page.evaluate(() => {
   window.__stampe = 0; window.print = () => { window.__stampe++; };
 });
 ok(await page.isHidden("#stampa"), "documento di stampa nascosto a schermo");
-ok(await page.isVisible("#s-rpd"), "R_pd presente a schermo (bozza), non in stampa");
+ok(await page.isVisible("#s-rpd"), "R_pd presente a schermo");
+ok(await page.isChecked("#stampa-parametri") && (await page.$("#stampa-conferma")) === null, "parametri inclusi per impostazione, nessuna conferma");
 
 // pulsante Stampa: prepara il documento e chiama la stampa del browser
 await page.fill("#stampa-allegato", "4");
@@ -63,18 +64,22 @@ await page.click("#stampa-avvia");
 ok(await page.evaluate(() => window.__stampe) === 1, "stampa del browser richiamata");
 const titoli = await page.$$eval("#stampa h2", (h) => h.map((x) => x.textContent));
 ok(JSON.stringify(titoli) === JSON.stringify(["1. Identificazione", "2. Strumento", "3. Strati e falda", "4. Profilo N/profondità",
-  "5. Statistiche per strato (N grezzo)", "6. Letture", "7. Avvisi, note e dicitura"]), "sezioni nell'ordine approvato: " + titoli);
+  "5. Statistiche per strato (N grezzo)", "6. Letture", "7. Avvisi, note e dicitura", "8. Parametri stimati da correlazione",
+  "9. Differenze attese rispetto ad altri programmi"]), "sezioni nell'ordine approvato: " + titoli);
 const doc = await page.textContent("#stampa");
 for (const v of VIETATE) ok(!doc.includes(v), `«${v}» assente dal documento`);
+ok(doc.includes("R_pd per strato (MPa)") && doc.includes("β (Pasqualini 1983; SPT di riferimento AGI 1977)1,512") && doc.includes("Avvertenza: valori stimati da correlazioni empiriche"), "R_pd per strato, β e avvertenza nel documento");
+ok(doc.includes("Nessuna correzione di N in falda"), "differenze attese nel documento");
 ok(doc.includes("Allegato n.4"), "numero di allegato");
 ok(doc.includes("non fornito"), "campi vuoti «non fornito»");
 ok(doc.includes("C6.2.2.3 e C6.2.2.4") && doc.includes("(NTC 2018, §6.2.2)"), "dicitura normativa");
 ok(doc.includes("Dopo un rifiuto, il conteggio successivo riparte dalla profondità registrata del rifiuto."), "dichiarazione sul rifiuto nel documento");
 // tratto dopo il rifiuto e dopo il mancante nella tabella delle letture
 const righeL = await page.$$eval("#stampa .letture tbody tr", (tr) => tr.map((r) => [...r.children].map((td) => td.textContent)));
-ok(JSON.stringify(righeL[5]) === JSON.stringify(["1,4", "9", "valida", "2 – sabbia limosa", "1,0–1,4", "—", "—", "—"]) && righeL[7][4] === "1,6–1,8", "tratti in stampa: " + righeL[5] + " / " + righeL[7]);
+ok(JSON.stringify(righeL[5]) === JSON.stringify(["1,4", "9", "valida", "2 – sabbia limosa", "1,0–1,4", "—", "—", "—", "—", "—"]) && righeL[7][4] === "1,6–1,8", "tratti in stampa: " + righeL[5] + " / " + righeL[7]);
+ok(righeL[1][8] === "4,5" && righeL[1][9] === "2,54" && righeL[7][9] === "8,73", "N_SPT,eq e R_pd in stampa (valori controllati a mano in test/stampa.test.mjs): " + righeL[1] + " / " + righeL[7]);
 // testi ostili: solo testo
-ok(await page.$$eval("#stampa img", (i) => i.filter((x) => !x.classList.contains("profilo") && !x.classList.contains("campione")).length) === 0, "nessuna immagine dai testi inseriti (esclusi profilo e campioni dei retini)");
+ok(await page.$$eval("#stampa img", (i) => i.filter((x) => !x.classList.contains("profilo") && !x.classList.contains("profilo-param") && !x.classList.contains("campione")).length) === 0, "nessuna immagine dai testi inseriti (esclusi profili e campioni dei retini)");
 ok(await page.$$eval("#stampa b", (b) => b.length) === 0, "nessun elemento HTML dai testi inseriti");
 ok(doc.includes('<img src=x onerror="window.__xss=1">') && doc.includes("<b>limo</b> argilloso"), "testi mostrati come scritti");
 ok(await page.evaluate(() => window.__xss) === undefined, "nessuno script eseguito");
@@ -85,9 +90,9 @@ ok((await page.$$("#stampa .legenda:not(.legenda-retini) li")).length === 9, "le
 const duplicati = await page.evaluate(() => { const c = {}; document.querySelectorAll("[id]").forEach((e) => { c[e.id] = (c[e.id] ?? 0) + 1; }); return Object.entries(c).filter(([, k]) => k > 1).map(([id, k]) => `${id} ×${k}`); });
 ok(duplicati.length === 0, "nessun id duplicato nella pagina: " + duplicati.join(", "));
 ok(await page.evaluate(() => Object.keys(Chart.instances).length) === 2, "grafico temporaneo distrutto dopo l'immagine (restano profilo e profilo a scelta)");
-// tabella delle letture senza colonne derivate
+// tabella delle letture: dalla v1.0.4 con N_SPT,eq e R_pd (le altre derivate restano fuori)
 const intest = await page.$$eval("#stampa .letture thead th", (th) => th.map((x) => x.textContent));
-ok(JSON.stringify(intest) === JSON.stringify(["z (m)", "N (colpi)", "Stato", "Strato", "Tratto (m)", "σv0 (kPa)", "u0 (kPa)", "σ′v0 (kPa)"]), "colonne delle letture: " + intest);
+ok(JSON.stringify(intest) === JSON.stringify(["z (m)", "N (colpi)", "Stato", "Strato", "Tratto (m)", "σv0 (kPa)", "u0 (kPa)", "σ′v0 (kPa)", "N_SPT,eq", "R_pd (MPa)"]), "colonne delle letture: " + intest);
 ok((await page.$$("#stampa .letture tbody tr")).length === 48, "tutte le letture in tabella");
 
 // in stampa: solo il documento

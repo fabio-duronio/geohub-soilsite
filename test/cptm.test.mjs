@@ -113,12 +113,12 @@ ok(["qc", "fs", "Rf"].every((id) => CATALOGO[id] && calcolabile(id)), "q_c, f_s,
 ok(CATALOGO.Rf.parametro.includes("rapporto di attrito meccanico"), "R_f etichettato «rapporto di attrito meccanico»");
 // dalla v0.5.2 (14/12/2026) Su_cpt è in bozza (test/cu-cptm.test.mjs); le altre correlazioni CPTM restano disabilitate
 for (const id of ["E_cpt"]) ok(CATALOGO[id] && !calcolabile(id) && CATALOGO[id].stato_uso === "disabilitata", `${id} disabilitata`);
-for (const id of ["Dr_cpt", "phi_cpt", "M_cpt"]) ok(CATALOGO[id]?.stato_fonte === "bozza" && calcolabile(id), `${id} in bozza dalla v1.0`);
+for (const id of ["Dr_cpt", "phi_cpt", "M_cpt"]) ok(CATALOGO[id]?.stato_fonte === "calcolabile_con_avvertenza" && calcolabile(id), `${id} calcolabile con avvertenza (v1.0.4)`);
 
 // 9. Stampa: dichiarazione obbligatoria, dicitura NTC, nessun contenuto DP
-const D = datiStampa(base(), { dataStampa: "12/12/2026" });
+const D = datiStampa(base(), { dataStampa: "12/12/2026", parametri: false }); // v1.0.4: rapporto base (parametri inclusi per impostazione)
 ok(D.bloccata === null || D.bloccata === false || D.bloccata === undefined || D.bloccata === "" , "stampa non bloccata: " + D.bloccata);
-const tutto = JSON.stringify(D);
+const tutto = JSON.stringify({ ...D, sezioni: D.sezioni.filter((s) => !s.differenze) }); // «Differenze attese» controllate in test/differenze.test.mjs
 for (const f of ["non è confrontabile", "ASTM D3441", "separazione", "non completa", "convenzione di modello", "dietro la punta", "punta meccanica"])
   ok(DICHIARAZIONE_CPTM.includes(f), `dichiarazione contiene «${f}»`);
 ok(tutto.includes(JSON.stringify(DICHIARAZIONE_CPTM).slice(1, -1)), "la dichiarazione intera è nella stampa");

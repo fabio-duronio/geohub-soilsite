@@ -10,15 +10,16 @@
 <body>
 <header>
   <h1>GeoHub-SoilSite</h1>
-  <p class="sotto">Prove penetrometriche (DP e CPT a punta meccanica) · inserimento dati · versione 1.0.3</p>
+  <p class="sotto">Prove penetrometriche (DP e CPT a punta meccanica) · inserimento dati · versione 1.0.4</p>
   <div class="azioni">
     <button id="apri" type="button">Apri file…</button>
     <button id="salva" type="button">Salva file</button>
     <input id="file" type="file" accept=".json,application/json" hidden>
     <label class="allegato">N. allegato <input id="stampa-allegato" type="text" size="4" placeholder="facoltativo"></label>
-    <label class="chk" title="Aggiunge sintesi per strato, profili, quadro delle correlazioni e dichiarazione (valori in bozza)"><input id="stampa-parametri" type="checkbox"> Includi i parametri stimati (bozza)</label>
-    <label class="chk" id="stampa-conferma-etichetta" hidden><input id="stampa-conferma" type="checkbox"> Ho verificato dati, applicabilità e risultati</label>
+    <label class="chk" title="Sintesi per strato, profili, quadro delle correlazioni e avvertenza (valori calcolabili con avvertenza); togliere la spunta per escluderli"><input id="stampa-parametri" type="checkbox" checked> Includi i parametri stimati</label>
     <button id="stampa-avvia" type="button">Stampa A4…</button>
+    <button id="csv-letture" type="button" title="Risultati per lettura: separatore «;», virgola decimale, per Excel">CSV letture</button>
+    <button id="csv-strati" type="button" title="Sintesi per strato con i due percorsi: separatore «;», virgola decimale, per Excel">CSV strati</button>
   </div>
   <p id="stampa-messaggio" class="avviso" hidden></p>
   <p id="bozza" class="avviso" hidden><span id="bozza-testo"></span> <button id="bozza-scarta" type="button">Scarta e inizia una nuova prova</button></p>
@@ -59,24 +60,24 @@
     <p id="colonna-dichiarazione" class="guida"></p>
     <p id="profilo-nota" class="guida" hidden></p>
     <p class="guida">Ogni lettura valida è un gradino: N costante lungo il proprio tratto, dalla profondità della riga precedente (o dal fondo del preforo) alla profondità z. N è il numero di colpi contato nel tratto, senza normalizzazione a 10 o 20 cm. Dopo un rifiuto o una lettura mancante il profilo resta vuoto nell'intervallo non misurato. Dopo un rifiuto, il conteggio successivo riparte dalla profondità registrata del rifiuto. Lo stile della linea indica se la lettura entra nelle statistiche per strato.</p></section>
-  <section id="s-rpd"><h2>7. R_pd per strato (bozza)</h2>
+  <section id="s-rpd"><h2>7. R_pd per strato</h2>
     <div id="rpd-dichiarazioni" class="riquadro dichiarazioni"></div>
     <div id="rpd-tabella"></div>
     <p id="rpd-esclusioni" class="guida"></p>
-    <p class="guida">R_pd = q_d (MPa) calcolata lettura per lettura, poi aggregata per strato: entrano solo le letture assegnate a uno strato (automaticamente o per scelta) con R_pd calcolata. Media aritmetica ± s (deviazione standard campionaria, divisore n − 1), mediana, minimo e massimo; stesse soglie di avviso di N. Nessun valore caratteristico. R_pd non entra in stampa, rapporto o quadro.</p></section>
+    <p class="guida">R_pd = q_d (MPa) calcolata lettura per lettura, poi aggregata per strato: entrano solo le letture assegnate a uno strato (automaticamente o per scelta) con R_pd calcolata. Media aritmetica ± s (deviazione standard campionaria, divisore n − 1), mediana, minimo e massimo; stesse soglie di avviso di N. Nessun valore caratteristico. R_pd entra nel rapporto: per lettura nella tabella delle letture e per strato nelle statistiche.</p></section>
   <section id="s-cptm-statistiche" hidden><h2>5. Statistiche per strato (q_c e f_s in kPa, R_f in %)</h2>
     <div id="cptm-statistiche"></div>
     <p class="guida">Entrano solo le letture valide assegnate a uno strato (automaticamente o per scelta). Media aritmetica; mediana (con n pari, media dei due valori centrali); s = deviazione standard campionaria (divisore n − 1). La media di R_f è la media dei valori di riga, non il rapporto delle medie. Nessun valore caratteristico.</p>
-    <h3>c_u per strato (bozza, kPa)</h3>
+    <h3>c_u per strato (kPa)</h3>
     <div id="cptm-cu-statistiche"></div>
     <ul id="cptm-cu-riepilogo" aria-label="Riepilogo di c_u per strato"></ul>
     <p id="cptm-cu-nota" class="guida"></p></section>
-  <section id="s-cptm-profilo" hidden><h2>6. Profilo q_c, f_s, R_f e c_u (bozza)</h2>
+  <section id="s-cptm-profilo" hidden><h2>6. Profilo q_c, f_s, R_f e c_u</h2>
     <p id="cptm-profilo-messaggio" class="avv" hidden>Profilo disponibile quando i dati non hanno errori (vedi Controlli).</p>
     <div id="cptm-profilo"></div>
     <ul id="cptm-colonna-legenda" aria-label="Legenda dei retini della colonna stratigrafica"></ul>
     <h3 id="cptm-titolo-avvisi" class="avv">Avvisi (non bloccanti)</h3><ul id="cptm-avvisi"></ul></section>
-  <section id="s-risultati"><h2>Parametri stimati per strato (bozza)</h2>
+  <section id="s-risultati"><h2>Parametri stimati per strato</h2>
     <div class="risultati">
       <aside id="impostazioni" class="riquadro" aria-label="Impostazioni e metodi"></aside>
       <div id="sintesi"></div>
@@ -100,7 +101,7 @@
     </div></div>
   <section id="s-controlli"><h2>Controlli</h2><ul id="errori"></ul>
     <h3 id="titolo-avvisi" hidden>Avvisi (non bloccanti)</h3><ul id="avvisi"></ul>
-    <p id="controlli-guida-dp" class="guida">Tratto: dalla profondità della riga precedente, di qualunque stato (o, per la prima riga, dal fondo del preforo o dal piano campagna), alla profondità z della lettura. Dopo un rifiuto, il conteggio successivo riparte dalla profondità registrata del rifiuto. Il passo dichiarato entra nel calcolo di β e fa da controllo: N_SPT,eq e R_pd si calcolano solo se il tratto della lettura coincide con il passo entro 1 mm. Falda e pesi di volume (γ, γsat) servono a calcolare σv0, u0 e σ′v0 alla profondità di ogni lettura; σ′v0 entra in C_N e quindi in (N1)60,E e Dr, e in φ′ (valori in bozza). Il caso di E′ scelto per ogni strato (sabbie con fini, pulite NC, pulite OC) entra in E′.</p></section>
+    <p id="controlli-guida-dp" class="guida">Tratto: dalla profondità della riga precedente, di qualunque stato (o, per la prima riga, dal fondo del preforo o dal piano campagna), alla profondità z della lettura. Dopo un rifiuto, il conteggio successivo riparte dalla profondità registrata del rifiuto. Il passo dichiarato entra nel calcolo di β e fa da controllo: N_SPT,eq e R_pd si calcolano solo se il tratto della lettura coincide con il passo entro 1 mm. Falda e pesi di volume (γ, γsat) servono a calcolare σv0, u0 e σ′v0 alla profondità di ogni lettura; σ′v0 entra in C_N e quindi in (N1)60,E e Dr, e in φ′ (valori calcolabili con avvertenza). Il caso di E′ scelto per ogni strato (sabbie con fini, pulite NC, pulite OC) entra in E′.</p></section>
 </main>
 <footer>Dati sul dispositivo dell'utente: nessun server. Il file salvato contiene solo i dati inseriti.</footer>
 <div id="stampa" aria-hidden="true"></div>

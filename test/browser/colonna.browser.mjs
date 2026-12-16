@@ -139,7 +139,7 @@ const testo = execFileSync("pdftotext", ["-layout", pdfPath, "-"]).toString();
 ok(testo.includes("LA/AL – limo e argilla") && testo.includes("non riconosciuto"), "legenda dei retini nel PDF");
 ok(testo.replace(/\s+/g, " ").includes(CITAZIONE) && testo.includes("CC BY 4.0"), "attribuzione ISPRA CARG nel PDF");
 ok(testo.replace(/\s+/g, "").includes(URL_CARG), "URL della pagina originale nel PDF");
-for (const v of ["R_pd", "q_d", "bozza"]) ok(!testo.includes(v), `«${v}» assente dal PDF`);
+ok(!testo.includes("bozza"), "«bozza» assente dal PDF"); // v1.0.4: R_pd nel rapporto
 await page.emulateMedia({ media: "screen" });
 ok(!/"retino"|"fasce"|"colonna"/.test(await page.evaluate(() => JSON.stringify(window.__soilsite.prova))), "nulla salvato nella prova");
 

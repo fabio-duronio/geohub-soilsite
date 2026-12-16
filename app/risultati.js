@@ -1,4 +1,4 @@
-// Sezione «Parametri stimati per strato (bozza)» (v1.0, scheda approvata il 15/12/2026, D1 ed E; impaginazione approvata di pari data):
+// Sezione «Parametri stimati per strato» (v1.0, scheda approvata il 15/12/2026, D1 ed E; impaginazione approvata di pari data):
 // a sinistra il riquadro fisso delle impostazioni e dei metodi (solo lettura), al centro la sintesi per strato, a destra il profilo
 // della grandezza scelta da un menu, con «Scarica PNG». Disegno soltanto: i dati vengono da modello/sintesi.js; nulla si salva.
 import { baseProfilo, sintesiParametri, NOTA_SINTESI, INTESTAZIONE_QUADRO, INTESTAZIONE_SINTESI_BREVE, tabellaSintesi } from "../modello/sintesi.js";
@@ -78,6 +78,6 @@ export function aggiornaRisultati(p, errori) {
   aggiornaGraficoCptm(grafico, base, pr, datiColonna(p));
   $("profilo-scelta-vuoto").hidden = pr.punti.some((q) => q !== null);
   $("profilo-png").onclick = () => { const a = document.createElement("a"); a.href = grafico.toBase64Image("image/png");
-    a.download = `${(p.id || "prova").replace(/[^\p{L}\p{N}_-]+/gu, "_")}_${scelta}_bozza.png`; a.click(); };
+    a.download = `${(p.id || "prova").replace(/[^\p{L}\p{N}_-]+/gu, "_")}_${scelta}.png`; a.click(); };
 }
 export const graficoScelta = () => grafico;

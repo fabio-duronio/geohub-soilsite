@@ -1,4 +1,4 @@
-// GeoHub-SoilSite — N_SPT,eq dichiarato da β, riferito all'energia teorica. STATO: bozza (solo interfaccia e test interni).
+// GeoHub-SoilSite — N_SPT,eq dichiarato da β, riferito all'energia teorica. STATO: calcolabile con avvertenza (v1.0.4); β di Pasqualini (1983), Tav. 11.2.
 // Specifica approvata il 08/12/2026, claude/soilsite-nspteq-specifica.md.
 // Copyright (C) 2026 Fabio Duronio — AGPL-3.0 con i termini aggiuntivi del file NOTICE.
 //
@@ -6,7 +6,7 @@
 // a parità di q_d tra DP e SPT di riferimento (AGI 1977, §8.1), N_SPT,eq = β · N, con N grezzo della lettura.
 // Riferito all'energia teorica di caduta libera: non è N60 e nessun rapporto E_R è applicato.
 // Limite d'uso: AGI 1977, §8.2.1, p. 81 (validità delle correlazioni SPT per la punta conica non generalmente provata).
-// Solo letture «valida» con N inserito; altrimenti valore null con motivo (mai 0 inventato). Nulla si salva né si stampa.
+// Solo letture «valida» con N inserito; altrimenti valore null con motivo (mai 0 inventato). Nulla si salva; dalla v1.0.4 compare nel rapporto (colonna N_SPT,eq).
 // D6 (approvata il 09/12/2026, aggiornata nella 1.0.2): β usa il passo di calcolo (strumentoDiCalcolo/passoDiCalcolo: con classe EN il passo
 // della classe se il dichiarato è entro 1 mm, altrimenti il dichiarato), N è contato sul tratto Δ della lettura (tratto unico di
 // assegnaLetture): valore solo se |Δ − passo di calcolo| ≤ 1 mm, stessa regola e stessi motivi di R_pd; nessun riscalamento di N.

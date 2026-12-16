@@ -31,7 +31,7 @@ const r = structuredClone(p); r.strumento.rivestimento_usato = true; r.strumento
 assert.deepEqual(colonneVisibili(r).map((c) => c.id), ["z", "N", "Nr", "sigma_v0", "u0", "sigma_v0_eff", "C_N", "R_pd", "N_SPT_eq", "N60_E", "N1_60_E", "I_D", "phi", "S_u", "E_ds", "moduli"]);
 r.letture[1].Nr = 7; r.letture[2].Nr = 9; assert.deepEqual(valida(r), []);
 const n = structuredClone(p); n.letture[1].Nr = 4; assert.ok(valida(n).some((e) => e.includes("Nr deve essere 0")));
-assert.equal(CATALOGO.R_pd.inclusione_documenti_ufficiali, "no");
+assert.equal(CATALOGO.R_pd.inclusione_documenti_ufficiali, "si"); // v1.0.4: R_pd nel rapporto
 
 // errori
 const bad = structuredClone(p);

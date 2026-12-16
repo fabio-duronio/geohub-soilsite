@@ -1,4 +1,4 @@
-// GeoHub-SoilSite — c_u da CPT a punta meccanica (CPTM). STATO: bozza (solo interfaccia e test interni).
+// GeoHub-SoilSite — c_u da CPT a punta meccanica (CPTM). STATO: calcolabile con avvertenza (v1.0.4).
 // Specifica claude/soilsite-v052-cu-cptm-specifica.md (approvata il 14/12/2026).
 // Copyright (C) 2026 Fabio Duronio — AGPL-3.0 con i termini aggiuntivi del file NOTICE.
 //
@@ -26,7 +26,7 @@ export const avvisoNk = (v) => `c_u: N_k = ${String(v).replace(".", ",")} fuori 
 export const MOTIVO_QC_SV0 = "q_c non supera σv0";
 
 export const DICHIARAZIONE_CU_CPTM =
-  "c_u (bozza) = (q_c − σv0)/N_k, Kulhawy & Mayne (1990), EPRI EL-6800, eq. 4-61, p. 4-55, per terreni coesivi in condizioni non drenate. " +
+  "c_u = (q_c − σv0)/N_k, Kulhawy & Mayne (1990), EPRI EL-6800, eq. 4-61, p. 4-55, per terreni coesivi in condizioni non drenate. " +
   "N_k è dichiarato dall'utente per strato: il risultato dipende interamente da questa scelta. " +
   "I valori empirici di N_k in letteratura mescolano coni elettrici e meccanici e sono ricavati con resistenze di riferimento non omogenee (p. 4-56). " +
   "Nelle argille la q_c del cono meccanico tende a superare quella del cono elettrico (App. B, p. B-4): con un N_k tarato su cono elettrico c_u può risultare sovrastimata. " +
@@ -99,7 +99,7 @@ export function statisticheCuCptm(p) {
     if (cu.n) {
       const intervallo = cuMax.n ? ` (con N_k,max ${String(s.N_k_max).replace(".", ",")}: ${f1(cuMax.media)} kPa)` : "";
       riepilogo = `Strato ${s.id}${s.natura ? " – " + s.natura : ""} – N_k ${String(s.N_k).replace(".", ",")} (${ETICHETTE_ORIGINE_NK[s.N_k_origine]}) – ` +
-        `c_u media ${f1(cu.media)} kPa${intervallo} (n = ${cu.n}) – bozza`;
+        `c_u media ${f1(cu.media)} kPa${intervallo} (n = ${cu.n})`;
     }
     return { id: s.id, z_da_m: s.z_da_m, z_a_m: s.z_a_m, natura: s.natura ?? "", N_k: s.N_k ?? null, cu, cu_nkmax: cuMax, cu_da_mediane: daMediane, riepilogo };
   });
@@ -111,10 +111,10 @@ export function avvisiCuCptm(p) {
     `Strato ${s.id}${s.natura ? " – " + s.natura : ""}: ${motivoNk(s)}; c_u non calcolata (campo N_k nella tabella degli strati).`);
 }
 
-/** Pannello del profilo «c_u (bozza)»: punti con N_k e, se dichiarato, con N_k,max. */
+/** Pannello del profilo «c_u»: punti con N_k e, se dichiarato, con N_k,max. */
 export function pannelloCuCptm(p) {
   const R = righeCptm(p), C = cuCptmLetture(p).righe;
-  return { id: "cu", etichetta: "c_u (kPa, bozza)", punti: C.map((c, i) => (c.cu === null ? null : { x: c.cu, y: R[i].z_m })).filter(Boolean),
+  return { id: "cu", etichetta: "c_u (kPa)", punti: C.map((c, i) => (c.cu === null ? null : { x: c.cu, y: R[i].z_m })).filter(Boolean),
     punti_alt: C.map((c, i) => (c.cu_nkmax === null ? null : { x: c.cu_nkmax, y: R[i].z_m })).filter(Boolean) };
 }
 

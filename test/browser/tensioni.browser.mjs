@@ -37,7 +37,7 @@ await page.evaluate(() => {
 });
 const intest = await page.$$eval("#letture thead tr:last-child th", (th) => th.map((x) => x.textContent));
 for (const h of ["σv0 (kPa)", "u0 (kPa)", "σ′v0 (kPa)"]) ok(intest.includes(h), "intestazione " + h + ": " + intest);
-ok(intest.indexOf("σ′v0 (kPa)") < intest.indexOf("R_pd (MPa) – bozza"), "tensioni prima di R_pd");
+ok(intest.indexOf("σ′v0 (kPa)") < intest.indexOf("R_pd (MPa)"), "tensioni prima di R_pd");
 const celle = () => page.$$eval("#letture tbody tr", (tr) => tr.map((r) => [...r.querySelectorAll("td.tens")].map((td) => td.textContent)));
 const titoli = () => page.$$eval("#letture tbody tr", (tr) => tr.map((r) => [...r.querySelectorAll("td.tens")].map((td) => td.title)));
 let C = await celle();

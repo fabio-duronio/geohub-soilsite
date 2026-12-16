@@ -78,22 +78,19 @@ ok((await page.textContent("#impostazioni")).includes("101,3 kPa") && (await pag
 ok(await page.isVisible("#profilo-scelta"), "profilo a scelta visibile");
 await page.selectOption("#profilo-scelta-sel", "phi");
 const xt = await page.evaluate(() => Object.values(Chart.instances).find((c) => c.canvas.id === "profilo-scelta-tela").options.scales.x.title.text);
-ok(xt === "φ′ (°, bozza)", "profilo della grandezza scelta: " + xt);
+ok(xt === "φ′ (°)", "profilo della grandezza scelta: " + xt);
 const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#profilo-png")]);
-ok(dl.suggestedFilename() === "CPTM-v10_phi_bozza.png", "Scarica PNG: " + dl.suggestedFilename());
+ok(dl.suggestedFilename() === "CPTM-v10_phi.png", "Scarica PNG: " + dl.suggestedFilename());
 
-// 4. Rapporto: casella spenta di default, conferma obbligatoria
-ok(!(await page.isChecked("#stampa-parametri")) && await page.isHidden("#stampa-conferma-etichetta"), "casella spenta, conferma nascosta");
-await page.evaluate(() => window.__soilsite.preparaStampa());
-ok(!(await page.textContent("#stampa")).includes("Parametri stimati"), "rapporto senza parametri di default");
+// 4. Rapporto (v1.0.4): casella accesa per impostazione, nessuna conferma; togliendo la spunta i parametri escono
+ok(await page.isChecked("#stampa-parametri") && (await page.$("#stampa-conferma")) === null, "casella accesa, nessuna conferma");
+await page.uncheck("#stampa-parametri");
+ok(!(await page.evaluate(() => window.__soilsite.preparaStampa())), "senza parametri: stampa disponibile");
+ok(!(await page.textContent("#stampa")).includes("Parametri stimati"), "rapporto senza parametri se la casella è spenta");
 await page.check("#stampa-parametri");
-ok(await page.isVisible("#stampa-conferma-etichetta"), "conferma visibile");
-ok(await page.evaluate(() => window.__soilsite.preparaStampa()), "senza conferma: stampa bloccata");
-ok((await page.textContent("#stampa-messaggio")).includes("Ho verificato dati, applicabilità e risultati"), "messaggio di conferma");
-await page.check("#stampa-conferma");
-ok(!(await page.evaluate(() => window.__soilsite.preparaStampa())), "con conferma: stampa disponibile");
+ok(!(await page.evaluate(() => window.__soilsite.preparaStampa())), "con parametri: stampa disponibile senza conferma");
 const st = await page.textContent("#stampa");
-ok(st.includes("9. Parametri stimati da correlazione (bozza)") && st.includes("Quadro delle correlazioni") && st.includes("Motivi dei «—»") && st.includes("Strato 1 · 0,0–4,0 m · sabbia"), "sezione dei parametri in stampa, raggruppata per strato");
+ok(st.includes("9. Parametri stimati da correlazione") && st.includes("Avvertenza: valori stimati") && st.includes("10. Differenze attese rispetto ad altri programmi") && st.includes("Quadro delle correlazioni") && st.includes("Motivi dei «—»") && st.includes("Strato 1 · 0,0–4,0 m · sabbia"), "sezione dei parametri in stampa, raggruppata per strato");
 ok((await page.$$("#stampa img.profilo-param")).length === 4, "quattro profili dei parametri in stampa");
 const nG = await page.evaluate(() => Object.keys(Chart.instances).length); ok(nG === 6, "grafici temporanei distrutti (restano profilo DP, 4 pannelli CPTM e profilo a scelta): " + nG);
 

@@ -1,4 +1,4 @@
-// GeoHub-SoilSite — φ′, c_u ed E′ da N60,E (Kulhawy & Mayne 1990). STATO: bozza (solo interfaccia e test interni).
+// GeoHub-SoilSite — φ′, c_u ed E′ da N60,E (Kulhawy & Mayne 1990). STATO: calcolabile con avvertenza (v1.0.4).
 // Specifica approvata il 10/12/2026, claude/soilsite-v042-km1990-specifica.md.
 // Copyright (C) 2026 Fabio Duronio — AGPL-3.0 con i termini aggiuntivi del file NOTICE.
 //

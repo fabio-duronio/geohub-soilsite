@@ -92,7 +92,7 @@ export function costruisciStampa(contenitore, d) {
   for (const s of d.sezioni) {
     const sez = el("section", "st-sez", el("h2", "st-h", s.titolo));
     if (s.parametri) {
-      sez.append(...s.dichiarazioni.map((t) => el("p", "st-dichiarazione", t)),
+      sez.append(el("p", "st-dichiarazione st-avvertenza", s.avvertenza), ...s.dichiarazioni.map((t) => el("p", "st-dichiarazione", t)),
         el("h3", "st-h3", "Ingressi dichiarati per strato"), tabella("st-tab ingressi", s.ingressi),
         el("h3", "st-h3", "Sintesi per strato"), tabellaGruppi("st-tab sintesi", s.sintesiStrati), el("p", "st-nota", s.nota),
         el("div", "st-param-pannelli", ...righeParametri(s.profili, s.base, s.colonna)),
@@ -117,6 +117,9 @@ export function costruisciStampa(contenitore, d) {
     } else if (s.istogrammi) {
       sez.append(s.tabella.righe.length ? tabella("st-tab stat", s.tabella) : el("p", "st-nota", "Nessuno strato dichiarato."),
         el("p", "st-nota", s.esclusioni), el("p", "st-nota", s.soglie), el("p", "st-nota", s.definizioni),
+        // v1.0.4: R_pd per strato nel rapporto
+        ...(s.rpd ? [el("h3", "st-h3", s.rpd.titolo), s.rpd.tabella.righe.length ? tabella("st-tab stat", s.rpd.tabella) : el("p", "st-nota", "Nessuno strato dichiarato."),
+          el("p", "st-nota", s.rpd.nota)] : []),
         el("div", "st-isto", ...s.istogrammi.map((h) => {
           const top = Math.max(...h.classi.map((k) => k.conteggio));
           return el("div", "isto", el("h4", "", h.titolo), ...h.classi.map((k) => {
@@ -129,7 +132,9 @@ export function costruisciStampa(contenitore, d) {
       sez.append(vuota ? el("p", "st-nota", "Nessuno strato dichiarato.") : tabella(s.falda ? "st-tab" : "st-tab letture", s.tabella));
       if (s.falda) sez.append(el("p", "st-nota", `Falda: ${s.falda}.`));
       if (s.descrizione) sez.append(el("p", "st-nota", s.descrizione));
+      if (s.dichiarazioni) sez.append(el("ul", "st-lista st-dichiarazioni", ...s.dichiarazioni.map((a) => el("li", "", a))));
     }
+    if (s.differenze) { sez.classList.add("st-differenze"); sez.append(el("p", "st-nota", s.intro), el("ol", "st-lista", ...s.voci.map((a) => el("li", "", a)))); } // v1.0.4, voce 3
     if (s.dicitura) {
       sez.append(el("h3", "st-h3", "Avvisi"), s.avvisi.length ? el("ul", "st-lista", ...s.avvisi.map((a) => el("li", "", a))) : el("p", "st-nota", "Nessun avviso."));
       if (s.note.length) sez.append(el("h3", "st-h3", "Note"), el("ul", "st-lista", ...s.note.map((a) => el("li", "", a))));

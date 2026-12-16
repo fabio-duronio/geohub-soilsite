@@ -37,7 +37,7 @@ await page.evaluate(() => {
 });
 const intest = await page.$$eval("#letture thead tr:last-child th", (th) => th.map((x) => x.textContent));
 // v0.4 (10/12/2026): N_SPT,eq non è più una colonna della vista principale; compare nel dettaglio di (N1)60,E
-ok(!intest.some((h) => h.startsWith("N_SPT,eq")) && intest.includes("(N1)60,E (bozza)"), "intestazione: " + intest);
+ok(!intest.some((h) => h.startsWith("N_SPT,eq")) && intest.includes("(N1)60,E"), "intestazione: " + intest);
 ok(intestazioniN60NonAmmesse(intest).length === 0 && !intest.some((h) => /β/.test(h)), "nessuna colonna N60/(N1)60 non ammessa né β: " + intest);
 const dettagli = () => page.$$eval("#letture tbody td.n160e", (td) => td.map((x) => x.title));
 // dalla v0.4.2 la colonna Avviso contiene in coda anche gli avvisi di φ′, c_u ed E′: qui non si controllano
@@ -51,10 +51,10 @@ const T = await titoli();
 ok(T[0].includes("preforo") && T[3].includes("rifiuto") && T[4].includes("mancante"), "motivi: " + JSON.stringify(T));
 // dichiarazione unica sotto le letture
 const d = await page.textContent("#bozze-dichiarazione");
-ok(d.includes("EN ISO 22476-2, Allegato E, eq. E.3, con la convenzione C1 sulle masse") && d.includes("(N1)60,E, Dr, φ′, c_u, E′ e M derivano da una prova DP convertita in SPT e non sono valori misurati"), "dichiarazione unica: " + d);
+ok(d.includes("β di Pasqualini (1983, Tav. 11.2, p. 82) con la SPT di riferimento AGI 1977 e la convenzione C1 sulle masse") && d.includes("(N1)60,E, Dr, φ′, c_u, E′ e M derivano da una prova DP convertita in SPT e non sono valori misurati"), "dichiarazione unica: " + d);
 ok(!(await page.$("#nspteq-dichiarazione")), "nessuna dicitura separata di N_SPT,eq");
-// la dicitura di β resta quella approvata
-ok((await page.textContent("#beta")).includes("non deve essere utilizzato come N_SPT,eq"), "dicitura di β invariata");
+// dicitura di β (Pasqualini 1983, approvata il 17/12/2026)
+ok((await page.textContent("#beta")).includes("N_SPT,eq è un valore normalizzato, non una misura SPT"), "dicitura di β approvata il 17/12/2026");
 
 // N modificato in tabella: valore aggiornato; N vuoto: cella vuota con «N da inserire»
 const inpN = page.locator("#letture tbody tr:nth-child(2) td:nth-child(2) input");
@@ -84,7 +84,7 @@ const salvato = await page.evaluate(() => JSON.stringify(window.__soilsite.prova
 ok(!/N_SPT|nspt/.test(salvato), "N_SPT,eq non salvato nella prova");
 await page.evaluate(() => window.__soilsite.preparaStampa());
 const st = await page.textContent("#stampa");
-ok(!st.includes("N_SPT") && !st.includes("energia teorica"), "N_SPT,eq escluso dalla stampa");
+ok(st.includes("N_SPT,eq"), "N_SPT,eq nel rapporto (v1.0.4)");
 
 ok(errori.length === 0, "nessun errore in console: " + errori.join(" | "));
 await browser.close(); server.close();

@@ -68,7 +68,7 @@ assert.equal(s4.titolo, "4. Profilo N/profondità");
 assert.deepEqual(s4.colonna.fasce.map((f) => f.retino?.id ?? null), ["LA/AL", null]);
 assert.equal(s4.dichiarazioneRetini, DICHIARAZIONE_RETINI);
 assert.ok(d.sezioni[6].avvisi.some((a) => a.startsWith("Strato 2: natura «terreno di riporto» non associata")));
-for (const parola of ["R_pd", "q_d", "bozza"]) assert.ok(!JSON.stringify(d).includes(parola), parola);
+assert.ok(!JSON.stringify(d).includes("bozza"), "nessuna «bozza» nel rapporto"); // v1.0.4: R_pd nel rapporto
 
 // 7. retino scelto per strato (v0.5.1, campo facoltativo retino_carg): prevale sulla natura; «nessuno» = bianco senza avviso
 assert.deepEqual(SCELTE_RETINO, [...Object.keys(RETINI), "nessuno"]);

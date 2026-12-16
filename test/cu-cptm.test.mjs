@@ -81,12 +81,12 @@ vicino(calcolaCuCptm(mQc, mSv, 15), S.cu.media, 1e-9, "aggrega → correla = cor
 vicino(S.cu_da_mediane, (800 - 18) / 15, 1e-9, "c_u dalle mediane di q_c e σv0");
 ok(R.length === 3 && S.cu_nkmax.n === 3, "statistiche anche con N_k,max");
 ok(S.riepilogo.includes("Strato 1 – argilla limosa") && S.riepilogo.includes("N_k 15 (da letteratura)") && S.riepilogo.includes("c_u media 51,9 kPa") &&
-  S.riepilogo.includes("(n = 3)") && S.riepilogo.includes("N_k,max 18") && S.riepilogo.includes("bozza"), "riepilogo in una riga: " + S.riepilogo);
+  S.riepilogo.includes("(n = 3)") && S.riepilogo.includes("N_k,max 18") && !S.riepilogo.includes("bozza"), "riepilogo in una riga: " + S.riepilogo);
 ok(statisticheCuCptm(q).find((x) => x.id === "2").riepilogo === null, "strato senza c_u: nessun riepilogo");
 ok(NOTA_PERCORSI_CU.includes("lineare") && NOTA_PERCORSI_CU.includes("mediana"), "nota sui due percorsi");
 
 // 6. Profilo: pannello c_u con N_k e N_k,max
-const P = pannelloCuCptm(q); ok(P.punti.length === 3 && P.punti_alt.length === 3 && P.etichetta.includes("bozza"), "pannello c_u");
+const P = pannelloCuCptm(q); ok(P.punti.length === 3 && P.punti_alt.length === 3 && P.etichetta === "c_u (kPa)", "pannello c_u");
 vicino(P.punti[2].x, 963 / 15, 1e-9, "punto del pannello"); ok(P.punti[2].y === 2, "quota del punto");
 
 // 7. Copia di N_k sugli strati con lo stesso retino CARG
@@ -112,9 +112,11 @@ ok(ORIGINI_NK.length === 2 && ORIGINI_NK.includes("tarato_in_sito") && ORIGINI_N
 // 9. Dichiarazione, catalogo, stampa
 for (const f of ["eq. 4-61", "p. 4-55", "N_k è dichiarato", "elettrici e meccanici", "p. 4-56", "App. B, p. B-4", "sovrastimata", "q_T"])
   ok(DICHIARAZIONE_CU_CPTM.includes(f), `dichiarazione contiene «${f}»`);
-ok(CATALOGO.Su_cpt.stato_fonte === "bozza" && calcolabile("Su_cpt") && CATALOGO.Su_cpt.inclusione_documenti_ufficiali === "rapporto_facoltativo", "catalogo: Su_cpt in bozza (rapporto facoltativo dalla v1.0)");
+ok(CATALOGO.Su_cpt.stato_fonte === "calcolabile_con_avvertenza" && calcolabile("Su_cpt") && CATALOGO.Su_cpt.inclusione_documenti_ufficiali === "si", "catalogo: Su_cpt calcolabile con avvertenza, nel rapporto (v1.0.4)");
 for (const id of ["E_cpt"]) ok(!calcolabile(id), `catalogo: ${id} disabilitata`);
-const D = JSON.stringify(datiStampa(base(), { dataStampa: "14/12/2026" }));
-ok(!/c_u|N_k/.test(D), "c_u e N_k non in stampa");
+const Dd = datiStampa(base(), { dataStampa: "14/12/2026", parametri: false }); // v1.0.4: parametri inclusi per impostazione
+const D = JSON.stringify({ ...Dd, sezioni: Dd.sezioni.filter((s) => !s.differenze) });
+ok(!/c_u|N_k/.test(D), "c_u e N_k non nelle letture del rapporto base");
+ok(/c_u/.test(JSON.stringify(datiStampa(base(), { dataStampa: "14/12/2026" }))), "c_u nella sezione dei parametri (inclusa per impostazione)");
 ok(D.includes("σv0") && D.includes("σ′v0"), "tensioni in stampa");
 console.log(`ok cu-cptm (${n} controlli)`);

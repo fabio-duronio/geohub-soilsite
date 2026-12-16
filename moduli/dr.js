@@ -1,4 +1,4 @@
-// GeoHub-SoilSite — densità relativa Dr = √[(N1)60,E / 60]. STATO: bozza (solo interfaccia e test interni).
+// GeoHub-SoilSite — densità relativa Dr = √[(N1)60,E / 60]. STATO: calcolabile con avvertenza (v1.0.4).
 // Specifica approvata il 10/12/2026, claude/soilsite-dr-specifica.md.
 // Copyright (C) 2026 Fabio Duronio — AGPL-3.0 con i termini aggiuntivi del file NOTICE.
 //
