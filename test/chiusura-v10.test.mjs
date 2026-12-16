@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { VERSIONE_APP, VERSIONE_CATALOGO } from "../modello/stampa.js";
-import { CATALOGO } from "../catalogo/catalogo.js";
+import { CATALOGO, STATI_FONTE } from "../catalogo/catalogo.js";
 
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
@@ -14,7 +14,7 @@ const ch = readFileSync("CHANGELOG.md", "utf8").split("\n");
 const titoli = ch.filter((r) => r.startsWith("## "));
 ok(titoli[0] === "## App 1.0.4 — 2026-12-16", "CHANGELOG: 1.0.4 in testa");
 const s104 = ch.slice(ch.indexOf(titoli[0]), ch.indexOf(titoli[1])).join("\n");
-for (const f of ["calcolabile con avvertenza", "metodo Pasqualini ricostruito", "Differenze attese", "CSV", "Nessuna formula e nessun valore"]) ok(s104.includes(f), `CHANGELOG 1.0.4 contiene «${f}»`);
+for (const f of ["calcolabile con avvertenza", "Tav. 11.2, nota (**), p. 82", "Differenze attese", "CSV", "Nessuna formula e nessun valore"]) ok(s104.includes(f), `CHANGELOG 1.0.4 contiene «${f}»`);
 titoli.shift();
 ok(titoli[0] === "## App 1.0.3 — 2026-12-16", "CHANGELOG: 1.0.3 subito dopo");
 titoli.shift();
@@ -43,7 +43,8 @@ for (const id of ["I_D", "phi", "S_u", "E_ds", "moduli", "Su_cpt", "Dr_cpt", "ph
   ok(CATALOGO[id]?.stato_fonte === "calcolabile_con_avvertenza" && CATALOGO[id]?.stato_uso === "calcolabile" && CATALOGO[id].inclusione_documenti_ufficiali === "si", `catalogo: ${id} calcolabile con avvertenza, nel rapporto`);
 ok(CATALOGO.E_cpt?.stato_uso === "disabilitata", "catalogo: E_cpt disabilitato");
 ok(CATALOGO.R_pd?.inclusione_documenti_ufficiali === "si" && CATALOGO.R_pd.stato_fonte === "calcolabile_con_avvertenza", "catalogo: R_pd nel rapporto (v1.0.4)");
-for (const id of ["beta", "N_SPT_eq"]) ok(CATALOGO[id]?.stato_fonte === "metodo_ricostruito", `catalogo: ${id} metodo ricostruito (promozione nella 1.1)`);
+for (const id of ["beta", "N_SPT_eq"]) ok(CATALOGO[id]?.stato_fonte === "calcolabile_con_avvertenza" && CATALOGO[id].fonte.includes("Tav. 11.2") && CATALOGO[id].fonte.includes("AGI 1977"), `catalogo: ${id} calcolabile con avvertenza, Pasqualini 1983 e SPT AGI 1977`);
+ok(!("metodo_ricostruito" in STATI_FONTE), "nessun quarto stato");
 // f(PI) dichiarata come lettura della figura (decisione del 15/12/2026)
 const FR = "valori letti dalla Fig. 6-9, precisione ±0,05 (±0,1 vicino a PI 15)";
 ok(met.includes(FR) && CATALOGO.moduli.nota_f.startsWith(FR) && /PI 30, 40, 45 e 55/.test(met) && /PI 30, 40, 45 e 55/.test(CATALOGO.moduli.nota_f), "f(PI): precisione e punti interpolati in METODI e catalogo");

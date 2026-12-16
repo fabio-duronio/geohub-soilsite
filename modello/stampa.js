@@ -2,7 +2,7 @@
 // Funzione pura: prepara testi e tabelle; nessuna interfaccia, nulla si salva.
 // Ordine delle sezioni approvato: identificazione, strumento, strati e falda, profilo N, statistiche, letture, avvisi.
 // v1.0.4 (scheda approvata il 16/12/2026): R_pd (calcolabile con avvertenza) per lettura e per strato, β nello Strumento e N_SPT,eq
-// nelle letture (metodo Pasqualini ricostruito), parametri stimati inclusi per impostazione, «Differenze attese» in fondo.
+// nelle letture (Pasqualini 1983, SPT di riferimento AGI 1977), parametri stimati inclusi per impostazione, «Differenze attese» in fondo.
 import { valida } from "./prova.js";
 import { datiStampaCptm } from "./stampa-cptm.js";
 import { assegnaLetture, fmt, DICHIARAZIONE_RIFIUTO } from "./strati.js";
@@ -71,7 +71,7 @@ export function datiStampa(p, opz = {}) {
   const strumento = [["Classe", s.classe ?? NF], ...(s.preset ? [["Preset", s.preset]] : []),
     ...STRUMENTO.map(([k, et]) => [et, valore(s[k])]), ["Prova con rivestimento", riv ? "sì" : "no"],
     ...(riv ? [["Caduta sul rivestimento H′ (m)", valore(s.H_rivestimento_m)]] : []),
-    ["β (Pasqualini 1983, metodo ricostruito)", nsp.beta.ok ? nsp.beta.beta.toFixed(3).replace(".", ",") : `non calcolato (${nsp.beta.motivo})`],
+    ["β (Pasqualini 1983; SPT di riferimento AGI 1977)", nsp.beta.ok ? nsp.beta.beta.toFixed(3).replace(".", ",") : `non calcolato (${nsp.beta.motivo})`],
     // E_R dichiarato (audit del 15/12/2026, voce 2): solo con la sezione dei parametri stimati (fuori dal rapporto base, decisione del 09/12)
     ...(par ? [["E_R del penetrometro (%)", valore(s.E_R_percento)], ["Origine di E_R", s.E_R_origine ?? NF], ["Motivazione di E_R", testo(s.E_R_motivazione)]] : [])];
 

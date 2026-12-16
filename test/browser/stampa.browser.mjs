@@ -68,7 +68,7 @@ ok(JSON.stringify(titoli) === JSON.stringify(["1. Identificazione", "2. Strument
   "9. Differenze attese rispetto ad altri programmi"]), "sezioni nell'ordine approvato: " + titoli);
 const doc = await page.textContent("#stampa");
 for (const v of VIETATE) ok(!doc.includes(v), `«${v}» assente dal documento`);
-ok(doc.includes("R_pd per strato (MPa)") && doc.includes("β (Pasqualini 1983, metodo ricostruito)1,512") && doc.includes("Avvertenza: valori stimati da correlazioni empiriche"), "R_pd per strato, β e avvertenza nel documento");
+ok(doc.includes("R_pd per strato (MPa)") && doc.includes("β (Pasqualini 1983; SPT di riferimento AGI 1977)1,512") && doc.includes("Avvertenza: valori stimati da correlazioni empiriche"), "R_pd per strato, β e avvertenza nel documento");
 ok(doc.includes("Nessuna correzione di N in falda"), "differenze attese nel documento");
 ok(doc.includes("Allegato n.4"), "numero di allegato");
 ok(doc.includes("non fornito"), "campi vuoti «non fornito»");

@@ -1,4 +1,4 @@
-// GeoHub-SoilSite — N_SPT,eq dichiarato da β, riferito all'energia teorica. STATO: metodo Pasqualini ricostruito (v1.0.4).
+// GeoHub-SoilSite — N_SPT,eq dichiarato da β, riferito all'energia teorica. STATO: calcolabile con avvertenza (v1.0.4); β di Pasqualini (1983), Tav. 11.2.
 // Specifica approvata il 08/12/2026, claude/soilsite-nspteq-specifica.md.
 // Copyright (C) 2026 Fabio Duronio — AGPL-3.0 con i termini aggiuntivi del file NOTICE.
 //

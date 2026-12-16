@@ -402,13 +402,13 @@ function controlla() {
   aggiornaRisultati(p, e);
 }
 
-// β di normalizzazione energetica DP/SPT (metodo Pasqualini ricostruito, v1.0.4): un valore per prova,
+// β di normalizzazione energetica DP/SPT (Pasqualini 1983, Tav. 11.2; SPT di riferimento AGI 1977; calcolabile con avvertenza dalla v1.0.4): un valore per prova,
 // dai soli dati dello strumento; mai salvato, nello Strumento del rapporto dalla v1.0.4.
 const virgola = (x, c) => x.toFixed(c).replace(".", ",");
 function disegnaBeta() {
   const b = calcolaBeta(strumentoDiCalcolo(p.strumento));
   const esito = b.ok
-    ? el("p", {}, `β = ${virgola(b.beta, 3)} (metodo Pasqualini ricostruito) · lavoro specifico nominale per colpo: DP ${virgola(b.lavoro_DP_kJ_m2, 1)} kJ/m² ` +
+    ? el("p", {}, `β = ${virgola(b.beta, 3)} (Pasqualini 1983; SPT di riferimento AGI 1977) · lavoro specifico nominale per colpo: DP ${virgola(b.lavoro_DP_kJ_m2, 1)} kJ/m² ` +
         `su passo ${virgola(passoDiCalcolo(p.strumento), 2)} m; SPT di riferimento ${virgola(b.lavoro_SPT_kJ_m2, 1)} kJ/m² su 0,30 m`)
     : el("p", {}, `β non calcolata (${b.motivo})`);
   $("beta").replaceChildren(esito, el("ul", {}, el("li", {}, DICITURA_BETA), ...RIFERIMENTI_BETA.map((r) => el("li", {}, r))));

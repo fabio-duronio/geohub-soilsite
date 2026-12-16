@@ -52,7 +52,7 @@ assert.equal(st["Massa del maglio (kg)"], "63,5"); assert.equal(st["Area della p
 assert.equal(st["Classe"], "non fornito"); assert.equal(st["Angolo della punta (°)"], "non fornito");
 assert.equal(st["Prova con rivestimento"], "no"); assert.ok(!("Caduta sul rivestimento H′ (m)" in st));
 assert.equal(st["Lunghezza di un'asta (m)"], "1");
-assert.equal(st["β (Pasqualini 1983, metodo ricostruito)"], "1,512"); // v1.0.4: β nello Strumento (A_DP 20 cm², SPT AGI 1977)
+assert.equal(st["β (Pasqualini 1983; SPT di riferimento AGI 1977)"], "1,512"); // v1.0.4: β nello Strumento (A_DP 20 cm², SPT AGI 1977)
 // valori dello strumento come inseriti (fino a 6 cifre significative), non arrotondati a 3 decimali
 const agi = esempio(); agi.strumento.A_punta_m2 = Math.PI / 4 * 0.0508 ** 2;
 assert.equal(Object.fromEntries(datiStampa(agi, OPZ).sezioni[1].righe)["Area della punta (m²)"], "0,00202683");

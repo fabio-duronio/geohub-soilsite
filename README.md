@@ -20,7 +20,7 @@ Elaborazione di prove penetrometriche dinamiche (DP) e CPT a punta meccanica, di
 
 ## Da sapere
 - Non propone valori caratteristici né di progetto: la scelta resta del progettista (NTC 2018, §6.2.2).
-- I valori stimati da correlazione sono calcolabili con avvertenza: vanno verificati dal professionista che usa l'app. β e N_SPT,eq seguono il metodo di Pasqualini (1983) ricostruito da fonte secondaria.
+- I valori stimati da correlazione sono calcolabili con avvertenza: vanno verificati dal professionista che usa l'app. β e N_SPT,eq seguono il metodo di Pasqualini (1983) con la SPT di riferimento AGI 1977.
 - Se confronti i risultati con un altro programma, leggi le «Differenze attese» in [METODI.md](METODI.md) e in fondo al rapporto.
 - Limite di modello (CPT meccanica): uno strato la cui natura contiene limo, argilla o torba, come una «sabbia limosa», segue per M la via dei terreni coesivi (M = α·q_c) e richiede α dichiarato; non è un errore. Una scelta esplicita del comportamento per strato è da valutare per la 1.1.
 - I dati restano sul tuo dispositivo: nessun server e nessun account. Il file della prova (JSON) contiene solo i dati inseriti.

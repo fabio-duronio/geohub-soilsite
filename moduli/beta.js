@@ -1,5 +1,7 @@
-// GeoHub-SoilSite — coefficiente β di normalizzazione energetica DP/SPT. STATO: metodo Pasqualini (1983) ricostruito da fonte secondaria
-// (v1.0.4; promozione rinviata alla 1.1). Interfaccia, test e rapporto (sezione Strumento).
+// GeoHub-SoilSite — coefficiente β di normalizzazione energetica DP/SPT. STATO: calcolabile con avvertenza (v1.0.4).
+// Metodo: Pasqualini (1983), «Standard Penetration Test», XI Ciclo delle Conferenze di Geotecnica di Torino, Tav. 11.2, nota (**), p. 82:
+// α = Q1/Q2 = m1·h1·e2·A2/(m2·h2·e1·A1), senza masse delle aste (formula e direzione lette sull'originale). Parametri: SPT di riferimento
+// AGI 1977 (sotto). Interfaccia, test e rapporto (sezione Strumento).
 // Specifica approvata il 08/12/2026, claude/soilsite-beta-specifica.md.
 // Copyright (C) 2026 Fabio Duronio — AGPL-3.0 con i termini aggiuntivi del file NOTICE.
 //
@@ -20,16 +22,22 @@ export const SPT_RIFERIMENTO = Object.freeze({
 });
 
 export const DICITURA_BETA =
-  "β — coefficiente di normalizzazione energetica DP/SPT, metodo di Pasqualini (1983) ricostruito da fonte secondaria (originale non consultato). " +
+  "β — coefficiente di normalizzazione energetica DP/SPT, metodo di Pasqualini (1983), Tav. 11.2, nota (**), p. 82, con la SPT di riferimento AGI 1977. " +
   "Rapporto tra il lavoro specifico nominale per colpo e per unità di avanzamento della prova DP e quello della prova SPT di riferimento: " +
   "N_SPT,eq = β · N_DP. Le masse delle aste e dell'incudine non sono incluse né nella DP " +
   "né nella SPT. L'ipotesi di uguale resistenza dinamica tra punta conica DP e campionatore SPT è un'assunzione di " +
-  "normalizzazione, non una misura. Il valore non è una conversione normativa NDP→NSPT e non deve essere utilizzato come N_SPT,eq.";
+  "normalizzazione, non una misura. β non è una conversione normativa NDP→NSPT; N_SPT,eq è un valore normalizzato, " +
+  "non una misura SPT (Pasqualini 1983, pp. 80–81; AGI 1977, §8.2.1).";
 
 export const RIFERIMENTI_BETA = [
-  "Formula: rapporto delle energie specifiche per colpo attribuito a Pasqualini (1983), ricostruito da letteratura tecnica secondaria: β = Q_DP / Q_SPT, " +
-  "Q = m·g·h/(A·δ); con m′ = 0 in entrambe le prove coincide con la EN ISO 22476-2:2005, Allegato E (informativo), eq. E.3. β > 1 quando la DP trasmette " +
-  "più energia per unità di area e di avanzamento della SPT di riferimento; con la massa reale delle aste nella DP il coefficiente si riduce.",
+  "Formula: Pasqualini (1983), «Standard Penetration Test», XI Ciclo delle Conferenze di Geotecnica di Torino, Politecnico di Torino, " +
+  "Tav. 11.2, nota (**), p. 82: α = Q1/Q2 = m1·h1·e2·A2/(m2·h2·e1·A1), cioè Q = m·h/(A·e), senza la massa delle aste; " +
+  "nella stessa forma (m′ = 0) coincide con la EN ISO 22476-2:2005, Allegato E (informativo), eq. E.3. Direzione: β = Q_DP/Q_SPT e N_SPT,eq = β · N_DP " +
+  "(nella Tav. 11.2 la SPT ha α = 1,50 rispetto alla DPB, cioè N_SPT = 1,5 · N_DPB).",
+  "Differenza dichiarata: la Tav. 11.2 usa per la SPT h = 0,75 m e A = 0,002 m²; SoilSite usa la SPT di riferimento AGI 1977 (0,76 m; Ø 51 mm). " +
+  "Con i dati di Pasqualini e l'area esatta, β di una DPSH-B da 20 cm² sarebbe 1,532 invece di 1,512 (+1,3 %).",
+  "Limite d'uso (Pasqualini 1983, pp. 80–81): i rapporti N/N_SPT richiedono ulteriori verifiche, non sono estendibili a prove e terreni diversi " +
+  "e il passaggio da N a N_SPT aggiunge un'approssimazione a quelle di N_SPT e delle correlazioni.",
   "Prova SPT di riferimento: AGI 1977, §8.1 — maglio 63,5 kg, caduta 0,76 m, campionatore Ø esterno 51 mm (A = 20,43 cm²), avanzamento 0,30 m.",
   "Test numerico interno: controlla il codice, non convalida la formula.",
 ];

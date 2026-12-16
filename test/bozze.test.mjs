@@ -20,7 +20,7 @@ const ok = (c, m) => { assert.ok(c, m); n++; };
 ok(DICHIARAZIONE_BOZZE ===
   "Valori stimati da correlazione, calcolabili con avvertenza. " + // v1.0.4 (scheda approvata il 16/12/2026)
   "N_SPT,eq, N60,E, (N1)60,E, Dr, φ′, c_u, E′ e M derivano da una prova DP convertita in SPT e non sono valori misurati. " +
-  "N_SPT,eq applica il β di Pasqualini (1983), ricostruito da fonte secondaria, nella forma della EN ISO 22476-2, Allegato E, eq. E.3, con la convenzione C1 sulle masse. " +
+  "N_SPT,eq applica il β di Pasqualini (1983, Tav. 11.2, p. 82) con la SPT di riferimento AGI 1977 e la convenzione C1 sulle masse (stessa forma della EN ISO 22476-2, Allegato E, eq. E.3). " +
   "N60,E applica la sola correzione energetica di Skempton (1986), eq. (8). " +
   "(N1)60,E applica la normalizzazione di Youd, Idriss et al. (2001), eq. (9), con C_N ≤ 1,7. " +
   "Non sono incluse correzioni per lunghezza delle aste, campionatore e diametro del foro. " +

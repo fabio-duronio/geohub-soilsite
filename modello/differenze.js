@@ -9,8 +9,8 @@ export const INTRO_DIFFERENZE = "A parità di dati, un altro programma può dare
   "Le differenze non indicano un errore di calcolo: confrontare sempre convenzione e ingressi prima dei numeri.";
 
 export const DIFFERENZE_DP = Object.freeze([
-  "β è calcolato dallo strumento dichiarato (metodo di Pasqualini, 1983, ricostruito da fonte secondaria, con le masse di aste e incudine escluse nella DP e nella SPT) e dalla SPT di riferimento AGI 1977, §8.1 (63,5 kg; 0,76 m; Ø 51 mm). " +
-    "Alcuni programmi usano un coefficiente fisso o una SPT di riferimento diversa (es. caduta 0,762 m e Ø 50,8 mm): lo scarto tipico è dell'1 %, maggiore se il coefficiente non è ricalcolato dall'area della punta dichiarata.",
+  "β è calcolato dallo strumento dichiarato (metodo di Pasqualini, 1983, Tav. 11.2, con le masse di aste e incudine escluse nella DP e nella SPT) e dalla SPT di riferimento AGI 1977, §8.1 (63,5 kg; 0,76 m; Ø 51 mm). " +
+    "La Tav. 11.2 usa per la SPT 0,75 m: con quel valore β aumenta dell'1,3 %. Alcuni programmi usano un coefficiente fisso o una SPT di riferimento diversa (es. caduta 0,762 m e Ø 50,8 mm): lo scarto tipico è dell'1 %, maggiore se il coefficiente non è ricalcolato dall'area della punta dichiarata.",
   "N_SPT,eq = β · N è riferito all'energia teorica di caduta libera: non è N60. N60,E applica l'E_R dichiarato dall'utente; non si applicano correzioni per aste, campionatore e foro.",
   "R_pd: m′ comprende aste intere e incudine e guida, con n = ⌊z/L⌋ + 1 aste, punta esclusa (EN ISO 22476-2:2005, Allegato E). " +
     "Programmi che contano le aste da una prima giunzione diversa (es. a 0,40 m, poi una ogni metro) danno scarti locali, fino a circa il 10 % nei primi metri, nelle letture in cui il conteggio differisce di un'asta.",

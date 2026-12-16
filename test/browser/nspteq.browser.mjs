@@ -51,10 +51,10 @@ const T = await titoli();
 ok(T[0].includes("preforo") && T[3].includes("rifiuto") && T[4].includes("mancante"), "motivi: " + JSON.stringify(T));
 // dichiarazione unica sotto le letture
 const d = await page.textContent("#bozze-dichiarazione");
-ok(d.includes("EN ISO 22476-2, Allegato E, eq. E.3, con la convenzione C1 sulle masse") && d.includes("(N1)60,E, Dr, φ′, c_u, E′ e M derivano da una prova DP convertita in SPT e non sono valori misurati"), "dichiarazione unica: " + d);
+ok(d.includes("β di Pasqualini (1983, Tav. 11.2, p. 82) con la SPT di riferimento AGI 1977 e la convenzione C1 sulle masse") && d.includes("(N1)60,E, Dr, φ′, c_u, E′ e M derivano da una prova DP convertita in SPT e non sono valori misurati"), "dichiarazione unica: " + d);
 ok(!(await page.$("#nspteq-dichiarazione")), "nessuna dicitura separata di N_SPT,eq");
-// la dicitura di β resta quella approvata
-ok((await page.textContent("#beta")).includes("non deve essere utilizzato come N_SPT,eq"), "dicitura di β invariata");
+// dicitura di β (Pasqualini 1983, approvata il 17/12/2026)
+ok((await page.textContent("#beta")).includes("N_SPT,eq è un valore normalizzato, non una misura SPT"), "dicitura di β approvata il 17/12/2026");
 
 // N modificato in tabella: valore aggiornato; N vuoto: cella vuota con «N da inserire»
 const inpN = page.locator("#letture tbody tr:nth-child(2) td:nth-child(2) input");

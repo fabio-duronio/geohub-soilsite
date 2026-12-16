@@ -28,7 +28,7 @@ let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
 const riquadro = () => page.textContent("#beta");
 let t = await riquadro();
 ok(t.includes("β non calcolata") && t.includes("manca: massa del maglio, altezza di caduta, area della punta, passo di misura"), "β senza dati: " + t);
-ok(t.includes("coefficiente di normalizzazione energetica DP/SPT, metodo di Pasqualini (1983) ricostruito da fonte secondaria") && t.includes("non deve essere utilizzato come N_SPT,eq"), "dicitura");
+ok(t.includes("coefficiente di normalizzazione energetica DP/SPT, metodo di Pasqualini (1983), Tav. 11.2") && t.includes("N_SPT,eq è un valore normalizzato, non una misura SPT"), "dicitura");
 ok(t.includes("EN ISO 22476-2") && t.includes("AGI 1977, §8.1"), "riferimenti");
 ok(t.includes("63,5 kg") && t.includes("0,76 m") && t.includes("51 mm") && t.includes("0,30 m"), "SPT di riferimento: " + t);
 
@@ -69,7 +69,7 @@ const intest = await page.$$eval("#letture thead tr:last-child th", (th) => th.m
 ok(!intest.includes("β"), "nessuna colonna β: " + intest);
 await page.evaluate(() => window.__soilsite.preparaStampa());
 const st = await page.textContent("#stampa");
-ok(st.includes("β (Pasqualini 1983, metodo ricostruito)") && st.includes("normalizzazione energetica"), "β e dicitura nel rapporto (v1.0.4)");
+ok(st.includes("β (Pasqualini 1983; SPT di riferimento AGI 1977)") && st.includes("normalizzazione energetica"), "β e dicitura nel rapporto (v1.0.4)");
 
 ok(errori.length === 0, "nessun errore in console: " + errori.join(" | "));
 await browser.close(); server.close();

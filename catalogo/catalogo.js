@@ -1,12 +1,11 @@
 // Catalogo dei metodi (versione in modello/stampa.js, VERSIONE_CATALOGO): una voce per ogni grandezza che può diventare una colonna del rapporto.
 // Regola: nessuna colonna compare se la voce non è `calcolabile`.
 // v1.0.4 (scheda approvata il 16/12/2026): le voci verificate passano da «bozza» a «calcolabile_con_avvertenza» (avvertenze di validità
-// invariate, ingresso nel rapporto); β e N_SPT,eq restano in «metodo_ricostruito» (Pasqualini 1983 ricostruito da fonte secondaria),
-// promozione rinviata alla 1.1. Nessun valore di calcolo cambia.
+// invariate, ingresso nel rapporto), compresi β e N_SPT,eq: metodo di Pasqualini (1983), Tav. 11.2, p. 82, letto sull'originale, con la SPT
+// di riferimento AGI 1977 come parametri. Nessun valore di calcolo cambia.
 export const STATI_FONTE = Object.freeze({
   documentata: "documentata",
   calcolabile_con_avvertenza: "calcolabile con avvertenza",
-  metodo_ricostruito: "metodo Pasqualini ricostruito da fonte secondaria",
   in_verifica: "in verifica",
 });
 const voce = (id, parametro, stato_fonte, stato_uso, extra = {}) => ({
@@ -35,14 +34,14 @@ export const CATALOGO = Object.freeze({
   N1_60: voce("N1_60", "(N1)60", "in_verifica", "disabilitata"),
   Nr: voce("Nr", "Nr: colpi del rivestimento (dato grezzo, nessun calcolo)", "in_verifica", "disabilitata"),
   // β (v0.2, specifica approvata il 08/12/2026): EN ISO 22476-2, All. E, eq. E.3, m′ = 0; SPT di riferimento AGI 1977, §8.1.
-  beta: voce("beta", "Coefficiente β di normalizzazione energetica DP/SPT", "metodo_ricostruito", "calcolabile", {
-    fonte: "Pasqualini (1983), ricostruito da fonte secondaria (originale non consultato); forma con m′ = 0 coincidente con EN ISO 22476-2:2005, Allegato E, eq. E.3; SPT di riferimento AGI 1977, §8.1", unita: "–",
+  beta: voce("beta", "Coefficiente β di normalizzazione energetica DP/SPT", "calcolabile_con_avvertenza", "calcolabile", {
+    fonte: "Pasqualini (1983), Standard Penetration Test, XI Ciclo Conferenze di Geotecnica di Torino, Tav. 11.2, nota (**), p. 82; SPT di riferimento AGI 1977, §8.1; stessa forma di EN ISO 22476-2:2005, Allegato E, eq. E.3 (m′ = 0)", unita: "–",
     inclusione_documenti_ufficiali: "si", derivazioni_automatiche: "nessuna",
     avvertenza_obbligatoria: "si", visibilita: "interfaccia_test_e_rapporto",
   }),
   // N_SPT,eq (v0.2, specifica approvata il 08/12/2026): β · N, energia teorica, non N60. Limite d'uso AGI 1977, §8.2.1.
-  N_SPT_eq: voce("N_SPT_eq", "N_SPT,eq dichiarato da β (energia teorica)", "metodo_ricostruito", "calcolabile", {
-    fonte: "β di Pasqualini (1983) ricostruito (moduli/beta.js); EN ISO 22476-2:2005, Allegato E, eq. E.3 (m′ = 0); AGI 1977, §8.1 e §8.2.1", unita: "colpi/0,30 m",
+  N_SPT_eq: voce("N_SPT_eq", "N_SPT,eq dichiarato da β (energia teorica)", "calcolabile_con_avvertenza", "calcolabile", {
+    fonte: "β di Pasqualini (1983), Tav. 11.2, nota (**), p. 82, limiti pp. 80–81; SPT di riferimento AGI 1977, §8.1; EN ISO 22476-2:2005, Allegato E, eq. E.3 (m′ = 0); AGI 1977, §8.2.1", unita: "colpi/0,30 m",
     inclusione_documenti_ufficiali: "si", derivazioni_automatiche: "nessuna",
     avvertenza_obbligatoria: "si", visibilita: "interfaccia_test_e_rapporto",
   }),
