@@ -7,12 +7,14 @@ import { CATALOGO } from "../catalogo/catalogo.js";
 
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
-ok(VERSIONE_APP === "1.0.2", "VERSIONE_APP = 1.0.2 (correzioni dell'audit del 15/12/2026)");
+ok(VERSIONE_APP === "1.0.3", "VERSIONE_APP = 1.0.3 (formato della data, 16/12/2026)");
 ok(VERSIONE_CATALOGO === "1.0", "VERSIONE_CATALOGO = 1.0");
 
 const ch = readFileSync("CHANGELOG.md", "utf8").split("\n");
 const titoli = ch.filter((r) => r.startsWith("## "));
-ok(titoli[0] === "## App 1.0.2 — 2026-12-15", "CHANGELOG: 1.0.2 in testa");
+ok(titoli[0] === "## App 1.0.3 — 2026-12-16", "CHANGELOG: 1.0.3 in testa");
+titoli.shift();
+ok(titoli[0] === "## App 1.0.2 — 2026-12-15", "CHANGELOG: 1.0.2 subito dopo");
 titoli.shift();
 ok(titoli[0] === "## App 1.0.1 — 2026-12-15" && titoli[1] === "## App 1.0.0 — 2026-12-15", "CHANGELOG: 1.0.1 e 1.0.0");
 ok(titoli[2] === "## App 0.5.2 — 2026-12-14", "quarto titolo = App 0.5.2");

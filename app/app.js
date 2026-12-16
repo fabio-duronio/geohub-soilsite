@@ -17,6 +17,7 @@ import { CASI_E, ETICHETTE_CASO_E, fDaPI } from "../moduli/km1990.js";
 import { GENESI, ETICHETTE_GENESI, COLORI_GENESI } from "../modello/genesi.js";
 import { COMPRESSIBILITA, ETICHETTE_COMPRESSIBILITA, ORIGINI_ALFA, ETICHETTE_ORIGINE_ALFA, copiaNelSuccessivo } from "../moduli/cptm-sabbie.js";
 import { avvisiRiga } from "./avvisi.js";
+import { avvisoData } from "../modello/data.js";
 import { statisticheRpdStrati } from "../modello/statistiche.js";
 import { datiStampa } from "../modello/stampa.js";
 import { costruisciStampa } from "./stampa.js";
@@ -70,8 +71,16 @@ function disegnaProva() {
   const c = $("prova"); c.replaceChildren(
     campo("Cantiere", p.cantiere, (v) => (p.cantiere = v), { testo: true }),
     campo("Identificativo prova", p.id, (v) => (p.id = v), { testo: true }),
-    campo("Data della prova", p.data_prova, (v) => (p.data_prova = v), { testo: true }),
+    campoData(),
     el("label", {}, "Tipo di prova", tipo));
+}
+// v1.0.3 (M5): il campo resta testo libero; un avviso non bloccante segnala il formato non riconosciuto (modello/data.js).
+function campoData() {
+  const nota = el("span", { class: "avviso-data", id: "avviso-data", role: "status", "aria-live": "polite" });
+  const agg = () => { nota.textContent = avvisoData(p.data_prova) ?? ""; };
+  const l = campo("Data della prova", p.data_prova, (v) => { p.data_prova = v; agg(); }, { testo: true });
+  l.append(nota); agg();
+  return l;
 }
 
 function disegnaStrumento() {

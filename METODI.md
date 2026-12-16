@@ -1,6 +1,10 @@
 # GeoHub-SoilSite – Metodi, formule e fonti
 
-Dettaglio tecnico della versione 1.0.2: cosa calcola l'app, con quali formule e fonti, e in quale stato. Le voci in **bozza** compaiono nell'interfaccia con avvertenza; dalla v1.0 i parametri stimati (Dr, φ′, c_u, E′, M) entrano nel rapporto solo con la casella «Includi i parametri stimati (bozza)» e la conferma «Ho verificato dati, applicabilità e risultati». La versione 1.0 indica funzioni complete, non metodi promossi: tutte le correlazioni restano in bozza. Presentazione generale: [README.md](README.md). Modifiche per versione: [CHANGELOG.md](CHANGELOG.md).
+Dettaglio tecnico della versione 1.0.3: cosa calcola l'app, con quali formule e fonti, e in quale stato. Le voci in **bozza** compaiono nell'interfaccia con avvertenza; dalla v1.0 i parametri stimati (Dr, φ′, c_u, E′, M) entrano nel rapporto solo con la casella «Includi i parametri stimati (bozza)» e la conferma «Ho verificato dati, applicabilità e risultati». La versione 1.0 indica funzioni complete, non metodi promossi: tutte le correlazioni restano in bozza. Presentazione generale: [README.md](README.md). Modifiche per versione: [CHANGELOG.md](CHANGELOG.md).
+
+## Novità della v1.0.3 (16/12/2026)
+- **Data della prova** (convenzione dell'app, non di una norma): formato dichiarato AAAA-MM-GG, accettato anche GG/MM/AAAA. Il campo resta testo libero; un formato non riconosciuto o una data inesistente dà un avviso a schermo, non bloccante, che non compare nella stampa. Il testo si salva e si stampa come inserito, senza conversioni.
+- Nessuna formula e nessun valore di calcolo cambiano. L'attrito sulle aste resta dichiarato come nella 1.0.2.
 
 ## Novità della v1.0.2 (correzioni dell'audit del 15/12/2026)
 - **N = 0**: N_SPT,eq, N60,E e (N1)60,E valgono 0 e N = 0 resta nelle statistiche di N; Dr, φ′, c_u, E′ e M della DP non sono calcolati («—» con il motivo «N = 0: correlazione non applicabile»), come già R_pd. Nella sintesi per strato queste letture sono contate tra i motivi dei «—» e non entrano in media, s, min e max.
