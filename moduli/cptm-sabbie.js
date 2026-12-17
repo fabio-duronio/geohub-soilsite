@@ -81,6 +81,9 @@ const unisci = (a) => [...new Set(a.filter(Boolean))].join(" · ") || null;
 const MOTIVI_ASS = { a_cavallo: "lettura a cavallo di un limite, senza scelta", esclusa: "lettura esclusa", non_assegnata: "lettura non assegnata a uno strato" };
 export const componenti = (s) => riconosciNatura(s?.natura).componenti;
 // v1.1 (A5): comportamento in uso (dichiarato con motivazione, altrimenti dalla natura), modello/comportamento.js
+// v1.1: avvisi propri di M con comportamento dichiarato sabbioso
+export const AVVISO_M_TORBA = "M: strato con torba; M calcolato per la via delle sabbie (comportamento dichiarato)";
+export const AVVISO_M_NATURA_IGNOTA = "M: natura dello strato non riconosciuta; applicabilità non verificabile (correlazioni tarate su sabbie fini e medie)";
 export const coesivo = (s) => comportamento(s) === "coesivo";
 export const sabbioso = (s) => comportamento(s) === "sabbioso";
 
@@ -153,8 +156,9 @@ export function cptmSabbieLetture(p) {
         o.via_M = "sabbie"; const nc = s.OCR === 1; o.curva = nc ? "NC" : "OC";
         o.alfa = alfaSabbie(100 * o.dr, nc); o.M = calcolaM(o.alfa, qcE);
         if (dich) aM.push(dich);
+        if (haTorba(s)) aM.push(AVVISO_M_TORBA);
         if (soloGrossi) aM.push(AVVISO_SENZA_SABBIA);
-        else if (!comp.length) aM.push(AVVISO_NATURA_IGNOTA);
+        else if (!comp.length) aM.push(AVVISO_M_NATURA_IGNOTA);
         if (s.OCR > 1 && s.OCR <= OCR_SALTO) aM.push(avvisoOcrSalto(100 * o.dr));
       }
     }

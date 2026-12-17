@@ -1,6 +1,7 @@
 // Esportazione CSV dei risultati (v1.0.4, scheda approvata il 16/12/2026, voce 4). Funzioni pure; nulla si salva nel file della prova.
 // Formato per Excel in italiano: separatore «;», virgola decimale, UTF-8 con BOM, righe terminate da CRLF.
-// Prima riga: app, versione, prova e avvertenza; poi una riga vuota; poi la tabella con le unità nelle intestazioni.
+// Prima riga: app, versione, prova e avvertenza; poi una riga vuota; nel CSV letture il blocco «Dato;Valore;Unità» dello strumento (v1.1) e un'altra
+// riga vuota; poi la tabella con le unità nelle intestazioni.
 // Celle vuote al posto dei «—»; il motivo e gli avvisi in una colonna «Motivo/Avvisi». Stessi decimali dell'interfaccia.
 // Copyright (C) 2026 Fabio Duronio — AGPL-3.0 con i termini aggiuntivi del file NOTICE.
 import { assegnaLetture } from "./strati.js";
@@ -33,7 +34,9 @@ const testoNum = (x) => (typeof x === "number" && Number.isFinite(x) ? String(x)
 export const cella = (v) => { let s = String(v ?? ""); if (/^[=+\-@]/.test(s) && !/^-?\d+(,\d+)?$/.test(s)) s = "'" + s;
   return /[;"\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 const riga = (a) => a.map(cella).join(SEP);
-const unisci = (...m) => [...new Set(m.filter(Boolean).flatMap((x) => String(x).split(" · ")))].join(" · ");
+// v1.1: la nota «comportamento dichiarato» semplice si omette se c'è la variante con «; correlazione per terreni …»
+const unisci = (...m) => { const t = [...new Set(m.filter(Boolean).flatMap((x) => String(x).split(" · ")))];
+  return t.filter((a) => !t.some((b) => b.startsWith(`${a}; correlazione`))).join(" · "); };
 
 // v1.1: blocco «Dato; Valore; Unità» con i dati dello strumento, solo nel CSV letture.
 export const INTESTAZIONE_STRUMENTO = ["Dato", "Valore", "Unità"];
@@ -41,8 +44,8 @@ const dato = (nome, v, unita = "") => [nome, typeof v === "number" ? testoNum(v)
 function bloccoStrumento(p) {
   const s = p.strumento ?? {};
   if (p.tipo_prova === "CPTM") return [INTESTAZIONE_STRUMENTO,
-    dato("Tipo di punta", s.tipo_punta), dato("Passo nominale", s.passo_nominale_m, "m"), dato("Unità di q_c e f_s", UNITA_CPTM[s.unita]),
-    dato("q_c già corretta per il peso delle aste interne", s.qc_corretta_aste_interne ?? "non_noto"), dato("C_t dichiarato (non usato)", s.Ct)];
+    dato("Unità di q_c e f_s", UNITA_CPTM[s.unita]),
+    dato("q_c già corretta per il peso delle aste interne", { si: "sì", no: "no", non_noto: "non noto" }[s.qc_corretta_aste_interne ?? "non_noto"]), dato("C_t dichiarato (non usato)", s.Ct)];
   const S = SPT_RIFERIMENTO;
   return [INTESTAZIONE_STRUMENTO,
     dato("Classe", s.classe), dato("Massa del maglio", s.m_maglio_kg, "kg"), dato("Altezza di caduta", s.h_caduta_m, "m"),
@@ -50,7 +53,7 @@ function bloccoStrumento(p) {
     dato("Passo di calcolo", strumentoDiCalcolo(s)?.passo_m, "m"), dato("Massa delle aste per metro", s.m_aste_per_m_kg_m, "kg/m"),
     dato("Lunghezza di un'asta", s.lunghezza_aste_m, "m"), dato("Massa di incudine e guida", s.m_incudine_guida_kg, "kg"),
     dato("E_R", s.E_R_percento, "%"), dato("Origine di E_R", s.E_R_origine),
-    dato("SPT di riferimento (AGI 1977, §8.1)", `${testoNum(S.m_kg)} kg; ${dec(S.h_m, 2)} m; Ø ${testoNum(S.diametro_m * 1000)} mm; ${dec(S.delta_m, 2)} m`)];
+    dato("SPT di riferimento (AGI 1977, §8.1)", `${testoNum(S.m_kg)} kg; ${dec(S.h_m, 2)} m; Ø ${testoNum(S.diametro_m * 1000)} mm; δ ${dec(S.delta_m, 2)} m`)];
 }
 
 function documento(p, tipo, intestazione, righe, strumento = []) {
@@ -96,7 +99,7 @@ export function csvLetture(p) {
     return [dec(r.z_m, 2), r.stato, valida && typeof r.N === "number" ? String(r.N) : "", cellaStrato(p, A[i]),
       dec(T[i].sigma_v0, 1), dec(T[i].u0, 1), dec(T[i].sigma_v0_eff, 1), RP[i].codice === "calcolata" ? dec(RP[i].qd / 1e6, 2) : "",
       valida && B.ok ? dec(B.beta, 4) : "", RP[i].codice === "calcolata" ? String(RP[i].n_aste) : "",
-      RP[i].codice === "calcolata" ? dec(RP[i].mPrime, 2) : "", RP[i].codice === "calcolata" ? dec(RP[i].e * 1000, 2) : "",
+      RP[i].codice === "calcolata" ? dec(RP[i].mPrime, 1) : "", RP[i].codice === "calcolata" ? dec(RP[i].e * 1000, 2) : "",
       dec(NS[i].valore, 1), dec(N6[i].valore, 1), valida ? dec(CN[i].valore, 3) : "", dec(N1[i].valore, 1),
       dec(D[i].valore === null ? null : 100 * D[i].valore, 1), dec(F[i].valore, 1), dec(U[i].valore, 1), dec(E[i].valore, 1), dec(M[i].valore, 1), motivi];
   });

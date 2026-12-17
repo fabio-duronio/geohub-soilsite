@@ -10,7 +10,7 @@
 //   pp. 5-17 e 5-18, eq. 5-26a–c: E/pa ≈ 5·N60 (sabbie con fini), 10·N60 (sabbie pulite NC), 15·N60 (sabbie pulite OC),
 //     «first order estimator».
 // Classificazione: correlazioni SPT estese alla DP per analogia; N60,E come ingresso è convenzione di modello per φ′ e c_u
-// (la fonte usa N) ed è prescritto dalla fonte per E′ (N60). Il modulo edometrico M (eq. 6-13, Fig. 6-9) è rinviato.
+// (la fonte usa N) ed è prescritto dalla fonte per E′ (N60). Il modulo edometrico M (eq. 6-13, Fig. 6-9) è più sotto (v1.0).
 // Avvisi non bloccanti: il valore resta calcolato. Nulla si salva né si stampa; solo il caso di E′ (strato.caso_E) è un dato.
 import { n60eLetture } from "./n60e.js";
 import { tensioniLetture } from "./tensioni.js";

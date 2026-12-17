@@ -105,7 +105,7 @@ export function validaCptm(p) {
     if (!vuoto(x.N_k_motivazione) && typeof x.N_k_motivazione !== "string") err.push(`strati[${i}].N_k_motivazione: deve essere un testo`);
     // v1.0 (scheda del 15/12/2026): genesi, compressibilità e OCR (Dr, φ′, M sabbie), α di M dei coesivi; facoltativi, senza default
     // v1.1 (A5): comportamento dello strato e motivazione, facoltativi
-    if (x.comportamento !== undefined && x.comportamento !== null && !COMPORTAMENTI.includes(x.comportamento)) err.push(`strati[${i}].comportamento: ammessi solo «sabbioso», «coesivo» o vuoto`);
+    if (x.comportamento !== undefined && x.comportamento !== null && !COMPORTAMENTI.includes(x.comportamento)) err.push(`strati[${i}].comportamento: ammessi solo «sabbioso», «coesivo» o campo assente`);
     if (x.comportamento_motivazione !== undefined && x.comportamento_motivazione !== null && typeof x.comportamento_motivazione !== "string") err.push(`strati[${i}].comportamento_motivazione: deve essere un testo`);
     if (!genesiValida(x.genesi)) err.push(`strati[${i}].genesi: ammesse solo ${GENESI.map((g) => "«" + g + "»").join(", ")} o vuoto`);
     if (!vuoto(x.compressibilita) && !["bassa", "media", "alta"].includes(x.compressibilita)) err.push(`strati[${i}].compressibilita: ammesse solo «bassa», «media» o «alta»`);

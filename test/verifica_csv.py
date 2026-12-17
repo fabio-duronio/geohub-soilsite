@@ -26,7 +26,7 @@ G, GW = 9.81, 9.81
 A_SPT = math.pi / 4 * 0.051 ** 2
 Q_SPT = 63.5 * 0.76 / (A_SPT * 0.30)
 DEC = {"σv0 (kPa)": 1, "u0 (kPa)": 1, "σ′v0 (kPa)": 1, "R_pd (MPa)": 2, "N_SPT,eq": 1, "N60,E": 1, "C_N": 3, "(N1)60,E": 1, "Dr (%)": 1,
-       "β": 4, "n aste": 0, "m′ (kg)": 2, "e (mm)": 2}
+       "β": 4, "n aste": 0, "m′ (kg)": 1, "e (mm)": 2}
 
 NODE = """
 import { csvLetture } from "%s/modello/csv.js";

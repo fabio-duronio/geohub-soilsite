@@ -46,7 +46,7 @@ p.letture.forEach((r, i) => {
   const c = leggi(RL[H + 1 + i]);
   const x = RP[i], si = x.codice === "calcolata";
   ok(c[col("β")] === (r.stato === "valida" ? calcolaBeta(p.strumento).beta.toFixed(4).replace(".", ",") : ""), `β riga ${i}`);
-  ok(c[col("n aste")] === (si ? String(x.n_aste) : "") && c[col("m′ (kg)")] === (si ? dec(x.mPrime, 2) : "") && c[col("e (mm)")] === (si ? dec(x.e * 1000, 2) : ""), `n, m′, e riga ${i}`);
+  ok(c[col("n aste")] === (si ? String(x.n_aste) : "") && c[col("m′ (kg)")] === (si ? dec(x.mPrime, 1) : "") && c[col("e (mm)")] === (si ? dec(x.e * 1000, 2) : ""), `n, m′, e riga ${i}`);
   ok(c.length === INTESTAZIONE_LETTURE_DP.length, `colonne alla riga ${i}`);
   ok(c[col("R_pd (MPa)")] === (RP[i].codice === "calcolata" ? (RP[i].qd / 1e6).toFixed(2).replace(".", ",") : ""), `R_pd riga ${i}`);
   ok(c[col("N_SPT,eq")] === dec(NS[i].valore, 1), `N_SPT,eq riga ${i}`);

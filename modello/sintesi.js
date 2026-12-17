@@ -2,6 +2,7 @@
 // Funzione pura, per l'interfaccia e per la sezione del rapporto; nulla si salva. v1.0.4: voci «calcolabili con avvertenza», sezione inclusa per impostazione.
 // Per ogni strato e parametro: letture valide assegnate, numero di valori validi, media, s (n − 1), min, max (correla → aggrega),
 // valore dagli ingressi medi (aggrega → correla), differenza, e motivi degli eventuali «—» con il loro conteggio.
+import { comportamentoDichiarato } from "./comportamento.js";
 import { assegnaLetture, fmt } from "./strati.js";
 import { calcolaDescrittive } from "./statistiche.js";
 import { righeCptm, datiProfiloCptm } from "./cptm.js";
@@ -190,7 +191,7 @@ export function ingressiDichiarati(p) {
   // v1.1 (A5): colonne aggiunte solo se almeno uno strato ha una scelta
   if (!st.some((s) => s.comportamento)) return t;
   return { intestazione: [...t.intestazione, "Comportamento", "Motivazione del comportamento"],
-    righe: t.righe.map((r, i) => [...r, st[i].comportamento ?? "automatico", st[i].comportamento ? txt(st[i].comportamento_motivazione) : "—"]) };
+    righe: t.righe.map((r, i) => [...r, st[i].comportamento ? st[i].comportamento + (comportamentoDichiarato(st[i]) ? "" : " (non applicato: manca la motivazione)") : "automatico", st[i].comportamento ? txt(st[i].comportamento_motivazione) : "—"]) };
 }
 function ingressiBase(p, st) {
   if (p.tipo_prova === "CPTM") return {

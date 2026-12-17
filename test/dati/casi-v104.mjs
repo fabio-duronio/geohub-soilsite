@@ -25,14 +25,25 @@ export function provaCPTM(nuovaProvaCptm) {
 }
 
 /** Tutte le uscite per riga (valori, motivi, avvisi) con i moduli della cartella `radice` (URL). */
+// Varianti: PI assente, E′ pulite OC, falda non rilevata, rivestimento.
+function varianteDP() {
+  const d = provaDP();
+  d.strati = strati({ caso_E: "pulite_OC" });
+  d.falda = { quota_m: null, non_rilevata: true, note: "" };
+  Object.assign(d.strumento, { rivestimento_usato: true, H_rivestimento_m: 0.75 });
+  d.letture.forEach((r) => { r.Nr = 1; });
+  return d;
+}
+
 export async function uscite(radice) {
   const m = async (f) => import(new URL(f, radice));
   const [ns, n6, n1, cn, dr, km, rpd, beta, cu, cs, cptm] = await Promise.all(["moduli/nspteq.js", "moduli/n60e.js", "moduli/n160e.js", "moduli/cn.js",
     "moduli/dr.js", "moduli/km1990.js", "moduli/rpd.js", "moduli/beta.js", "moduli/cu-cptm.js", "moduli/cptm-sabbie.js", "modello/cptm.js"].map(m));
-  const d = provaDP(), c = provaCPTM(cptm.nuovaProvaCptm);
+  const d = provaDP(), c = provaCPTM(cptm.nuovaProvaCptm), v = varianteDP();
   return JSON.parse(JSON.stringify({
     beta: beta.calcolaBeta(d.strumento), nspt: ns.nsptEqLetture(d), n60: n6.n60eLetture(d), cn: cn.cnLetture(d), n160: n1.n160eLetture(d),
     dr: dr.drLetture(d), phi: km.phiLetture(d), cu: km.cuLetture(d), e: km.eLetture(d), m: km.mLetture(d), rpd: rpd.rpdLetture(d),
     cu_cptm: cu.cuCptmLetture(c), sabbie: cs.cptmSabbieLetture(c),
+    variante: { dr: dr.drLetture(v), phi: km.phiLetture(v), cu: km.cuLetture(v), e: km.eLetture(v), m: km.mLetture(v), rpd: rpd.rpdLetture(v), nspt: ns.nsptEqLetture(v) },
   }));
 }

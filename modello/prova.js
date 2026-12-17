@@ -95,7 +95,7 @@ export function valida(p) {
     if (!sceltaRetinoValida(s.retino_carg)) err.push(`strati[${i}].retino_carg: retino non previsto (sigla CARG dello Strato 18, «nessuno» o vuoto)`);
     // v1.0 (scheda del 15/12/2026): genesi (C1) e indice di plasticità PI in % (B2), facoltativi, senza default
     // v1.1 (A5): comportamento dello strato e motivazione, facoltativi
-    if (s.comportamento !== undefined && s.comportamento !== null && !COMPORTAMENTI.includes(s.comportamento)) err.push(`strati[${i}].comportamento: ammessi solo «sabbioso», «coesivo» o vuoto`);
+    if (s.comportamento !== undefined && s.comportamento !== null && !COMPORTAMENTI.includes(s.comportamento)) err.push(`strati[${i}].comportamento: ammessi solo «sabbioso», «coesivo» o campo assente`);
     if (s.comportamento_motivazione !== undefined && s.comportamento_motivazione !== null && typeof s.comportamento_motivazione !== "string") err.push(`strati[${i}].comportamento_motivazione: deve essere un testo`);
     if (!genesiValida(s.genesi)) err.push(`strati[${i}].genesi: ammesse solo ${GENESI.map((g) => "«" + g + "»").join(", ")} o vuoto`);
     if (s.PI !== undefined && s.PI !== null && !(num(s.PI) && s.PI >= 0 && s.PI <= 200)) err.push(`strati[${i}].PI: non valido (numero tra 0 e 200 %)`);
