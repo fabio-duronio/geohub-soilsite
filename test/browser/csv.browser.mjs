@@ -39,16 +39,17 @@ await page.evaluate(() => {
 const atteso = await page.evaluate(async () => { const m = await import("./modello/csv.js"); const p = window.__soilsite.prova; return { l: m.csvLetture(p), s: m.csvStrati(p) }; });
 for (const [id, tipo, testo] of [["#csv-letture", "letture", atteso.l], ["#csv-strati", "strati", atteso.s]]) {
   const [dl] = await Promise.all([page.waitForEvent("download"), page.click(id)]);
-  ok(dl.suggestedFilename() === `DP_1_${tipo}_SoilSite-1.0.4.csv`, "nome del file: " + dl.suggestedFilename());
+  ok(dl.suggestedFilename() === `DP_1_${tipo}_SoilSite-1.1.0.csv`, "nome del file: " + dl.suggestedFilename());
   const b = readFileSync(await dl.path());
   ok(b[0] === 0xef && b[1] === 0xbb && b[2] === 0xbf, `${tipo}: BOM UTF-8`);
   ok(b.subarray(3).toString("utf8") === testo, `${tipo}: contenuto uguale a modello/csv.js`);
 }
-ok(atteso.l.includes('"1 – sabbia; limosa"') && atteso.l.split("\r\n")[3].split(";")[0] === "0,20", "testo con «;» tra virgolette, virgola decimale");
+ok(atteso.l.includes('"1 – sabbia; limosa"') && atteso.l.split("\r\n")[atteso.l.split("\r\n").findIndex((r) => r.startsWith("z (m);")) + 1].split(";")[0] === "0,20", "testo con «;» tra virgolette, virgola decimale");
 // stesso valore a schermo e nel CSV (R_pd della seconda lettura)
 const schermo = await page.$eval("#letture tbody tr:nth-child(2) td.rpd .valore", (e) => e.textContent);
 const campi = (r) => r.match(/("([^"]|"")*"|[^;]*)(;|$)/g).map((c) => c.replace(/;$/, ""));
-ok(campi(atteso.l.split("\r\n")[4])[7] === schermo, "R_pd: CSV uguale allo schermo (" + schermo + ")");
+const L = atteso.l.split("\r\n"), H = L.findIndex((r) => r.startsWith("z (m);"));
+ok(campi(L[H + 2])[campi(L[H]).indexOf("R_pd (MPa)")] === schermo, "R_pd: CSV uguale allo schermo (" + schermo + ")");
 // con errori nei dati l'esportazione è bloccata con il motivo
 await page.fill("#letture tbody tr:nth-child(3) td:nth-child(1) input", "0,1");
 let scaricati = 0; page.on("download", () => scaricati++);

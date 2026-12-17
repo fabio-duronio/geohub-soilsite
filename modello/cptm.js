@@ -4,6 +4,7 @@
 // Modulo autonomo (nessuna dipendenza dal modello DP): i file DP restano alla versione di schema 1.
 import { sceltaRetinoValida } from "./retini.js"; // retini condivisi con la DP (colonna stratigrafica)
 import { genesiValida, GENESI } from "./genesi.js";
+import { COMPORTAMENTI } from "./comportamento.js";
 export const VERSIONE_SCHEMA_CPTM = 2;
 export const STATI_CPTM = ["valida", "preforo", "rifiuto", "mancante"];
 export const TIPI_PUNTA = ["con_manicotto", "senza_manicotto"];
@@ -103,6 +104,9 @@ export function validaCptm(p) {
     if (!vuoto(x.N_k_origine) && !ORIGINI_NK.includes(x.N_k_origine)) err.push(`strati[${i}].N_k_origine: ammessi solo «tarato_in_sito» o «da_letteratura»`);
     if (!vuoto(x.N_k_motivazione) && typeof x.N_k_motivazione !== "string") err.push(`strati[${i}].N_k_motivazione: deve essere un testo`);
     // v1.0 (scheda del 15/12/2026): genesi, compressibilità e OCR (Dr, φ′, M sabbie), α di M dei coesivi; facoltativi, senza default
+    // v1.1 (A5): comportamento dello strato e motivazione, facoltativi
+    if (x.comportamento !== undefined && x.comportamento !== null && !COMPORTAMENTI.includes(x.comportamento)) err.push(`strati[${i}].comportamento: ammessi solo «sabbioso», «coesivo» o campo assente`);
+    if (x.comportamento_motivazione !== undefined && x.comportamento_motivazione !== null && typeof x.comportamento_motivazione !== "string") err.push(`strati[${i}].comportamento_motivazione: deve essere un testo`);
     if (!genesiValida(x.genesi)) err.push(`strati[${i}].genesi: ammesse solo ${GENESI.map((g) => "«" + g + "»").join(", ")} o vuoto`);
     if (!vuoto(x.compressibilita) && !["bassa", "media", "alta"].includes(x.compressibilita)) err.push(`strati[${i}].compressibilita: ammesse solo «bassa», «media» o «alta»`);
     if (!vuoto(x.OCR) && !(num(x.OCR) && x.OCR >= 1)) err.push(`strati[${i}].OCR: non valido (numero ≥ 1)`);

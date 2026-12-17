@@ -12,6 +12,7 @@ import { n160eLetture } from "./n160e.js";
 import { tensioniLetture } from "./tensioni.js";
 import { assegnaLetture } from "../modello/strati.js";
 import { riconosciNatura } from "../modello/retini.js";
+import { notaDichiarato, haTorba } from "../modello/comportamento.js";
 
 export const A_DR = 60;
 export const DR_MIN = 0.35, DR_MAX = 0.85;
@@ -47,7 +48,8 @@ export function drLetture(p) {
     const d = calcolaDr(x.valore, ten[i].sigma_v0_eff);
     const strato = (p.strati ?? []).find((s) => s.id === ass[i]?.strato);
     const coesivo = !!strato && riconosciNatura(strato.natura).componenti.some((c) => COESIVE.includes(c));
-    d.avviso = [d.avviso, coesivo ? AVVISO_COESIVO : null]
+    const dich = strato ? notaDichiarato(strato, "sabbioso") : null; // v1.1 (A5)
+    d.avviso = [d.avviso, dich, (dich ? haTorba(strato) : coesivo) ? AVVISO_COESIVO : null]
       .filter(Boolean).join(" · ") || null;
     return { ...d, motivo: null };
   });

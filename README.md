@@ -2,7 +2,7 @@
 
 Elaborazione di prove penetrometriche dinamiche (DP) e CPT a punta meccanica, direttamente nel browser.
 
-**[Apri l'app](https://fabio-duronio.github.io/geohub-soilsite/)** · versione 1.0.4 · gratuita e open source
+**[Apri l'app](https://fabio-duronio.github.io/geohub-soilsite/)** · versione 1.1.0 · gratuita e open source
 
 ## A cosa serve
 - Inserisci le letture di una prova DP o CPT meccanica, oppure incollale da Excel o CSV.
@@ -22,7 +22,7 @@ Elaborazione di prove penetrometriche dinamiche (DP) e CPT a punta meccanica, di
 - Non propone valori caratteristici né di progetto: la scelta resta del progettista (NTC 2018, §6.2.2).
 - I valori stimati da correlazione sono calcolabili con avvertenza: vanno verificati dal professionista che usa l'app. β e N_SPT,eq seguono il metodo di Pasqualini (1983) con la SPT di riferimento AGI 1977.
 - Se confronti i risultati con un altro programma, leggi le «Differenze attese» in [METODI.md](METODI.md) e in fondo al rapporto.
-- Limite di modello (CPT meccanica): uno strato la cui natura contiene limo, argilla o torba, come una «sabbia limosa», segue per M la via dei terreni coesivi (M = α·q_c) e richiede α dichiarato; non è un errore. Una scelta esplicita del comportamento per strato è da valutare per la 1.1.
+- Limite di modello (CPT meccanica): uno strato la cui natura contiene limo, argilla o torba, come una «sabbia limosa», segue per M la via dei terreni coesivi (M = α·q_c) e richiede α dichiarato; non è un errore. Dalla 1.1.0 si può dichiarare per strato il comportamento «sabbioso» o «coesivo», con motivazione: in quel caso decide la scelta.
 - I dati restano sul tuo dispositivo: nessun server e nessun account. Il file della prova (JSON) contiene solo i dati inseriti.
 
 ## Per approfondire

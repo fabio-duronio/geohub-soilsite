@@ -14,12 +14,11 @@
 // N_k, N_k_max, N_k_origine e N_k_motivazione dello strato.
 import { righeCptm, ORIGINI_NK } from "../modello/cptm.js";
 import { tensioniLetture } from "./tensioni.js";
-import { riconosciNatura } from "../modello/retini.js";
+import { comportamento, notaDichiarato } from "../modello/comportamento.js";
 
 export const NK_RIFERIMENTO = Object.freeze({ min: 7, max: 18 }); // estremi dei campi teorici riportati (pp. 4-55, 4-56)
 export { ORIGINI_NK };
 export const ETICHETTE_ORIGINE_NK = Object.freeze({ tarato_in_sito: "tarato in sito", da_letteratura: "da letteratura" });
-const COESIVE = ["L", "A", "T"];
 
 export const AVVISO_CU_CPTM_GRANULARE = "c_u: strato senza limo, argilla o torba; l'eq. 4-61 vale per terreni coesivi in condizioni non drenate (Kulhawy & Mayne 1990, p. 4-55)";
 export const avvisoNk = (v) => `c_u: N_k = ${String(v).replace(".", ",")} fuori da 7–18 (campi teorici riportati da Kulhawy & Mayne 1990, pp. 4-55 e 4-56)`;
@@ -49,8 +48,8 @@ export function motivoNk(s) {
     return `origine e motivazione di N_k da inserire (strato ${s.id})`;
   return null;
 }
-const coesivo = (s) => riconosciNatura(s?.natura).componenti.some((c) => COESIVE.includes(c));
-const granulare = (s) => { const c = riconosciNatura(s?.natura).componenti; return c.length > 0 && !c.some((x) => COESIVE.includes(x)); };
+const coesivo = (s) => comportamento(s) === "coesivo"; // v1.1 (A5)
+const granulare = (s) => comportamento(s) === "sabbioso";
 
 const MOTIVI_ASS = { a_cavallo: "lettura a cavallo di un limite, senza scelta", esclusa: "lettura esclusa", non_assegnata: "lettura non assegnata a uno strato" };
 
@@ -71,7 +70,7 @@ export function cuCptmLetture(p) {
     const cu = calcolaCuCptm(r.qc_kPa, t.sigma_v0, s.N_k);
     const cuMax = num(s.N_k_max) && s.N_k_max > s.N_k ? calcolaCuCptm(r.qc_kPa, t.sigma_v0, s.N_k_max) : null;
     const fuori = [s.N_k, ...(num(s.N_k_max) ? [s.N_k_max] : [])].find((v) => v < NK_RIFERIMENTO.min || v > NK_RIFERIMENTO.max);
-    return { ...out, strato: s.id, cu, cu_nkmax: cuMax, avviso: unisci([granulare(s) ? AVVISO_CU_CPTM_GRANULARE : null, fuori !== undefined ? avvisoNk(fuori) : null]) };
+    return { ...out, strato: s.id, cu, cu_nkmax: cuMax, avviso: unisci([notaDichiarato(s, "coesivo") ?? (granulare(s) ? AVVISO_CU_CPTM_GRANULARE : null), fuori !== undefined ? avvisoNk(fuori) : null]) };
   });
   return { righe, avvisiTensioni: T.avvisi, dichiarazioniTensioni: T.dichiarazioni };
 }

@@ -1,5 +1,14 @@
 # Changelog
 
+## App 1.1.0 — 2026-12-17
+
+Scheda 1.1 approvata il 17/12/2026. Senza scelte di comportamento nessun valore di calcolo cambia rispetto alla 1.0.4. Catalogo 1.1: cambia solo il numero di versione, allineato all'app. I file della 1.0.4 restano validi.
+
+- **Comportamento sabbioso o coesivo per strato**, con motivazione obbligatoria (campi facoltativi `comportamento` e `comportamento_motivazione`): decide la via di M; scelta e motivazione nel rapporto.
+- **CSV letture**: blocco con i dati dello strumento e, per la DP, β, n aste, m′ ed e per lettura. La tabella non inizia più alla terza riga.
+- **SPT di riferimento di β**: confermata AGI 1977 (β invariato), con test di confronto con la Tav. 11.2.
+- **METODI.md**: tabella riassuntiva di formule, fonti, stato e stampa.
+
 ## App 1.0.4 — 2026-12-16
 
 Versione stabile e confrontabile (scheda 1.0.4 approvata il 16/12/2026). Nessuna formula e nessun valore di calcolo cambiano rispetto alla 1.0.3; la versione del catalogo resta 1.0. I file della 1.0.3 restano validi.

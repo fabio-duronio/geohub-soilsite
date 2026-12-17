@@ -25,7 +25,8 @@ random.seed(20261216)
 G, GW = 9.81, 9.81
 A_SPT = math.pi / 4 * 0.051 ** 2
 Q_SPT = 63.5 * 0.76 / (A_SPT * 0.30)
-DEC = {"σv0 (kPa)": 1, "u0 (kPa)": 1, "σ′v0 (kPa)": 1, "R_pd (MPa)": 2, "N_SPT,eq": 1, "N60,E": 1, "C_N": 3, "(N1)60,E": 1, "Dr (%)": 1}
+DEC = {"σv0 (kPa)": 1, "u0 (kPa)": 1, "σ′v0 (kPa)": 1, "R_pd (MPa)": 2, "N_SPT,eq": 1, "N60,E": 1, "C_N": 3, "(N1)60,E": 1, "Dr (%)": 1,
+       "β": 4, "n aste": 0, "m′ (kg)": 1, "e (mm)": 2}
 
 NODE = """
 import { csvLetture } from "%s/modello/csv.js";
@@ -85,7 +86,8 @@ def attesi(p):
         n1 = None if cn is None else cn * n60
         dr = None if n1 is None else 100 * math.sqrt(n1 / 60)
         out.append({"σv0 (kPa)": sv, "u0 (kPa)": u, "σ′v0 (kPa)": se, "R_pd (MPa)": qd, "N_SPT,eq": ns, "N60,E": n60, "C_N": cn,
-                    "(N1)60,E": n1, "Dr (%)": dr})
+                    "(N1)60,E": n1, "Dr (%)": dr,
+                    "β": beta, "n aste": n_aste, "m′ (kg)": mp, "e (mm)": s["passo_m"] / N * 1000})
     return out
 
 
@@ -105,8 +107,12 @@ def confronta(prove, testi):
         if not (righe[0].startswith("GeoHub-SoilSite ") and righe[1] == "" and righe[-1] == ""):
             errori += 1
             continue
-        intest = righe[2].split(";")
-        for att, riga in zip(attesi(p), righe[3:-1]):
+        h = next((i for i, r in enumerate(righe) if r.startswith("z (m);")), None)
+        if h is None or righe[2] != "Dato;Valore;Unità" or righe[h - 1] != "" or len(righe[h + 1:-1]) != len(p["letture"]):
+            errori += 1
+            continue
+        intest = righe[h].split(";")
+        for att, riga in zip(attesi(p), righe[h + 1:-1]):
             c = riga.split(";")
             for k, d in DEC.items():
                 v = c[intest.index(k)]
@@ -130,6 +136,7 @@ if e:
 # errori introdotti apposta: devono essere rilevati
 for nome, vecchio, nuovo in [
     ("decimali di R_pd", 'dec(RP[i].qd / 1e6, 2)', 'dec(RP[i].qd / 1e6, 1)'),
+    ("decimali di e", 'dec(RP[i].e * 1000, 2)', 'dec(RP[i].e * 1000, 0)'),
     ("colonne scambiate", "dec(T[i].sigma_v0, 1), dec(T[i].u0, 1)", "dec(T[i].u0, 1), dec(T[i].sigma_v0, 1)"),
 ]:
     copia = Path(tempfile.mkdtemp()) / "soilsite"

@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { csvLetture, csvStrati, nomeCsv, cella, dec, BOM, INTESTAZIONE_LETTURE_DP, INTESTAZIONE_STRATI } from "../modello/csv.js";
 import { VERSIONE_APP } from "../modello/stampa.js";
 import { rpdLetture } from "../moduli/rpd.js";
+import { calcolaBeta } from "../moduli/beta.js";
 import { nsptEqLetture } from "../moduli/nspteq.js";
 import { drLetture } from "../moduli/dr.js";
 import { statisticheRpdStrati, statisticheStrati } from "../modello/statistiche.js";
@@ -30,13 +31,22 @@ const p = JSON.parse(readFileSync("test/dati/p2-ricostruzione.json", "utf8"));
 const L = csvLetture(p), RL = righe(L);
 ok(!L.startsWith(BOM), "il BOM si aggiunge solo allo scaricamento");
 ok(RL[0] === `GeoHub-SoilSite ${VERSIONE_APP} – prova P2 – letture DP – valori stimati con avvertenza, vedi rapporto` && RL[1] === "", "prima riga e riga vuota");
-ok(JSON.stringify(leggi(RL[2])) === JSON.stringify(INTESTAZIONE_LETTURE_DP), "intestazione con le unità");
-ok(RL.length === 3 + p.letture.length + 1 && RL.at(-1) === "", "una riga per lettura, CRLF finale");
-ok(!L.includes("—") && !/\d\.\d/.test(RL.slice(3).map((r) => leggi(r).slice(0, -1).join(";")).join("\n")), "nessun «—», nessun punto decimale nei numeri");
+// v1.1: blocco dello strumento tra la prima riga e la tabella
+const H = RL.findIndex((r) => r.startsWith("z (m);"));
+ok(JSON.stringify(leggi(RL[2])) === JSON.stringify(["Dato", "Valore", "Unità"]) && RL[H - 1] === "", "blocco dello strumento");
+for (const [nome, v] of [["Massa del maglio", "63,5"], ["Altezza di caduta", "0,5"], ["Area della punta", "0,0016"], ["E_R", "80"]])
+  ok(RL.slice(3, H).some((r) => leggi(r)[0] === nome && leggi(r)[1] === v), `strumento: ${nome}`);
+ok(RL.slice(3, H).some((r) => r.includes("63,5 kg") && r.includes("0,76 m") && r.includes("Ø 51 mm")), "SPT di riferimento nel blocco");
+ok(JSON.stringify(leggi(RL[H])) === JSON.stringify(INTESTAZIONE_LETTURE_DP), "intestazione con le unità");
+ok(RL.length === H + 1 + p.letture.length + 1 && RL.at(-1) === "", "una riga per lettura, CRLF finale");
+ok(!L.includes("—") && !/\d\.\d/.test(RL.slice(H + 1).map((r) => leggi(r).slice(0, -1).join(";")).join("\n")), "nessun «—», nessun punto decimale nei numeri");
 const col = (nome) => INTESTAZIONE_LETTURE_DP.indexOf(nome);
 const RP = rpdLetture(p).righe, NS = nsptEqLetture(p).righe, D = drLetture(p).righe;
 p.letture.forEach((r, i) => {
-  const c = leggi(RL[3 + i]);
+  const c = leggi(RL[H + 1 + i]);
+  const x = RP[i], si = x.codice === "calcolata";
+  ok(c[col("β")] === (r.stato === "valida" ? calcolaBeta(p.strumento).beta.toFixed(4).replace(".", ",") : ""), `β riga ${i}`);
+  ok(c[col("n aste")] === (si ? String(x.n_aste) : "") && c[col("m′ (kg)")] === (si ? dec(x.mPrime, 1) : "") && c[col("e (mm)")] === (si ? dec(x.e * 1000, 2) : ""), `n, m′, e riga ${i}`);
   ok(c.length === INTESTAZIONE_LETTURE_DP.length, `colonne alla riga ${i}`);
   ok(c[col("R_pd (MPa)")] === (RP[i].codice === "calcolata" ? (RP[i].qd / 1e6).toFixed(2).replace(".", ",") : ""), `R_pd riga ${i}`);
   ok(c[col("N_SPT,eq")] === dec(NS[i].valore, 1), `N_SPT,eq riga ${i}`);
@@ -44,11 +54,11 @@ p.letture.forEach((r, i) => {
   if (r.stato !== "valida") ok(c[col("C_N")] === "" && c[col("Motivo/Avvisi")] === "", `riga non valida senza derivate (${i})`);
 });
 { const z = structuredClone(p); const k = z.letture.findIndex((r) => r.stato === "valida"); z.letture[k].N = 0;
-  const m = leggi(righe(csvLetture(z))[3 + k]).at(-1);
+  const m = leggi(righe(csvLetture(z))[H + 1 + k]).at(-1);
   for (const g of ["R_pd:", "Dr:", "φ′:", "c_u:", "E′:"]) ok(m.includes(g), `N = 0: motivo di «${g}» nella colonna Motivo/Avvisi (C3): ` + m); }
 { const rv = structuredClone(p); rv.strumento.rivestimento_usato = true; rv.strumento.H_rivestimento_m = 0.5; rv.letture.forEach((r) => { if (r.stato === "valida") r.Nr = 2; });
   const t = righe(csvLetture(rv)).map(leggi);
-  ok(t[2][2] === "Np (colpi punta)" && t[2][3] === "Nr (colpi rivestimento)" && t[2].length === INTESTAZIONE_LETTURE_DP.length + 1 && t[4][3] === "2", "rivestimento: Np e Nr (M2)"); }
+  ok(t[H][2] === "Np (colpi punta)" && t[H][3] === "Nr (colpi rivestimento)" && t[H].length === INTESTAZIONE_LETTURE_DP.length + 1 && t[H + 2][3] === "2", "rivestimento: Np e Nr (M2)"); }
 ok(nomeCsv(p, "letture") === `P2_letture_SoilSite-${VERSIONE_APP}.csv` && nomeCsv({ id: "DP 1/a" }, "strati") === `DP_1_a_strati_SoilSite-${VERSIONE_APP}.csv`, "nome del file");
 
 // 3. CSV strati: N, R_pd e parametri con i due percorsi, raggruppati per strato
@@ -71,7 +81,8 @@ st.forEach((s, k) => {
 const c = nuovaProvaCptm(); c.id = "CPT1"; c.strumento.unita = "kg/cm2"; c.strumento.passo_m = 0.2;
 c.strati = [{ id: "1", z_da_m: 0, z_a_m: 1, natura: "limo", gamma_kN_m3: 19, gamma_sat_kN_m3: 20 }];
 c.letture = [{ z_m: 0.2, qc: null, fs: null, stato: "preforo" }, { z_m: 0.4, qc: 50, fs: 2.5, stato: "valida" }, { z_m: 0.6, qc: 60, fs: null, stato: "valida" }];
-const LC = righe(csvLetture(c)).map(leggi);
+const tutte = righe(csvLetture(c)).map(leggi), LC = [0, 0, ...tutte.slice(tutte.findIndex((r) => r[0] === "z (m)"))];
+ok(tutte.some((r) => r[0] === "Unità di q_c e f_s" && r[1] === "kg/cm²"), "CPTM: blocco dello strumento");
 ok(LC[2][2] === "q_c (kg/cm²)" && LC[2][4] === "R_f (%)", "intestazione CPTM con unità");
 ok(LC[4][2] === "50" && LC[4][3] === "2,5" && LC[4][4] === dec(righeCptm(c)[1].rf, 1) && LC[4][4] === "5,0", "valori come inseriti, R_f 5,0 %");
 ok(LC[5][3] === "" && LC[5][4] === "" && /f_s/.test(LC[5].at(-1)), "f_s mancante: celle vuote e motivo");

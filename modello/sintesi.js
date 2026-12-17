@@ -2,6 +2,7 @@
 // Funzione pura, per l'interfaccia e per la sezione del rapporto; nulla si salva. v1.0.4: voci «calcolabili con avvertenza», sezione inclusa per impostazione.
 // Per ogni strato e parametro: letture valide assegnate, numero di valori validi, media, s (n − 1), min, max (correla → aggrega),
 // valore dagli ingressi medi (aggrega → correla), differenza, e motivi degli eventuali «—» con il loro conteggio.
+import { comportamentoDichiarato } from "./comportamento.js";
 import { assegnaLetture, fmt } from "./strati.js";
 import { calcolaDescrittive } from "./statistiche.js";
 import { righeCptm, datiProfiloCptm } from "./cptm.js";
@@ -186,6 +187,13 @@ const val = (x) => (typeof x === "number" && Number.isFinite(x) ? String(Number(
 const txt = (x) => (typeof x === "string" && x.trim() ? x.trim() : "—");
 export function ingressiDichiarati(p) {
   const st = [...(p.strati ?? [])].sort((a, b) => a.z_da_m - b.z_da_m);
+  const t = ingressiBase(p, st);
+  // v1.1 (A5): colonne aggiunte solo se almeno uno strato ha una scelta
+  if (!st.some((s) => s.comportamento)) return t;
+  return { intestazione: [...t.intestazione, "Comportamento", "Motivazione del comportamento"],
+    righe: t.righe.map((r, i) => [...r, st[i].comportamento ? st[i].comportamento + (comportamentoDichiarato(st[i]) ? "" : " (non applicato: manca la motivazione)") : "automatico", st[i].comportamento ? txt(st[i].comportamento_motivazione) : "—"]) };
+}
+function ingressiBase(p, st) {
   if (p.tipo_prova === "CPTM") return {
     intestazione: ["Strato", "Natura", "Genesi", "Q_C", "OCR", "Curva α sabbie", "α coesivi", "Origine di α", "Motivazione di α", "N_k (N_k,max)", "Origine di N_k", "Motivazione di N_k"],
     righe: st.map((s) => [s.id, txt(s.natura), GEN[s.genesi] ?? "—",

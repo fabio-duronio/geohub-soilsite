@@ -4,6 +4,9 @@
 
 // Testi noti → etichetta breve (in ordine: vince la prima regola che corrisponde).
 const REGOLE = [
+  [/^comportamento dichiarato: .*; correlazione per terreni/, "comportam. in contrasto"],
+  [/^comportamento dichiarato:/, "comportam. dichiarato"],
+  [/comportamento \w+ scelto senza motivazione/, "manca motivazione"],
   [/^N = 0:/, "N = 0"],
   [/σ′v0 > 300 kPa/, "σ′v0 > 300 kPa"],
   [/^σ′v0 > 200 kPa/, "σ′v0 > 200 kPa"],

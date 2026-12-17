@@ -8,6 +8,7 @@ import { datiProfilo } from "../modello/profilo.js";
 import { creaGrafico, aggiornaGrafico, disegnaLegenda, disegnaLegendaRetini } from "./grafico.js";
 import { datiColonna, DICHIARAZIONE_RETINI } from "../modello/colonna.js";
 import { RETINI, RETINO_NESSUNO, riconosciNatura } from "../modello/retini.js";
+import { COMPORTAMENTI, comportamentoAutomatico } from "../modello/comportamento.js";
 import { CLASSI_DP, valoriNominali, avvisiClasse, avvisiCampoNormale, strumentoDiCalcolo, passoDiCalcolo, RIF_CLASSI } from "../modello/classi.js";
 import { rpdLetture, AVVERTENZA, DICHIARAZIONI } from "../moduli/rpd.js";
 import { tensioniLetture } from "../moduli/tensioni.js";
@@ -232,7 +233,8 @@ function disegnaStrati() {
     };
     ret.addEventListener("change", () => { if (ret.value) s.retino_carg = ret.value; else delete s.retino_carg; aggiornaEsito(); controlla(); });
     aggiornaEsito();
-    const nat = el("input", { type: "text", value: s.natura }); nat.addEventListener("input", () => { s.natura = nat.value; aggiornaEsito(); aggiornaColonnaStrato(); controlla(); });
+    const nat = el("input", { type: "text", value: s.natura }); const comp = sceltaComportamento(s);
+    nat.addEventListener("input", () => { s.natura = nat.value; aggiornaEsito(); comp.aggiorna(); aggiornaColonnaStrato(); controlla(); });
     const del = el("button", { type: "button", class: "x", title: "Elimina strato" }, "×");
     del.addEventListener("click", () => {
       const k = eliminaStrato(p, s.id);
@@ -243,7 +245,7 @@ function disegnaStrati() {
       ...CASI_E.map((k) => el("option", { value: k }, ETICHETTE_CASO_E[k])));
     caso.value = CASI_E.includes(s.caso_E) ? s.caso_E : "";
     caso.addEventListener("change", () => { s.caso_E = caso.value || null; controlla(); });
-    tb.append(el("tr", {}, el("td", { class: "id" }, s.id), n("z_da_m"), n("z_a_m"), el("td", {}, nat), el("td", { class: "retino" }, ret, esito), n("gamma_kN_m3"), n("gamma_sat_kN_m3"),
+    tb.append(el("tr", {}, el("td", { class: "id" }, s.id), n("z_da_m"), n("z_a_m"), el("td", {}, nat, ...comp), el("td", { class: "retino" }, ret, esito), n("gamma_kN_m3"), n("gamma_sat_kN_m3"),
       cellaGenesi(s), ...(conE ? [el("td", {}, caso)] : []), ...(conPI ? [cellaPI(s)] : []), ...(isCptm() ? [...celleNk(s), ...celleSabbie(s)] : []), el("td", {}, del)));
   });
   t.append(tb); $("strati").replaceChildren(t);
@@ -254,6 +256,21 @@ function disegnaStrati() {
   quota.querySelector("input").disabled = nr.checked;
   nr.addEventListener("change", () => { p.falda.non_rilevata = nr.checked; if (nr.checked) p.falda.quota_m = null; disegnaStrati(); controlla(); });
   $("falda").replaceChildren(quota, el("label", { class: "chk" }, nr, " Falda non rilevata entro la profondità della prova"));
+}
+
+// Comportamento per la via di M (v1.1, A5): «Automatico» lascia i campi assenti nel file; la motivazione compare solo con la scelta.
+function sceltaComportamento(s) {
+  const auto = el("option", { value: "" });
+  const sel = el("select", { class: "comportamento", "data-strato": s.id, title: "Comportamento dello strato: decide la via di calcolo di M" },
+    auto, ...COMPORTAMENTI.map((k) => el("option", { value: k }, k === "sabbioso" ? "Sabbioso" : "Coesivo")));
+  sel.value = COMPORTAMENTI.includes(s.comportamento) ? s.comportamento : "";
+  const mot = el("input", { type: "text", class: "comportamento-motivazione", "data-strato": s.id, value: s.comportamento_motivazione ?? "",
+    placeholder: "motivazione (obbligatoria)", "aria-label": `Motivazione del comportamento, strato ${s.id}` });
+  const aggiorna = () => { auto.textContent = `Automatico (${comportamentoAutomatico(s) ?? "non determinato"})`; mot.hidden = !sel.value; };
+  sel.addEventListener("change", () => { if (sel.value) s.comportamento = sel.value; else { delete s.comportamento; delete s.comportamento_motivazione; mot.value = ""; } aggiorna(); controlla(); });
+  mot.addEventListener("input", () => { if (mot.value) s.comportamento_motivazione = mot.value; else delete s.comportamento_motivazione; controlla(); });
+  aggiorna();
+  return Object.assign([el("div", {}, sel), mot], { aggiorna });
 }
 
 // Genesi (v1.0, C1): menu con campione del colore CARG; «non indicata» toglie il campo dal file (retino in nero).
