@@ -1,6 +1,6 @@
 # GeoHub-SoilSite – Metodi, formule e fonti
 
-Dettaglio tecnico della versione 1.1.0: cosa calcola l'app, con quali formule e fonti, e in quale stato. Dalla 1.0.4 le voci verificate sono **calcolabili con avvertenza** ed entrano nel rapporto; lo sono anche β e N_SPT,eq, con il metodo di Pasqualini (1983) letto sull'originale (vedi sotto). Le sezioni «Cosa fa la v1.0» e precedenti descrivono le funzioni come introdotte, con lo stato di allora («bozza»). Presentazione generale: [README.md](README.md). Modifiche per versione: [CHANGELOG.md](CHANGELOG.md).
+Dettaglio tecnico della versione 1.1.1: cosa calcola l'app, con quali formule e fonti, e in quale stato. Dalla 1.0.4 le voci verificate sono **calcolabili con avvertenza** ed entrano nel rapporto; lo sono anche β e N_SPT,eq, con il metodo di Pasqualini (1983) letto sull'originale (vedi sotto). Le sezioni «Cosa fa la v1.0» e precedenti descrivono le funzioni come introdotte, con lo stato di allora («bozza»). Presentazione generale: [README.md](README.md). Modifiche per versione: [CHANGELOG.md](CHANGELOG.md).
 
 ## Novità della v1.1.0 (17/12/2026)
 Senza scelte di comportamento i valori sono identici a quelli della 1.0.4. Catalogo 1.1.

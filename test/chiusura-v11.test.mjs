@@ -7,12 +7,14 @@ import { CATALOGO, STATI_FONTE } from "../catalogo/catalogo.js";
 
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
-ok(VERSIONE_APP === "1.1.0", "VERSIONE_APP = 1.1.0");
+ok(VERSIONE_APP === "1.1.1", "VERSIONE_APP = 1.1.1");
 ok(VERSIONE_CATALOGO === "1.1", "VERSIONE_CATALOGO = 1.1");
 
 const ch = readFileSync("CHANGELOG.md", "utf8").split("\n");
 const titoli = ch.filter((r) => r.startsWith("## "));
-ok(titoli[0] === "## App 1.1.0 — 2026-12-17", "CHANGELOG: 1.1.0 in testa");
+ok(titoli[0] === "## App 1.1.1 — 2026-12-17", "CHANGELOG: 1.1.1 in testa");
+titoli.shift();
+ok(titoli[0] === "## App 1.1.0 — 2026-12-17", "CHANGELOG: 1.1.0 subito dopo");
 titoli.shift();
 ok(titoli[0] === "## App 1.0.4 — 2026-12-16", "CHANGELOG: 1.0.4 subito dopo");
 const s104 = ch.slice(ch.indexOf(titoli[0]), ch.indexOf(titoli[1])).join("\n");

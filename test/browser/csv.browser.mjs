@@ -39,7 +39,7 @@ await page.evaluate(() => {
 const atteso = await page.evaluate(async () => { const m = await import("./modello/csv.js"); const p = window.__soilsite.prova; return { l: m.csvLetture(p), s: m.csvStrati(p) }; });
 for (const [id, tipo, testo] of [["#csv-letture", "letture", atteso.l], ["#csv-strati", "strati", atteso.s]]) {
   const [dl] = await Promise.all([page.waitForEvent("download"), page.click(id)]);
-  ok(dl.suggestedFilename() === `DP_1_${tipo}_SoilSite-1.1.0.csv`, "nome del file: " + dl.suggestedFilename());
+  ok(dl.suggestedFilename() === `DP_1_${tipo}_SoilSite-1.1.1.csv`, "nome del file: " + dl.suggestedFilename());
   const b = readFileSync(await dl.path());
   ok(b[0] === 0xef && b[1] === 0xbb && b[2] === 0xbf, `${tipo}: BOM UTF-8`);
   ok(b.subarray(3).toString("utf8") === testo, `${tipo}: contenuto uguale a modello/csv.js`);

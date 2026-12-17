@@ -1,5 +1,9 @@
 # Changelog
 
+## App 1.1.1 — 2026-12-17
+
+Solo impaginazione: nessun valore di calcolo cambia rispetto alla 1.1.0. Tabella di sintesi a tutta larghezza; caselle di Strumento, falda e soglie allineate; riquadri dei parametri di pari altezza; niente scorrimento orizzontale dell'intestazione su telefono.
+
 ## App 1.1.0 — 2026-12-17
 
 Scheda 1.1 approvata il 17/12/2026. Senza scelte di comportamento nessun valore di calcolo cambia rispetto alla 1.0.4. Catalogo 1.1: cambia solo il numero di versione, allineato all'app. I file della 1.0.4 restano validi.
