@@ -84,3 +84,20 @@ assert.equal(Object.fromEntries(ds.sezioni[1].righe)["β (Pasqualini 1983; SPT d
 assert.ok(ds.sezioni[5].dichiarazioni.includes(DICITURA_BETA), "dicitura di β nel rapporto");
 
 console.log("ok beta");
+
+// Confronto delle SPT di riferimento (v1.1, scheda approvata il 17/12/2026): AGI 1977 (0,76 m) resta il riferimento.
+// Con la caduta di Pasqualini (0,75 m, Tav. 11.2) e area da Ø 51 mm β cresce di 0,76/0,75 per qualunque strumento.
+{ const A = Math.PI / 4 * 0.051 ** 2;
+  for (const [m, h, area, passo, agi] of [[63.5, 0.75, 0.0020, 0.2, 1.512], [63.5, 0.50, 0.0016, 0.2, 1.260], [30, 0.50, 0.0015, 0.1, 1.270]]) {
+    const b = calcolaBeta({ m_maglio_kg: m, h_caduta_m: h, A_punta_m2: area, passo_m: passo }).beta;
+    const pasqualini = (m * h / (area * passo)) / (63.5 * 0.75 / (A * 0.30));
+    assert.ok(Math.abs(b - agi) < 0.001, `β AGI ${agi}`);
+    assert.ok(Math.abs(pasqualini / b - 0.76 / 0.75) < 1e-9, "rapporto 0,76/0,75");
+  }
+  // α della Tav. 11.2 (rispetto alla DPB) riprodotti con i valori tabellari [A (m²), m (kg), h (m), e (m), α stampato].
+  // DPL è un'eccezione: dai dati di riga risulta 2,38, la tavola stampa 2,30.
+  const Q = ([area, m, h, e]) => m * h / (area * e), DPB = [0.002, 63.5, 0.75, 0.20, 1.00];
+  for (const riga of [DPB, [0.003, 63.5, 0.75, 0.20, 1.50], [0.002, 73, 0.75, 0.30, 1.30], [0.001, 30, 0.20, 0.10, 1.98], [0.001, 20, 0.20, 0.10, 2.98], [0.002, 63.5, 0.75, 0.30, 1.50]])
+    assert.ok(Math.abs(Q(DPB) / Q(riga) - riga[4]) <= 0.01, `α tabellare ${riga[4]}`);
+  assert.ok(Math.abs(Q(DPB) / Q([0.001, 10, 0.50, 0.10]) - 2.381) < 0.001, "DPL: 2,38 dai dati di riga (tavola: 2,30)");
+  console.log("ok confronto SPT di riferimento e Tav. 11.2"); }

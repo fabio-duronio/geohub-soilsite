@@ -1,4 +1,4 @@
-// Chiusura della v1.0.x (scheda SoilSite 1.0 del 15/12/2026; scheda 1.0.4 del 16/12/2026: stati promossi).
+// Chiusura della v1.1 (scheda del 17/12/2026) e della v1.0.x (scheda SoilSite 1.0 del 15/12/2026; scheda 1.0.4 del 16/12/2026: stati promossi).
 // Sostituisce test/chiusura-v05.test.mjs.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -7,12 +7,14 @@ import { CATALOGO, STATI_FONTE } from "../catalogo/catalogo.js";
 
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
-ok(VERSIONE_APP === "1.0.4", "VERSIONE_APP = 1.0.4 (versione stabile e confrontabile, 16/12/2026)");
-ok(VERSIONE_CATALOGO === "1.0", "VERSIONE_CATALOGO = 1.0");
+ok(VERSIONE_APP === "1.1.0", "VERSIONE_APP = 1.1.0");
+ok(VERSIONE_CATALOGO === "1.1", "VERSIONE_CATALOGO = 1.1");
 
 const ch = readFileSync("CHANGELOG.md", "utf8").split("\n");
 const titoli = ch.filter((r) => r.startsWith("## "));
-ok(titoli[0] === "## App 1.0.4 — 2026-12-16", "CHANGELOG: 1.0.4 in testa");
+ok(titoli[0] === "## App 1.1.0 — 2026-12-17", "CHANGELOG: 1.1.0 in testa");
+titoli.shift();
+ok(titoli[0] === "## App 1.0.4 — 2026-12-16", "CHANGELOG: 1.0.4 subito dopo");
 const s104 = ch.slice(ch.indexOf(titoli[0]), ch.indexOf(titoli[1])).join("\n");
 for (const f of ["calcolabile con avvertenza", "Tav. 11.2, nota (**), p. 82", "Differenze attese", "CSV", "Nessuna formula e nessun valore"]) ok(s104.includes(f), `CHANGELOG 1.0.4 contiene «${f}»`);
 titoli.shift();
@@ -60,9 +62,20 @@ const { AVVISO_B5 } = await import("../moduli/cptm-sabbie.js");
 ok(AVVISO_B5(400).includes("(Kulhawy & Mayne 1990, Fig. B-5)"), "avviso B-5 con gli autori");
 // v1.0.2 (N1–N3): citazioni dell'edizione consultata; nessuna citazione non verificata fuori dalla cronologia del CHANGELOG
 const { execSync } = await import("node:child_process");
-const vecchie = execSync("git ls-files --cached --others --exclude-standard", { encoding: "utf8" }).split("\n").filter((f) => /\.(js|mjs|py|md|html)$|^NOTICE$/.test(f) && f !== "CHANGELOG.md" && !f.startsWith("vendor/") && f !== "test/chiusura-v10.test.mjs")
+const vecchie = execSync("git ls-files --cached --others --exclude-standard", { encoding: "utf8" }).split("\n").filter((f) => /\.(js|mjs|py|md|html)$|^NOTICE$/.test(f) && f !== "CHANGELOG.md" && !f.startsWith("vendor/") && f !== "test/chiusura-v11.test.mjs")
   .filter((f) => /p\. 29\b|p\. 300\b|§5\.11|ed\. 2005|A1:2011[^ ]|\+A1|127\(4\), p\.|Youd & Idriss|3\.11, p\. 5/.test(readFileSync(f, "utf8")));
 ok(vecchie.length === 0, "citazioni non verificate ancora presenti in: " + vecchie.join(", "));
 for (const t of [met, readFileSync("NOTICE", "utf8"), ch.join("\n")])
   ok(t.replace(/\s+/g, " ").includes("A1:2011 non consultato; nessun valore di calcolo o riferimento di test della release dipende dall'emendamento"), "nota sull'A1:2011");
-console.log(`ok chiusura v1.0 (${n} controlli)`);
+// v1.1: tabella riassuntiva di METODI allineata al catalogo (voci, stato, presenza in stampa)
+const tab = met.slice(met.indexOf("## Tabella riassuntiva"), met.indexOf("## Novità della v1.0.4"));
+const viste = new Set();
+for (const riga of tab.split("\n").filter((r) => r.startsWith("| ") && r.includes("(`"))) {
+  const c = riga.slice(2, -2).split(" | "), id = riga.match(/\(`(\w+)`\)/)[1], v = CATALOGO[id];
+  viste.add(id);
+  ok(c.length === 5 && v, `METODI: riga di «${id}»`);
+  ok(c[3] === (v.stato_uso === "disabilitata" ? `${STATI_FONTE[v.stato_fonte]}, disabilitata` : STATI_FONTE[v.stato_fonte]), `METODI: stato di «${id}»`);
+  ok(c[4].startsWith("sì") === (v.inclusione_documenti_ufficiali === "si"), `METODI: stampa di «${id}»`);
+}
+for (const id of Object.keys(CATALOGO)) ok(viste.has(id), `METODI: manca «${id}»`);
+console.log(`ok chiusura v1.1 (${n} controlli)`);

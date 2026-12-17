@@ -16,6 +16,7 @@ import { n60eLetture } from "./n60e.js";
 import { tensioniLetture } from "./tensioni.js";
 import { assegnaLetture } from "../modello/strati.js";
 import { riconosciNatura } from "../modello/retini.js";
+import { comportamento, motivoComportamento, notaDichiarato, haTorba } from "../modello/comportamento.js";
 import { MOTIVO_N0_CORR } from "./dr.js";
 
 export const PA_KM = 101.3; // kPa, p. 1-7
@@ -41,6 +42,13 @@ export const calcolaCu = (n60) => 0.06 * PA_KM * n60;
 export const calcolaE = (n60, caso) => K_E[caso] * PA_KM * n60 / 1000;
 
 const unisci = (a) => a.filter(Boolean).join(" · ") || null;
+export const MOTIVO_M_DICHIARATO_SABBIOSO = "comportamento dichiarato sabbioso: l'eq. 6-13 è per terreni coesivi; per le sabbie si usa E′";
+// v1.1 (A5): avvisi di litologia. Senza scelta, l'avviso dalla natura; con la scelta, la nota dichiarata (la torba resta).
+function litologia(b, per, dallaNatura, testo) {
+  const dich = b.strato ? notaDichiarato(b.strato, per) : null;
+  if (!dich) return [dallaNatura ? testo : null];
+  return [dich, per === "sabbioso" && haTorba(b.strato) ? testo : null];
+}
 const senza = (motivo) => ({ valore: null, avviso: null, motivo });
 
 /** Dati comuni per lettura: N60,E, σ′v0, strato assegnato o scelto, componenti riconosciute della natura. */
@@ -63,7 +71,7 @@ export function phiLetture(p) {
     const s = b.ten.sigma_v0_eff;
     if (s === null) return senza(`σ′v0 non calcolata: ${b.ten.motivo ?? "falda non dichiarata"}`);
     return { valore: calcolaPhi(b.n60.valore, s), motivo: null, avviso: unisci([b.z < Z_MIN_PHI_M ? AVVISO_PHI_Z : null,
-      b.comp.some((c) => COESIVE.includes(c)) ? AVVISO_PHI_COESIVO : null]) };
+      ...litologia(b, "sabbioso", b.comp.some((c) => COESIVE.includes(c)), AVVISO_PHI_COESIVO)]) };
   }) };
 }
 
@@ -73,7 +81,7 @@ export function cuLetture(p) {
     if (b.n60.valore === null) return senza(motivoN60(b.n60));
     if (b.n0) return senza(MOTIVO_N0_CORR);
     const granulare = b.comp.length > 0 && !b.comp.some((c) => COESIVE.includes(c));
-    return { valore: calcolaCu(b.n60.valore), motivo: null, avviso: unisci([granulare ? AVVISO_CU_GRANULARE : null]) };
+    return { valore: calcolaCu(b.n60.valore), motivo: null, avviso: unisci(litologia(b, "coesivo", granulare, AVVISO_CU_GRANULARE)) };
   }) };
 }
 
@@ -85,7 +93,8 @@ export function eLetture(p) {
     if (!b.strato) return senza(MOTIVO_NON_ASSEGNATA);
     if (!CASI_E.includes(b.strato.caso_E)) return senza(`caso di E′ non scelto per lo strato ${b.strato.id}`);
     const sabbia = b.comp.length > 0 && !b.comp.includes("S");
-    return { valore: calcolaE(b.n60.valore, b.strato.caso_E), motivo: null, avviso: unisci([sabbia ? AVVISO_E_SABBIA : null]) };
+    const dich = notaDichiarato(b.strato, "sabbioso");
+    return { valore: calcolaE(b.n60.valore, b.strato.caso_E), motivo: null, avviso: unisci([dich, sabbia ? AVVISO_E_SABBIA : null]) };
   }) };
 }
 
@@ -121,11 +130,14 @@ export function mLetture(p) {
     if (b.n60.valore === null) return { ...senza(motivoN60(b.n60)), f: null };
     if (b.n0) return { ...senza(MOTIVO_N0_CORR), f: null };
     if (!b.strato) return { ...senza(MOTIVO_NON_ASSEGNATA), f: null };
-    if (!b.comp.some((c) => COESIVE.includes(c))) return { ...senza(b.comp.length ? MOTIVO_M_SABBIE : "natura dello strato non riconosciuta"), f: null };
+    const mC = motivoComportamento(b.strato); // v1.1 (A5)
+    if (mC) return { ...senza(mC), f: null };
+    const c = comportamento(b.strato), nota = notaDichiarato(b.strato, "coesivo");
+    if (c !== "coesivo") return { ...senza(c === null ? "natura dello strato non riconosciuta" : nota ? MOTIVO_M_DICHIARATO_SABBIOSO : MOTIVO_M_SABBIE), f: null };
     const pi = b.strato.PI;
     if (pi === null || pi === undefined) return { valore: null, f: null, motivo: `PI non dichiarato per lo strato ${b.strato.id}`, avviso: AVVISO_M_PI_MANCANTE(b.strato.id) };
     const f = fDaPI(pi);
     if (f === null) return { ...senza(motivoPiFuori(pi)), f: null };
-    return { valore: calcolaMdp(f, b.n60.valore), f, motivo: null, avviso: null };
+    return { valore: calcolaMdp(f, b.n60.valore), f, motivo: null, avviso: nota };
   }) };
 }

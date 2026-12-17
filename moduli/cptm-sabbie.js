@@ -19,6 +19,7 @@
 import { righeCptm } from "../modello/cptm.js";
 import { tensioniLetture } from "./tensioni.js";
 import { riconosciNatura } from "../modello/retini.js";
+import { comportamento, comportamentoDichiarato, motivoComportamento, notaDichiarato, haTorba } from "../modello/comportamento.js";
 
 export const PA = 101.3; // kPa, p. 1-7
 export const Q_C = Object.freeze({ bassa: 1.09, media: 1.0, alta: 0.91 }); // p. 2-33
@@ -79,8 +80,9 @@ const num = (x) => typeof x === "number" && Number.isFinite(x);
 const unisci = (a) => [...new Set(a.filter(Boolean))].join(" · ") || null;
 const MOTIVI_ASS = { a_cavallo: "lettura a cavallo di un limite, senza scelta", esclusa: "lettura esclusa", non_assegnata: "lettura non assegnata a uno strato" };
 export const componenti = (s) => riconosciNatura(s?.natura).componenti;
-export const coesivo = (s) => componenti(s).some((c) => COESIVE.includes(c));
-export const sabbioso = (s) => { const c = componenti(s); return c.length > 0 && !c.some((x) => COESIVE.includes(x)); };
+// v1.1 (A5): comportamento in uso (dichiarato con motivazione, altrimenti dalla natura), modello/comportamento.js
+export const coesivo = (s) => comportamento(s) === "coesivo";
+export const sabbioso = (s) => comportamento(s) === "sabbioso";
 
 /** Q_C e OCR dello strato utilizzabili? null se sì, altrimenti il motivo. */
 export function motivoQcOcr(s) {
@@ -113,37 +115,46 @@ export function cptmSabbieLetture(p) {
     const aDr = [], aPhi = [], aM = [];
     const fine = () => ({ ...o, avvisoDr: unisci(aDr), avvisoPhi: unisci(aPhi), avvisoM: unisci(aM), avviso: unisci([...aDr, ...aPhi, ...aM]) });
     // A5: coesivi su q_c meccanica, nessuna conversione
-    if (coesivo(s)) {
+    const mC = motivoComportamento(s), nota = notaDichiarato(s, "coesivo");
+    if (mC) o.motivoM = mC;
+    else if (coesivo(s)) {
       o.via_M = "coesivi";
+      if (nota) aM.push(nota);
       const mA = motivoAlfa(s);
       if (mA) o.motivoM = mA;
       else { o.alfa = s.alfa_M; o.M = calcolaM(s.alfa_M, r.qc_kPa); if (s.alfa_M < ALFA_COESIVI.min || s.alfa_M > ALFA_COESIVI.max) aM.push(avvisoAlfa(s.alfa_M)); }
     }
     if (sv === null || sv <= 0) {
       const m = sv === 0 ? MOTIVO_SV_ZERO : `σ′v0 non calcolata: ${T[i].motivo ?? "falda non dichiarata"}`;
-      o.motivoDr = m; o.motivoPhi = m; if (!o.via_M) o.motivoM = m;
+      o.motivoDr = m; o.motivoPhi = m; if (!o.via_M && !mC) o.motivoM = m;
       return fine();
     }
     // A1: conversione solo per Dr, φ′ e M delle sabbie
     const qcE = qcElettrica(r.qc_kPa); o.qcE = qcE;
     const rM = r.qc_kPa / PA; if (rM < CAMPO_B5.min || rM > CAMPO_B5.max) { const a = AVVISO_B5(rM); aDr.push(a); aPhi.push(a); }
     const comp = componenti(s);
-    const lit = coesivo(s) ? AVVISO_COESIVO : !comp.length ? AVVISO_NATURA_IGNOTA : !comp.includes("S") ? AVVISO_SENZA_SABBIA : null;
-    if (lit) { aDr.push(lit); aPhi.push(lit); }
+    // v1.1 (A5): con comportamento dichiarato la nota sostituisce l'avviso coesivo; torba, senza sabbia e natura ignota restano
+    const dich = notaDichiarato(s, "sabbioso");
+    const soloGrossi = comp.length > 0 && !comp.some((c) => c === "S" || COESIVE.includes(c)); // ghiaia o blocchi
+    const lit = [dich, haTorba(s) || (!dich && coesivo(s)) ? AVVISO_COESIVO : null,
+      !comp.length ? AVVISO_NATURA_IGNOTA : soloGrossi ? AVVISO_SENZA_SABBIA : null].filter(Boolean);
+    aDr.push(...lit); aPhi.push(...lit);
     const qn = qcNormalizzata(qcE, sv);
     o.phi = calcolaPhiCptm(qcE, sv);
     if (qn < CAMPO_417.min || qn > CAMPO_417.max) aPhi.push(AVVISO_417(qn));
     const mQ = motivoQcOcr(s);
     if (mQ) o.motivoDr = mQ;
     else { o.dr = calcolaDrCptm(qcE, sv, Q_C[s.compressibilita], s.OCR); if (o.dr > 1) aDr.push(AVVISO_DR_LIMITE); }
-    if (!o.via_M) {
+    if (!o.via_M && !mC) {
       if (!sabbioso(s)) o.motivoM = "natura dello strato non riconosciuta: via di M (sabbie o coesivi) non determinabile";
       else if (o.dr === null) o.motivoM = `M: ${mQ}`;
       else if (o.dr > 1) o.motivoM = MOTIVO_M_DR_OLTRE;
       else {
         o.via_M = "sabbie"; const nc = s.OCR === 1; o.curva = nc ? "NC" : "OC";
         o.alfa = alfaSabbie(100 * o.dr, nc); o.M = calcolaM(o.alfa, qcE);
-        if (!comp.includes("S")) aM.push(AVVISO_SENZA_SABBIA);
+        if (dich) aM.push(dich);
+        if (soloGrossi) aM.push(AVVISO_SENZA_SABBIA);
+        else if (!comp.length) aM.push(AVVISO_NATURA_IGNOTA);
         if (s.OCR > 1 && s.OCR <= OCR_SALTO) aM.push(avvisoOcrSalto(100 * o.dr));
       }
     }

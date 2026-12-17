@@ -1,11 +1,60 @@
 # GeoHub-SoilSite – Metodi, formule e fonti
 
-Dettaglio tecnico della versione 1.0.4: cosa calcola l'app, con quali formule e fonti, e in quale stato. Dalla 1.0.4 le voci verificate sono **calcolabili con avvertenza** ed entrano nel rapporto; lo sono anche β e N_SPT,eq, con il metodo di Pasqualini (1983) letto sull'originale (vedi sotto). Le sezioni «Cosa fa la v1.0» e precedenti descrivono le funzioni come introdotte, con lo stato di allora («bozza»). Presentazione generale: [README.md](README.md). Modifiche per versione: [CHANGELOG.md](CHANGELOG.md).
+Dettaglio tecnico della versione 1.1.0: cosa calcola l'app, con quali formule e fonti, e in quale stato. Dalla 1.0.4 le voci verificate sono **calcolabili con avvertenza** ed entrano nel rapporto; lo sono anche β e N_SPT,eq, con il metodo di Pasqualini (1983) letto sull'originale (vedi sotto). Le sezioni «Cosa fa la v1.0» e precedenti descrivono le funzioni come introdotte, con lo stato di allora («bozza»). Presentazione generale: [README.md](README.md). Modifiche per versione: [CHANGELOG.md](CHANGELOG.md).
+
+## Novità della v1.1.0 (17/12/2026)
+Senza scelte di comportamento i valori sono identici a quelli della 1.0.4. Catalogo 1.1.
+- **SPT di riferimento di β.** Confermata l'AGI 1977, §8.1 (63,5 kg; 0,76 m; Ø 51 mm): β è la formula di Pasqualini (1983) con i parametri SPT dell'AGI 1977; nessun selettore. Due piani distinti: la **procedura di esecuzione** della SPT è oggetto della UNI EN ISO 22476-3:2012 (testo non consultato: nessun valore è tratto da essa); i **parametri di calcolo di β** restano quelli dell'AGI 1977. Con la caduta della Tav. 11.2 (0,75 m) e l'area esatta β cresce di 0,76/0,75 (+1,3 %). Gli α della Tav. 11.2 si riproducono dai suoi valori tabellari entro 0,01 per DPB, DPA, ITA.P, ITA.L1, ITA.L2 e SPT; fa eccezione la DPL (2,38 dai dati di riga contro 2,30 stampato).
+- **Comportamento sabbioso o coesivo per strato** (convenzione di modello). «Automatico»: limo, argilla o torba nella natura → coesivo, altre componenti riconosciute → sabbioso. La scelta «Sabbioso» o «Coesivo» richiede la motivazione (senza, M è «—») e cambia solo la via di M: CPTM, sabbioso M = α·q_c,E e coesivo M = α·q_c; DP, coesivo M = f(PI)·pa·N60,E e sabbioso M «—» (per le sabbie c'è E′). Dr, φ′, c_u ed E′ restano calcolati; al posto dell'avviso di litologia compare «comportamento dichiarato: …». Restano gli avvisi per torba, strato senza sabbia e natura non riconosciuta. Scelta e motivazione sono tra gli ingressi dichiarati del rapporto.
+- **CSV letture**: blocco «Dato; Valore; Unità» con i dati dello strumento; per la DP le colonne β, n aste, m′ ed e.
+- **Tabella riassuntiva** qui sotto.
+
+## Tabella riassuntiva
+Stato e presenza nel rapporto di ogni voce del catalogo. «No (intermedio)»: passaggio di calcolo visibile a schermo, non stampato. pa = 101,3 kPa; g = 9,81 m/s².
+
+### Prove DP
+
+| Grandezza (voce di catalogo) | Formula | Fonte (equazione e pagina) | Stato | In stampa |
+|---|---|---|---|---|
+| R_pd (`R_pd`) | m/(m + m′)·m·g·h/(A·e) | EN ISO 22476-2:2005, All. E (informativo), eq. E.1 ed E.3, p. 26 | calcolabile con avvertenza | sì |
+| σv0 (`sigma_v0`) | Σ γ·Δz (γ_sat sotto falda) | AGI 1977, p. 93 | documentata | sì |
+| u0 (`u0`) | γ_w·(z − z_w), idrostatica | AGI 1977, p. 95 | documentata | sì |
+| σ′v0 (`sigma_v0_eff`) | σv0 − u0 | AGI 1977, p. 93 | documentata | sì |
+| β (`beta`) | [m·g·h/(A·δ)]_DP / [m·g·h/(A·δ)]_SPT | Pasqualini 1983, Tav. 11.2, nota (\*\*), p. 82; SPT di riferimento AGI 1977, §8.1 | calcolabile con avvertenza | sì |
+| N_SPT,eq (`N_SPT_eq`) | β·N | come β; limiti: Pasqualini 1983, pp. 80–81; AGI 1977, §8.2.1 | calcolabile con avvertenza | sì |
+| N60,E (`N60_E`) | N_SPT,eq·E_R/60 | Skempton 1986, eq. (8), p. 430 | calcolabile con avvertenza | no (intermedio) |
+| C_N (`C_N`) | min[(100/σ′v0)^0,5; 1,7] | Youd, Idriss et al. 2001, eq. 9, p. 820 | calcolabile con avvertenza | no (intermedio) |
+| (N1)60,E (`N1_60_E`) | C_N·N60,E | Skempton 1986, eq. (18), p. 443 | calcolabile con avvertenza | no (intermedio) |
+| Dr (`I_D`) | √[(N1)60,E/60] | Skempton 1986, pp. 444 e 446 | calcolabile con avvertenza | sì |
+| φ′ (`phi`) | tan⁻¹[N60,E/(12,2 + 20,3·σ′v0/pa)]^0,34 | Kulhawy & Mayne 1990, eq. 4-11, p. 4-14 | calcolabile con avvertenza | sì |
+| c_u (`S_u`) | 0,06·pa·N60,E | Kulhawy & Mayne 1990, eq. 4-59, p. 4-53 | calcolabile con avvertenza | sì |
+| E′ (`E_ds`) | k·pa·N60,E (k = 5, 10, 15) | Kulhawy & Mayne 1990, eq. 5-26a–c, pp. 5-17 e 5-18 | calcolabile con avvertenza | sì |
+| M (`moduli`), comportamento coesivo | f·pa·N60,E, f(PI) | Kulhawy & Mayne 1990, eq. 6-13, p. 6-8; Fig. 6-9, p. 6-9 | calcolabile con avvertenza | sì |
+| N60 completo (`N60`) | — | — | in verifica, disabilitata | no |
+| (N1)60 (`N1_60`) | — | — | in verifica, disabilitata | no |
+| Nr (`Nr`) | colpi del rivestimento, dato grezzo senza calcolo | — | in verifica, disabilitata | no |
+
+### Prove CPT a punta meccanica (CPTM)
+
+| Grandezza (voce di catalogo) | Formula | Fonte (equazione e pagina) | Stato | In stampa |
+|---|---|---|---|---|
+| q_c (`qc`) | dato fornito | — | documentata | sì |
+| f_s (`fs`) | dato fornito | — | documentata | sì |
+| R_f (`Rf`) | f_s/q_c·100 | ASTM D3441-98, §3.1.7 | documentata | sì |
+| σv0 (`sigma_v0`) | Σ γ·Δz (γ_sat sotto falda) | AGI 1977, p. 93 | documentata | sì |
+| u0 (`u0`) | γ_w·(z − z_w), idrostatica | AGI 1977, p. 95 | documentata | sì |
+| σ′v0 (`sigma_v0_eff`) | σv0 − u0 | AGI 1977, p. 93 | documentata | sì |
+| Dr (`Dr_cpt`) | Dr² = (q_c,E/pa)/[305·Q_C·OCR^0,18·(σ′v0/pa)^0,5] | Kulhawy & Mayne 1990, eq. 2-21c, p. 2-33; q_c,E da Fig. B-5, p. B-5 | calcolabile con avvertenza | sì |
+| φ′ (`phi_cpt`) | 17,6 + 11,0·log[(q_c,E/pa)/(σ′v0/pa)^0,5] | Kulhawy & Mayne 1990, Fig. 4-17, p. 4-19; Fig. B-5, p. B-5 | calcolabile con avvertenza | sì |
+| c_u (`Su_cpt`) | (q_c − σv0)/N_k | Kulhawy & Mayne 1990, eq. 4-61, p. 4-55 | calcolabile con avvertenza | sì |
+| M (`M_cpt`), comportamento sabbioso | α·q_c,E, α(Dr, OCR) | Kulhawy & Mayne 1990, eq. 5-29, p. 5-20; Fig. 5-16, p. 5-21 | calcolabile con avvertenza | sì |
+| M (`M_cpt`), comportamento coesivo | α·q_c, α dichiarato | Kulhawy & Mayne 1990, eq. 6-14, p. 6-9 | calcolabile con avvertenza | sì |
+| E′ (`E_cpt`) | — | — | in verifica, disabilitata | no |
 
 ## Novità della v1.0.4 (16/12/2026)
 Nessuna formula e nessun valore di calcolo cambiano rispetto alla 1.0.3.
 - **Stati del catalogo.** Passano da «bozza» a **calcolabile con avvertenza**, con le stesse avvertenze di validità e gli stessi avvisi non bloccanti: R_pd (EN ISO 22476-2:2005, Allegato E, informativo: m′ è la massa di aste, incudine e guide, punta esclusa; la Figura E.1 è un esempio di dati), C_N, N60,E, (N1)60,E, Dr, φ′, c_u, E′ e M della DP, Dr, φ′, c_u e M della CPTM. E′ da CPTM, N60 completo e (N1)60 restano disabilitati.
-- **β e N_SPT,eq: metodo Pasqualini (1983), SPT di riferimento AGI 1977**, calcolabili con avvertenza. Metodo: Pasqualini E. (1983), «Standard Penetration Test», XI Ciclo delle Conferenze di Geotecnica di Torino «Parametri di progetto da prove in situ», Politecnico di Torino, Tav. 11.2, nota (\*\*), p. 82: α = Q₁/Q₂ = m₁·h₁·e₂·A₂ / (m₂·h₂·e₁·A₁), cioè il rapporto delle energie specifiche per colpo Q = m·h/(A·e), senza la massa delle aste (convenzione C1). Nella stessa forma coincide con la EN ISO 22476-2:2005, Allegato E, eq. E.3 con m′ = 0. Direzione: β = Q_DP / Q_SPT e N_SPT,eq = β · N_DP; nella Tav. 11.2 la SPT ha α = 1,50 rispetto alla DPB, cioè N_SPT = 1,5 · N_DPB. Parametri: la SPT di riferimento è quella dell'AGI 1977, §8.1 (63,5 kg; 0,76 m; Ø 51 mm), per cui β = 1,512 per una DPSH-B da 20 cm². **Differenza dichiarata:** la Tav. 11.2 usa per la SPT h = 0,75 m e A = 0,002 m²; con quei valori e l'area esatta β sarebbe 1,532 (+1,3 %); la scelta del riferimento è rinviata alla 1.1. **Limite d'uso** (Pasqualini 1983, pp. 80–81): i rapporti N/N_SPT richiedono ulteriori verifiche, non sono estendibili a prove e terreni diversi e il passaggio da N a N_SPT aggiunge un'approssimazione. β non è una conversione normativa NDP→NSPT; N_SPT,eq è un valore normalizzato, non una misura SPT.
+- **β e N_SPT,eq: metodo Pasqualini (1983), SPT di riferimento AGI 1977**, calcolabili con avvertenza. Metodo: Pasqualini E. (1983), «Standard Penetration Test», XI Ciclo delle Conferenze di Geotecnica di Torino «Parametri di progetto da prove in situ», Politecnico di Torino, Tav. 11.2, nota (\*\*), p. 82: α = Q₁/Q₂ = m₁·h₁·e₂·A₂ / (m₂·h₂·e₁·A₁), cioè il rapporto delle energie specifiche per colpo Q = m·h/(A·e), senza la massa delle aste (convenzione C1). Nella stessa forma coincide con la EN ISO 22476-2:2005, Allegato E, eq. E.3 con m′ = 0. Direzione: β = Q_DP / Q_SPT e N_SPT,eq = β · N_DP; nella Tav. 11.2 la SPT ha α = 1,50 rispetto alla DPB, cioè N_SPT = 1,5 · N_DPB. Parametri: la SPT di riferimento è quella dell'AGI 1977, §8.1 (63,5 kg; 0,76 m; Ø 51 mm), per cui β = 1,512 per una DPSH-B da 20 cm². **Differenza dichiarata:** la Tav. 11.2 usa per la SPT h = 0,75 m e A = 0,002 m²; con quei valori e l'area esatta β sarebbe 1,532 (+1,3 %); nella 1.1.0 il riferimento AGI 1977 è confermato. **Limite d'uso** (Pasqualini 1983, pp. 80–81): i rapporti N/N_SPT richiedono ulteriori verifiche, non sono estendibili a prove e terreni diversi e il passaggio da N a N_SPT aggiunge un'approssimazione. β non è una conversione normativa NDP→NSPT; N_SPT,eq è un valore normalizzato, non una misura SPT.
 - **Rapporto.** R_pd per lettura (colonna della tabella delle letture) e per strato (sezione 5), β nello Strumento e N_SPT,eq nelle letture, con le rispettive dichiarazioni. La sezione dei parametri stimati è inclusa per impostazione, con l'avvertenza in testa; la casella «Includi i parametri stimati» serve solo a escluderla. Tolta la conferma «Ho verificato dati, applicabilità e risultati». Il rapporto riporta sempre versione dell'app e data di stampa. I passaggi intermedi (C_N, N60,E, (N1)60,E, q_c,E) restano fuori dalla stampa.
 - **Esportazione CSV** (pulsanti «CSV letture» e «CSV strati»): separatore «;», virgola decimale, UTF-8 con BOM, per Excel in italiano. Prima riga con app, versione, prova e avvertenza, poi una riga vuota e la tabella con le unità nelle intestazioni. Stessi decimali dell'interfaccia; celle vuote al posto dei «—», motivi e avvisi in una colonna. CSV strati: N (o q_c, f_s, R_f), R_pd per la DP e ogni parametro con i due percorsi (correla → aggrega, aggrega → correla) e la differenza.
 - **Differenze attese rispetto ad altri programmi**: sezione qui sotto e in fondo al rapporto.
