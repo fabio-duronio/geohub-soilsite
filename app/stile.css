@@ -171,4 +171,20 @@ td.avviso-n160e{max-width:340px}#cptm-letture td.avviso-cu{max-width:300px}
 #strati select{min-width:10.5em}#strati select.retino{min-width:12em}
 .profilo-scelta-box{height:560px}
 #letture td input{width:5.5em}#cptm-letture td input{width:5.5em}td.genesi{white-space:nowrap}td.genesi select{width:auto}
-table.sintesi{max-width:1400px}
+table.sintesi{max-width:none}
+
+/* correzioni di impaginazione (17/12/2026) */
+.griglia label:not(.chk){align-content:start} /* niente caselle stirate quando una vicina ha una nota sotto */
+.griglia .chk{align-self:end;min-height:34px}
+#strumento>div:last-child{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px} /* pulsanti su una riga propria */
+#soglie,#falda{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))} /* etichette su una riga: caselle allineate */
+#falda{margin-top:12px}
+.azioni{flex-wrap:wrap}
+@media (max-width:420px){#soglie,#falda{grid-template-columns:1fr}.risultati{grid-template-columns:minmax(0,1fr)}}
+#strumento .chk{grid-column:1/-1;min-height:0}
+#beta{margin-top:12px}
+/* riquadri dei parametri di pari altezza: il grafico riempie lo spazio disponibile */
+.risultati{align-items:stretch}
+#profilo-scelta{display:flex;flex-direction:column}
+.profilo-scelta-box{flex:1 1 0;height:auto;min-height:420px}
+#profilo-png{align-self:flex-start;margin-top:8px}
